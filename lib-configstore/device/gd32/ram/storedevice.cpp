@@ -35,6 +35,7 @@
 #include "configstoredevice.h"
 #include "gd32.h" // IWYU pragma: keep
 #include "configstore_debug.h"
+#include "common/utils/utils_print.h"
 
 static constexpr uint32_t kFlashSectorSize = 4096U;
 static constexpr uint32_t kBsramSize = 4096U;
@@ -44,7 +45,9 @@ StoreDevice::StoreDevice() {
 
     detected_ = true;
 
-    printf("StoreDevice: BSRAM with total %d bytes [%d kB]\n", static_cast<unsigned>(GetSize()), static_cast<unsigned>(GetSize() / 1024U));
+    printf("StoreDevice: SRAM total ");
+    common::print::Size(GetSize(), "\n");
+    
     CONFIGSTORE_DEBUG_EXIT();
 }
 

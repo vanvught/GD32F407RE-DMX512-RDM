@@ -36,10 +36,12 @@
 #include "serialnumber.h"
 
 namespace rdm::device {
+inline constexpr uint32_t kSnLength = 4;
+
 class Base {
    public:
     static Base& Instance() {
-        static Base instance; // one instance for the whole program
+        static Base instance;
         return instance;
     }
 
@@ -67,8 +69,7 @@ class Base {
     }
 
     uint8_t uid_[rdm::kUidSize];
-#define DEVICE_SN_LENGTH 4
-    uint8_t serial_number_[DEVICE_SN_LENGTH];
+    uint8_t serial_number_[kSnLength];
 };
 } // namespace rdm::device
 

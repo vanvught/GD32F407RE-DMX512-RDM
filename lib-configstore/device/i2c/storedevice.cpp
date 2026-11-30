@@ -34,9 +34,10 @@
 #include "configstoredevice.h"
 #include "i2c/at24cxx.h" // IWYU pragma: keep
 #include "configstore_debug.h"
+#include "common/utils/utils_print.h"
 
 namespace storedevice {
-#if !defined(CONFIG_FLASHROM_I2C_INDEX)
+#ifndef CONFIG_FLASHROM_I2C_INDEX
 #define CONFIG_FLASHROM_I2C_INDEX 0
 #endif // CONFIG_FLASHROM_I2C_INDEX
 static constexpr uint8_t kI2CIndex = CONFIG_FLASHROM_I2C_INDEX;
@@ -53,7 +54,8 @@ StoreDevice::StoreDevice() : AT24C32(storedevice::kI2CIndex) {
     if (!detected_) {
         printf("StoreDevice: No AT24C32 at %2x", AT24C32::GetAddress());
     } else {
-        printf("StoreDevice: AT24C32 total %u bytes [%u kB]\n", static_cast<unsigned>(GetSize()), static_cast<unsigned>(GetSize() / 1024U));
+        printf("StoreDevice: AT24C32 total ");
+        common::print::Size(GetSize(), "\n");
     }
 
     CONFIGSTORE_DEBUG_EXIT();

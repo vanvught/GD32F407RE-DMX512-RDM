@@ -41,18 +41,18 @@
 #ifdef RDM_RESPONDER
 #include "rdm_slotinfo.h"
 #endif
-#include "firmware/debug/debug_debug.h"
+#include "dmx_debug.h"
 
 class DmxSend {
    public:
     void Start(uint32_t port_index) {
-        DEBUG_ENTRY();
-        DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
+        DMXSEND_DEBUG_ENTRY();
+        DMXSEND_DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
         assert(port_index < CHAR_BIT);
 
         if (IsStarted(started_, port_index)) {
-            DEBUG_EXIT();
+            DMXSEND_DEBUG_EXIT();
             return;
         }
 
@@ -64,17 +64,17 @@ class DmxSend {
             panelled::On(panelled::kPortATx << port_index);
         }
 
-        DEBUG_EXIT();
+        DMXSEND_DEBUG_EXIT();
     }
 
     void Stop(uint32_t port_index) {
-        DEBUG_ENTRY();
-        DEBUG_PRINTF("port_index=%u -> %u", static_cast<unsigned>(port_index), IsStarted(started_, static_cast<uint8_t>(port_index)));
+        DMXSEND_DEBUG_ENTRY();
+        DMXSEND_DEBUG_PRINTF("port_index=%u -> %u", static_cast<unsigned>(port_index), IsStarted(started_, static_cast<uint8_t>(port_index)));
 
         assert(port_index < CHAR_BIT);
 
         if (!IsStarted(started_, port_index)) {
-            DEBUG_EXIT();
+            DMXSEND_DEBUG_EXIT();
             return;
         }
 
@@ -84,7 +84,7 @@ class DmxSend {
 
         panelled::Off(panelled::kPortATx << port_index);
 
-        DEBUG_EXIT();
+        DMXSEND_DEBUG_EXIT();
     }
 
     template <bool kDoUpdate>
@@ -94,9 +94,12 @@ class DmxSend {
         assert(length != 0);
 
         if constexpr (kDoUpdate) {
-            Dmx::Get()->SetTransmitDataWithoutSC<kDoUpdate ? dmx::SendStyle::kDirect : dmx::SendStyle::kSync>(port_index, data, length);
+            Dmx::Get()->SetTransmitDataWithoutSC<dmx::SendStyle::kDirect>(port_index, data, length);
             panelled::On(panelled::kPortATx << port_index);
         }
+
+        // Synchronized data remains in dmxnode::Data
+        // until Sync(port_index) is called.
     }
 
     void Sync(uint32_t port_index) {
@@ -145,7 +148,9 @@ class DmxSend {
 #ifdef RDM_RESPONDER
     uint16_t GetDmxStartAddress() { return dmxnode::kStartAddressDefault; }
     bool SetDmxStartAddress([[maybe_unused]] uint16_t dmx_start_address) { return false; }
+
     uint16_t GetDmxFootprint() { return dmxnode::kUniverseSize; }
+
     bool GetSlotInfo([[maybe_unused]] uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
         slot_info.type = rdm::slotinfo::SlotType::kStPrimary;
         slot_info.category = rdm::slotinfo::SlotDefinition::kSdIntensity;

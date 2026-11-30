@@ -26,6 +26,7 @@
 #define DMXNODE_OUTPUTTYPE_H_
 
 #include <cstdint>
+
 #include "common/utils/utils_string.h"
 
 namespace dmxnode {

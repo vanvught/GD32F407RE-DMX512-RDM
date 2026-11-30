@@ -60,7 +60,7 @@ class ConfigStore : StoreDevice {
         "ERASING",         //
         "ERASED",          //
         "ERASED_WAITING",  //
-        "WRITING"          //
+        "WRITING",         //
     };
 
    public:

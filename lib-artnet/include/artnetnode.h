@@ -27,12 +27,17 @@
 #define ARTNETNODE_H_
 
 #include <cstdint>
-#include <cstdarg>
-#include <cstring>
 
 #ifndef ARTNET_VERSION
 #error ARTNET_VERSION is not defined
 #endif // ARTNET_VERSION
+
+inline constexpr auto kArtNetVersion4 =
+#if (ARTNET_VERSION >= 4)
+    true;
+#else
+    false;
+#endif
 
 #if (ARTNET_VERSION >= 4) && defined(ARTNET_HAVE_DMXIN)
 #ifndef E131_HAVE_DMXIN
@@ -47,6 +52,7 @@
 #include "artnet.h"
 #include "artnettimecode.h"
 #include "artnettrigger.h"
+#include "artnet_debug.h"
 #ifdef RDM_CONTROLLER
 #include "artnetrdmcontroller.h"
 #endif // RDM_CONTROLLER
@@ -56,13 +62,16 @@
 #ifdef ARTNET_HAVE_TIMECODE
 #include "network_udp.h"
 #endif // ARTNET_HAVE_TIMECODE
-#include "network_config.h"
 #if (ARTNET_VERSION >= 4)
 #include "e131bridge.h"
 #endif // (ARTNET_VERSION >= 4)
+#ifdef ARTNET_SHOWFILE
+#include "network_config.h"
+#endif
+#include "timing.h"
 #include "dmxnode.h"
 #include "dmxnode_outputtype.h"
-#include "artnet_debug.h"
+#include "board_statusled.h"
 
 #ifndef ALIGNED
 #define ALIGNED __attribute__((aligned(4)))
@@ -184,7 +193,7 @@ class ArtNetNode {
     [[nodiscard]] bool GetDisableMergeTimeout() const;
 
     void SetFailSafe(dmxnode::FailSafe fail_safe);
-    dmxnode::FailSafe GetFailSafe();
+    [[nodiscard]] dmxnode::FailSafe GetFailSafe() const;
 
     void SetUniverse(uint32_t port_index, uint16_t universe);
     [[nodiscard]] uint16_t GetUniverse(uint32_t port_index) const;
@@ -203,8 +212,8 @@ class ArtNetNode {
     [[nodiscard]] dmxnode::OutputStyle GetOutputStyle(uint32_t port_index) const;
 #endif // OUTPUT_HAVE_STYLESWITCH
 
-    void GoodOutputBSet(uint32_t port_index, uint8_t b);
-    void GoodOutputBClear(uint32_t port_index, uint8_t b);
+    void GoodOutputBSet(uint32_t port_index, uint8_t set);
+    void GoodOutputBClear(uint32_t port_index, uint8_t set);
 
     void SetRdm(bool do_enable);
     [[nodiscard]] bool GetRdm() const { return state_.is_rdm_enabled; }
@@ -309,7 +318,7 @@ class ArtNetNode {
 #endif // (ARTNET_VERSION >= 4)
 
    private:
-    void SetFailSafe(artnet::FailSafe failsafe);
+    void SetFailSafe(artnet::FailSafe fail_safe);
     void SetSwitch(uint32_t port_index, uint8_t swi);
 
     void SendDiag(artnet::PriorityCodes priority_code, const char* format, ...);
@@ -394,9 +403,265 @@ class ArtNetNode {
     static inline ArtNetNode* s_this;
 };
 
-#include "artnetnode_inline_impl.h" // IWYU pragma: keep
+inline void ArtNetNode::SetPortAddress(uint32_t port_index) {
+    node_.port[port_index].port_address = artnet::MakePortAddress(node_.port[port_index].net_switch, node_.port[port_index].sub_switch, node_.port[port_index].sw);
+}
+
+inline void ArtNetNode::SetOutput(DmxNodeOutputType* dmx_node_output_type) {
+    dmxnode_output_type_ = dmx_node_output_type;
 #if (ARTNET_VERSION >= 4)
-#include "artnetnode4_inline_impl.h" // IWYU pragma: keep
+    E131Bridge::SetOutput(dmx_node_output_type);
+#endif // (ARTNET_VERSION >= 4)
+}
+
+inline DmxNodeOutputType* ArtNetNode::GetOutput() const {
+    return dmxnode_output_type_;
+}
+
+inline const char* ArtNetNode::GetLongName() const {
+    return reinterpret_cast<const char*>(art_poll_reply_.long_name);
+}
+
+inline void ArtNetNode::SetDisableMergeTimeout(bool disable) {
+    state_.disable_merge_timeout = disable;
+#if (ARTNET_VERSION >= 4)
+    E131Bridge::SetDisableMergeTimeout(disable);
+#endif // (ARTNET_VERSION >= 4)
+}
+
+inline bool ArtNetNode::GetDisableMergeTimeout() const {
+    return state_.disable_merge_timeout;
+}
+
+inline uint16_t ArtNetNode::GetUniverse(uint32_t port_index) const {
+    assert(port_index < dmxnode::kMaxPorts);
+    if (node_.port[port_index].protocol == artnet::PortProtocol::kArtnet) {
+        return node_.port[port_index].port_address;
+    }
+#if (ARTNET_VERSION >= 4)
+    if (node_.port[port_index].protocol == artnet::PortProtocol::kSacn) {
+        return E131Bridge::GetUniverse(port_index);
+    }
+#endif // (ARTNET_VERSION >= 4)
+
+    return 0;
+}
+
+inline dmxnode::Direction ArtNetNode::GetDirection(uint32_t port_index) const {
+    assert(port_index < dmxnode::kMaxPorts);
+    return node_.port[port_index].direction;
+}
+
+inline bool ArtNetNode::GetUniverse(uint32_t port_index, uint16_t& universe, dmxnode::Direction port_direction) {
+    if (node_.port[port_index].protocol == artnet::PortProtocol::kArtnet) {
+        return ArtNetNode::GetPortAddress(port_index, universe, port_direction);
+    }
+#if (ARTNET_VERSION >= 4)
+    if (node_.port[port_index].protocol == artnet::PortProtocol::kSacn) {
+        return E131Bridge::GetUniverse(port_index, universe, port_direction);
+    }
+#endif // (ARTNET_VERSION >= 4)
+    return false;
+}
+
+inline dmxnode::MergeMode ArtNetNode::GetMergeMode(uint32_t port_index) const {
+    assert(port_index < dmxnode::kMaxPorts);
+    if ((output_port_[port_index].good_output & artnet::GoodOutput::kMergeModeLtp) == artnet::GoodOutput::kMergeModeLtp) {
+        return dmxnode::MergeMode::kLtp;
+    }
+    return dmxnode::MergeMode::kHtp;
+}
+
+inline bool ArtNetNode::Rdm(uint32_t port_index) const {
+    assert(port_index < dmxnode::kMaxPorts);
+    return !((output_port_[port_index].good_output_b & artnet::GoodOutputB::kRdmDisabled) == artnet::GoodOutputB::kRdmDisabled);
+}
+
+inline void ArtNetNode::GoodOutputBSet(uint32_t port_index, uint8_t set) {
+    output_port_[port_index].good_output_b |= set;
+}
+
+inline void ArtNetNode::GoodOutputBClear(uint32_t port_index, uint8_t set) {
+    output_port_[port_index].good_output_b &= static_cast<uint8_t>(~set);
+}
+
+inline dmxnode::Direction ArtNetNode::PortDirection(uint32_t port_index) const {
+    assert(port_index < dmxnode::kMaxPorts);
+    return node_.port[port_index].direction;
+}
+
+inline bool ArtNetNode::GetPortAddress(uint32_t port_index, uint16_t& address) const {
+    assert(port_index < dmxnode::kMaxPorts);
+
+    if (node_.port[port_index].direction == dmxnode::Direction::kDisable) {
+        return false;
+    }
+
+    address = node_.port[port_index].port_address;
+    return true;
+}
+
+inline bool ArtNetNode::GetPortAddress(uint32_t port_index, uint16_t& address, dmxnode::Direction port_direction) const {
+    assert(port_index < dmxnode::kMaxPorts);
+
+    if (port_direction == dmxnode::Direction::kDisable) {
+        return false;
+    }
+
+    address = node_.port[port_index].port_address;
+    return node_.port[port_index].direction == port_direction;
+}
+
+inline bool ArtNetNode::GetOutputPort(uint16_t universe, uint32_t& port_index) {
+    for (port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
+        if (node_.port[port_index].direction != dmxnode::Direction::kOutput) {
+            continue;
+        }
+        if ((node_.port[port_index].protocol == artnet::PortProtocol::kArtnet) && (universe == node_.port[port_index].port_address)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline void ArtNetNode::StopOutputPort(uint32_t port_index) {
+    if (output_port_[port_index].is_transmitting) {
+        output_port_[port_index].is_transmitting = false;
+        dmxnode_output_type_->Stop(port_index); // Stop DMX if was running
+    }
+}
+
+inline void ArtNetNode::Run() {
+#ifdef ARTNET_HAVE_DMXIN
+    HandleDmxIn();
+#endif // ARTNET_HAVE_DMXIN
+
+#if (ARTNET_VERSION >= 4)
+    E131Bridge::Run();
+#endif // (ARTNET_VERSION >= 4)
+
+    current_millis_ = timing::Millis();
+    const auto kDeltaMillis = current_millis_ - packet_millis_;
+
+    if (kDeltaMillis >= artnet::kNetworkDataLossTimeout * 1000) {
+        SetNetworkDataLossCondition();
+    }
+
+    if (kDeltaMillis >= (1U * 1000U)) {
+        state_.receiving_dmx &= static_cast<uint8_t>(~(1U << static_cast<uint8_t>(dmxnode::Direction::kOutput)));
+    }
+
+#if (DMXNODE_PORTS > 0)
+    if ((((art_poll_reply_.status1 & artnet::Status1::kIndicatorMask) == artnet::Status1::kIndicatorNormalMode)) && (board::statusled::GetMode() != board::statusled::Mode::kFast)) {
+#if (ARTNET_VERSION >= 4)
+        if (state_.receiving_dmx != 0) {
+            SetLedBlinkMode4(board::statusled::Mode::kData);
+        } else {
+            SetLedBlinkMode4(board::statusled::Mode::kNormal);
+        }
+#else
+        if (state_.receiving_dmx != 0) {
+            board::statusled::SetMode(board::statusled::Mode::kData);
+        } else {
+            board::statusled::SetMode(board::statusled::Mode::kNormal);
+        }
+#endif // (ARTNET_VERSION >= 4)
+    }
+#endif // (DMXNODE_PORTS > 0)
+
+    auto& entry = state_.art.poll_reply_queue[state_.art.poll_reply_queue_index];
+
+    if (__builtin_expect((entry.art_poll_millis != 0), 0)) {
+        if (state_.art.poll_reply_state == artnetnode::PollReplyState::kWaitingTimeout) {
+            if ((current_millis_ - entry.art_poll_millis) > state_.art.poll_reply_delay_millis) {
+                state_.art.poll_reply_state = artnetnode::PollReplyState::kRunning;
+                state_.art.poll_reply_port_index = 0;
+            }
+        } else {
+            SendPollReply(state_.art.poll_reply_port_index, entry.art_poll_reply_ip_address, &entry);
+
+            state_.art.poll_reply_port_index++;
+
+            if (state_.art.poll_reply_port_index >= dmxnode::kMaxPorts) {
+                entry.art_poll_millis = 0;
+                state_.art.poll_reply_state = artnetnode::PollReplyState::kWaitingTimeout;
+            }
+        }
+    } else {
+        state_.art.poll_reply_queue_index++;
+        if (state_.art.poll_reply_queue_index == artnetnode::kPollReplyQueueSize) {
+            state_.art.poll_reply_queue_index = 0;
+        }
+    }
+
+#ifdef RDM_CONTROLLER
+    if (__builtin_expect((state_.is_rdm_enabled), 0)) {
+#ifdef ARTNET_HAVE_DMXIN
+        HandleRdmIn();
+#endif // ARTNET_HAVE_DMXIN
+        rdm_controller_.Run();
+    }
+#endif // RDM_CONTROLLER
+}
+
+#if (ARTNET_VERSION >= 4)
+inline artnet::PortProtocol ArtNetNode::GetPortProtocol4(uint32_t port_index) const {
+    assert(port_index < dmxnode::kMaxPorts);
+    return node_.port[port_index].protocol;
+}
+
+inline void ArtNetNode::SetPriority4(uint32_t port_index, uint8_t priority) {
+    E131Bridge::SetPriority(port_index, priority);
+}
+
+inline void ArtNetNode::SetPriority4(uint32_t priority) {
+    art_poll_reply_.acn_priority = static_cast<uint8_t>(priority);
+
+    for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
+        E131Bridge::SetPriority(port_index, static_cast<uint8_t>(priority));
+    }
+}
+
+inline uint8_t ArtNetNode::GetPriority4(uint32_t port_index) const {
+    return E131Bridge::GetPriority(port_index);
+}
+
+inline uint8_t ArtNetNode::GetGoodOutput4(uint32_t port_index) {
+    assert(port_index < dmxnode::kMaxPorts);
+
+    uint16_t universe;
+    const auto kIsActive = E131Bridge::GetUniverse(port_index, universe, dmxnode::Direction::kOutput);
+
+    ARTNET_DEBUG_PRINTF("Port %u, Active %c, Universe %d, %s", static_cast<unsigned>(port_index), kIsActive ? 'Y' : 'N', static_cast<unsigned>(universe), dmxnode::GetMergeMode(E131Bridge::GetMergeMode(port_index), true));
+
+    if (kIsActive) {
+        uint8_t status = artnet::GoodOutput::kOutputIsSacn;
+        status = status | (E131Bridge::IsTransmitting(port_index) ? artnet::GoodOutput::kDataIsBeingTransmitted : artnet::GoodOutput::kOutputNone);
+        status = status | (E131Bridge::IsMerging(port_index) ? artnet::GoodOutput::kOutputIsMerging : artnet::GoodOutput::kOutputNone);
+        return status;
+    }
+
+    return 0;
+}
+
+inline void ArtNetNode::SetLedBlinkMode4(board::statusled::Mode mode) {
+    static board::statusled::Mode s_mode;
+
+    if (s_mode != mode) {
+        s_mode = mode;
+        ARTNET_DEBUG_PRINTF("mode=%u", static_cast<unsigned>(mode));
+    }
+
+    E131Bridge::SetEnableDataIndicator(mode == board::statusled::Mode::kNormal);
+
+    for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
+        if (E131Bridge::IsTransmitting(port_index)) {
+            return;
+        }
+    }
+
+    board::statusled::SetMode(mode);
+}
 #endif // (ARTNET_VERSION >= 4)
 
 #endif // ARTNETNODE_H_

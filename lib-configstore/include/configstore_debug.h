@@ -25,9 +25,8 @@
 #ifndef CONFIGSTORE_DEBUG_H_
 #define CONFIGSTORE_DEBUG_H_
 
+#ifdef DEBUG_CONFIGSTORE
 #include "firmware/debug/debug_debug.h"
-
-#if defined(DEBUG_CONFIGSTORE)
 #define CONFIGSTORE_DEBUG_ENTRY() DEBUG_ENTRY()
 #define CONFIGSTORE_DEBUG_EXIT() DEBUG_EXIT()
 #define CONFIGSTORE_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -37,6 +36,6 @@
 #define CONFIGSTORE_DEBUG_EXIT() do { } while (false)
 #define CONFIGSTORE_DEBUG_PRINTF(...) do { } while (false)
 #define CONFIGSTORE_DEBUG_PUTS(...) do { } while (false)
-#endif
+#endif // DEBUG_CONFIGSTORE
 
-#endif // ONFIGSTORE_DEBUG_H_
+#endif // CONFIGSTORE_DEBUG_H_

@@ -28,7 +28,7 @@
 #include "json/dmxsendparams.h"
 #include "json/dmxsendparamsconst.h"
 #include "json/json_helpers.h"
-#include "dmx.h"
+#include "dmx.h" // IWYU pragma: keep
 
 namespace json::config {
 uint32_t GetDmxSend(char* buffer, uint32_t length) {

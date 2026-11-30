@@ -145,54 +145,54 @@ void DmxNodeParams::Set() {
         }
     }
 
-#ifdef DEBUG_DMXNODE
     Dump();
-#endif // DEBUG_DMXNODE
     DMXNODE_DEBUG_EXIT();
 }
 
 void DmxNodeParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::DmxNodeParamsConst::kFileName);
-    printf(" %s=%s\n", json::DmxNodeParamsConst::kNodeName.name, store_dmxnode.node_name);
-    const auto kFailsafeString = dmxnode::GetFailsafe(static_cast<dmxnode::FailSafe>(store_dmxnode.fail_safe));
-    printf(" %s=%.*s [%u]\n",
-           json::DmxNodeParamsConst::kFailsafe.name,                         //
-           static_cast<int>(kFailsafeString.size()), kFailsafeString.data(), //
-           store_dmxnode.fail_safe                                           //
-    );
-    printf(" %s=%u\n", json::DmxNodeParamsConst::kDisableMergeTimeout.name, static_cast<unsigned>(common::IsFlagSet(store_dmxnode.flags, Flags::Flag::kDisableMergeTimeout)));
+    if constexpr (kDebugDmxNodeEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::DmxNodeParamsConst::kFileName);
+        printf(" %s=%s\n", json::DmxNodeParamsConst::kNodeName.name, store_dmxnode.node_name);
+        const auto kFailsafeString = dmxnode::GetFailsafe(static_cast<dmxnode::FailSafe>(store_dmxnode.fail_safe));
+        printf(" %s=%.*s [%u]\n",
+               json::DmxNodeParamsConst::kFailsafe.name,                         //
+               static_cast<int>(kFailsafeString.size()), kFailsafeString.data(), //
+               store_dmxnode.fail_safe                                           //
+        );
+        printf(" %s=%u\n", json::DmxNodeParamsConst::kDisableMergeTimeout.name, static_cast<unsigned>(common::IsFlagSet(store_dmxnode.flags, Flags::Flag::kDisableMergeTimeout)));
 
-    if constexpr (dmxnode::kConfigPortCount != 0) {
+        if constexpr (dmxnode::kConfigPortCount != 0) {
 #ifdef DMX_MAX_PORTS
-        for (uint32_t port_index = 0; port_index < dmxnode::kConfigPortCount; port_index++) {
-            printf(" %s=%s\n", json::DmxNodeParamsConst::kLabelPort[port_index].name, reinterpret_cast<char*>(store_dmxnode.port_name[port_index]));
-            printf(" %s=%u\n", json::DmxNodeParamsConst::kUniversePort[port_index].name, store_dmxnode.universe[port_index]);
+            for (uint32_t port_index = 0; port_index < dmxnode::kConfigPortCount; port_index++) {
+                printf(" %s=%s\n", json::DmxNodeParamsConst::kLabelPort[port_index].name, reinterpret_cast<char*>(store_dmxnode.port_name[port_index]));
+                printf(" %s=%u\n", json::DmxNodeParamsConst::kUniversePort[port_index].name, store_dmxnode.universe[port_index]);
 
-            const auto kDirection = common::Get2BitField<dmxnode::Direction>(port_index, store_dmxnode.direction);
-            const auto kDirectionString = dmxnode::PortDirection(kDirection);
-            printf(" %s=%.*s\n",
-                   json::DmxNodeParamsConst::kDirectionPort[port_index].name,         //
-                   static_cast<int>(kDirectionString.size()), kDirectionString.data() //
-            );
+                const auto kDirection = common::Get2BitField<dmxnode::Direction>(port_index, store_dmxnode.direction);
+                const auto kDirectionString = dmxnode::PortDirection(kDirection);
+                printf(" %s=%.*s\n",
+                       json::DmxNodeParamsConst::kDirectionPort[port_index].name,         //
+                       static_cast<int>(kDirectionString.size()), kDirectionString.data() //
+                );
 
-            const auto kMergeMode = common::Get2BitField<dmxnode::MergeMode>(port_index, store_dmxnode.merge_mode);
-            const auto kMergeModeString = dmxnode::GetMergeMode(kMergeMode);
-            printf(" %s=%.*s\n",
-                   json::DmxNodeParamsConst::kMergeModePort[port_index].name,         //
-                   static_cast<int>(kMergeModeString.size()), kMergeModeString.data() //
-            );
+                const auto kMergeMode = common::Get2BitField<dmxnode::MergeMode>(port_index, store_dmxnode.merge_mode);
+                const auto kMergeModeString = dmxnode::GetMergeMode(kMergeMode);
+                printf(" %s=%.*s\n",
+                       json::DmxNodeParamsConst::kMergeModePort[port_index].name,         //
+                       static_cast<int>(kMergeModeString.size()), kMergeModeString.data() //
+                );
 
-            const auto kOutputStyle = GetOutputStyleSet(1U << port_index);
-            const auto kOutputStyleString = dmxnode::GetOutputStyle(kOutputStyle);
-            printf(" %s=%.*s\n",
-                   DmxNodeParamsConst::kOutputStylePort[port_index].name,                 //
-                   static_cast<int>(kOutputStyleString.size()), kOutputStyleString.data() //
-            );
-        }
+                const auto kOutputStyle = GetOutputStyleSet(1U << port_index);
+                const auto kOutputStyleString = dmxnode::GetOutputStyle(kOutputStyle);
+                printf(" %s=%.*s\n",
+                       DmxNodeParamsConst::kOutputStylePort[port_index].name,                 //
+                       static_cast<int>(kOutputStyleString.size()), kOutputStyleString.data() //
+                );
+            }
 #endif // DMX_MAX_PORTS
-    }
+        }
 
-    auto& dmx_node = *DmxNodeNodeType::Get();
-    dmx_node.Print();
+        auto& dmx_node = *DmxNodeNodeType::Get();
+        dmx_node.Print();
+    }
 }
 } // namespace json

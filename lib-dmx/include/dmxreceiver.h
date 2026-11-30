@@ -57,18 +57,18 @@ class DMXReceiver : Dmx {
     }
 
     const uint8_t* Run(int16_t& length) {
-        if (__builtin_expect((disable_output_), 0)) {
+        if (disable_output_) {
             length = 0;
             return nullptr;
         }
 
         const auto* dmx_available = Dmx::GetDmxAvailable(0);
 
-        if (__builtin_expect((dmx_available != nullptr), 0)) {
+        if (dmx_available != nullptr) [[unlikely]] {
             const auto* dmx_statistics = reinterpret_cast<const struct Data*>(dmx_available);
             length = static_cast<int16_t>(dmx_statistics->statistics.slots_in_packet);
 
-            ++dmx_available;
+            dmx_available++;
 
             dmx_node_output_type_->SetData<true>(0, dmx_available, static_cast<uint16_t>(length));
 
@@ -79,7 +79,9 @@ class DMXReceiver : Dmx {
             }
 
             return const_cast<uint8_t*>(dmx_available);
-        } else if (Dmx::GetDmxUpdatesPerSecond(0) == 0) {
+        }
+
+        if (Dmx::GetDmxUpdatesPerSecond(0) == 0) {
             if (is_active_) {
                 dmx_node_output_type_->Stop(0);
                 is_active_ = false;
@@ -100,7 +102,7 @@ class DMXReceiver : Dmx {
 
     const uint8_t* GetDmxCurrentData(uint32_t port_index) { return Dmx::GetDmxCurrentData(port_index); }
 
-    void Print() { printf(" Output %s\n", disable_output_ ? "disabled" : "enabled"); }
+    void Print() const { printf(" Output %s\n", disable_output_ ? "disabled" : "enabled"); }
 
    private:
     DmxNodeOutputType* dmx_node_output_type_{nullptr};

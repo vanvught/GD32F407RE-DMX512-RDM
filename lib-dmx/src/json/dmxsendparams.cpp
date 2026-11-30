@@ -60,10 +60,10 @@ void DmxSendParams::SetMabTime(std::string_view value) {
 }
 
 void DmxSendParams::SetRefreshRate(std::string_view value) {
-    uint8_t v;
+    uint8_t val;
 
-    if (ParseInRange<uint16_t, uint8_t>(value, 1U, 255U, &v)) {
-        store_dmx_send.refresh_rate = v;
+    if (ParseInRange<uint16_t, uint8_t>(value, 1U, 255U, &val)) {
+        store_dmx_send.refresh_rate = val;
     }
 }
 

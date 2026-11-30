@@ -24,7 +24,9 @@
 
 #include <cstdint>
 #include <string_view>
+#include <cstdio>
 
+#include "e131bridge_debug.h"
 #include "json/json_parsehelper.h"
 #include "e131bridge.h"
 #include "json/e131params.h"
@@ -68,23 +70,23 @@ void E131Params::Set() {
             e131bridge.SetPriority(kPortIndex, store_dmxnode.priority[config_port_index]);
         }
 
-#ifdef DEBUG_E131BRIDGE
         Dump();
-#endif // DEBUG_E131BRIDGE
     }
 }
 
 void E131Params::Dump() {
-    if constexpr (dmxnode::kConfigPortCount != 0) {
-        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::E131ParamsConst::kFileName);
+    if constexpr (kDebugE131BridgeEnabled) {
+        if constexpr (dmxnode::kConfigPortCount != 0) {
+            printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::E131ParamsConst::kFileName);
 #ifdef DMX_MAX_PORTS
-        for (uint32_t port_index = 0; port_index < dmxnode::kConfigPortCount; port_index++) {
-            printf("%s=%u\n", json::E131ParamsConst::kPriorityPort[port_index].name, static_cast<unsigned>(store_dmxnode.priority[port_index]));
-        }
+            for (uint32_t port_index = 0; port_index < dmxnode::kConfigPortCount; port_index++) {
+                printf("%s=%u\n", json::E131ParamsConst::kPriorityPort[port_index].name, static_cast<unsigned>(store_dmxnode.priority[port_index]));
+            }
 #endif // DMX_MAX_PORTS
-    }
+        }
 
-    auto& e131bridge = *E131Bridge::Get();
-    e131bridge.Print();
+        auto& e131bridge = *E131Bridge::Get();
+        e131bridge.Print();
+    }
 }
 } // namespace json

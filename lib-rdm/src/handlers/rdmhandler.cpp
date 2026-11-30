@@ -172,6 +172,19 @@ void RDMHandler::HandleString(const char* string, uint32_t length) {
     }
 }
 
+void RDMHandler::HandleString(std::string_view string) {
+    auto* message = reinterpret_cast<struct e120::Message*>(data_out_);
+
+    assert(string.size() <= sizeof(message->param_data));
+    assert(string.size() <= UINT8_MAX);
+
+    message->param_data_length = static_cast<uint8_t>(string.size());
+
+    if (!string.empty()) {
+        memcpy(message->param_data, string.data(), string.size());
+    }
+}
+
 void RDMHandler::CreateRespondMessage(uint8_t type, uint16_t reason) {
     auto* in = reinterpret_cast<struct e120::MessageNoSc*>(data_in_);
     auto* out = reinterpret_cast<struct e120::Message*>(data_out_);

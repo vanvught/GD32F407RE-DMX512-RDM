@@ -28,8 +28,6 @@
 
 #include <cstdint>
 
-#define DEVICE_SN_LENGTH 4
-
 namespace rdm::device {
 struct InfoData {
     char* data;

@@ -36,6 +36,7 @@
 #include "artnet.h"
 #include "dmx.h"
 #include "network_udp.h"
+#include "ip4/ip4_address.h"
 #include "timing.h"
 #include "panelled.h"
 
@@ -43,8 +44,12 @@ static uint32_t s_receiving_mask = 0;
 
 void ArtNetNode::HandleDmxIn() {
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
-        if (node_.port[port_index].direction != dmxnode::Direction::kInput) continue;
-        if (input_port_[port_index].destination_ip == 0) continue;
+        if (node_.port[port_index].direction != dmxnode::Direction::kInput) {
+            continue;
+        }
+        if (input_port_[port_index].destination_ip == 0) {
+            continue;
+        }
 
         if ((node_.port[port_index].protocol == artnet::PortProtocol::kArtnet) && ((input_port_[port_index].good_input & artnet::GoodInput::kDisabled) != artnet::GoodInput::kDisabled)) {
             const auto* const kDataChanged = reinterpret_cast<const struct Data*>(Dmx::Get()->GetDmxChanged(port_index));

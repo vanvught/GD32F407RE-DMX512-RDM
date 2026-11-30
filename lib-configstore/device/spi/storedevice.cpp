@@ -34,6 +34,7 @@
 #include "configstoredevice.h"
 #include "spi/spi_flash.h"
 #include "configstore_debug.h"
+#include "common/utils/utils_print.h"
 
 StoreDevice::StoreDevice() {
     CONFIGSTORE_DEBUG_ENTRY();
@@ -41,8 +42,9 @@ StoreDevice::StoreDevice() {
     if (!spi::flash::Probe()) {
         puts("StoreDevice: No SPI flash chip.");
     } else {
-        printf("StoreDevice: SPI flash %s sector size %u total %u bytes [%u kB]\n", spi::flash::Name(), static_cast<unsigned int>(spi::flash::SectorSize()), static_cast<unsigned int>(spi::flash::Size()),
-               static_cast<unsigned int>(spi::flash::Size() / 1024U));
+        printf("StoreDevice: SPI flash %s sector size ", spi::flash::Name());
+        common::print::Size(spi::flash::SectorSize(), " total ");
+        common::print::Size(spi::flash::Size(), "\n");
         detected_ = true;
     }
 

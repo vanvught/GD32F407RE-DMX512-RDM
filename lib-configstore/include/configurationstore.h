@@ -29,7 +29,7 @@
 #include <cstdint>
 #include <cstddef>
 
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
 #pragma pack(push, 1)
 #define PACKED
 #elif defined(__GNUC__) || defined(__clang__)
@@ -37,7 +37,7 @@
 #else
 #pragma pack(1)
 #define PACKED
-#endif
+#endif // _MSC_VER
 
 namespace common::store {
 inline constexpr size_t kGlobalSize = 16;
@@ -738,13 +738,13 @@ struct ConfigurationStore {
 
 static_assert(offsetof(ConfigurationStore, global) == 16, "Wrong offset: global");
 
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
 #pragma pack(pop)
 #elif defined(__GNUC__) || defined(__clang__)
 #undef PACKED
 #else
 #pragma pack()
 #undef PACKED
-#endif
+#endif // _MSC_VER
 
 #endif // CONFIGURATIONSTORE_H_

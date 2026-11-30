@@ -279,7 +279,7 @@ void Query(uint32_t destination_ip, void* packet, uint32_t size, [[maybe_unused]
             network::memory::Allocator::Instance().Free(record_found->packet.p);
         }
 
-        printf("size=%u\n", static_cast<unsigned>(size));
+        ARP_DEBUG_PRINTF("size=%u", static_cast<unsigned>(size));
         assert(size <= network::memory::kBlockSize);
         record_found->packet.p = network::memory::Allocator::Instance().Allocate();
         assert(record_found->packet.p != nullptr);

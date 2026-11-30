@@ -89,7 +89,13 @@ struct DmxTxPacket {
     uint32_t write_index;
     uint32_t read_index;
     bool data_pending;
+    bool transmit_pending;
 };
+
+// data_pending  transmit_pending  Meaning
+//    false            false       No outstanding request
+//    true             false       Waiting for synchronisation
+//    false            true        Authorised transmission waiting to start
 
 struct DmxTxData {
     DmxTxPacket dmx;
@@ -1545,8 +1551,11 @@ void Dmx::DataEnable(uint32_t port_index) {
 
     if (port_direction_[port_index] == dmx::Direction::kOutput) {
         sv_port_state[port_index] = dmx::PortState::kTx;
+
         s_DmxTxBuffer[port_index].state = dmx::TxRxState::kIdle;
+
         SetOutputStyle(port_index, GetOutputStyle(port_index));
+        StartSendStyleDirect(port_index);
         return;
     }
 
@@ -1686,13 +1695,17 @@ void Dmx::SetSendDataInternal(const uint8_t* data, uint32_t length) {
 
     auto* dst_data = tx_buffer.dmx.data[kWriteIndex].data;
 
-    const auto kCappedLength = (length < transmit_slots_) ? length : transmit_slots_;
+    if constexpr (kHasStartCode) {
+        assert(length > 1);
+    }
+
+    const auto kChannelCount = kHasStartCode ? length - 1 : length;
+    const auto kCappedLength = (kChannelCount < transmit_slots_) ? kChannelCount : transmit_slots_;
+
     tx_buffer.dmx.data[kWriteIndex].length = kCappedLength + 1;
 
-    tx_buffer.dmx.data_pending = true;
-
     if constexpr (kHasStartCode) {
-        memcpy(dst_data, data, kCappedLength);
+        memcpy(dst_data, data, kCappedLength + 1); // Fix DMX transmit length handling for start-code-inclusive packets
     } else {
         dst_data[0] = dmx::kStartCode;
         memcpy(&dst_data[1], data, kCappedLength);
@@ -1704,14 +1717,30 @@ void Dmx::SetSendDataInternal(const uint8_t* data, uint32_t length) {
     }
 
     if constexpr (kSendStyle == dmx::SendStyle::kDirect) {
+        tx_buffer.dmx.data_pending = false;
+        tx_buffer.dmx.transmit_pending = (tx_buffer.output_style == dmx::OutputStyle::kDelta);
+
         StartSendStyleDirect(kPortIndex);
+    } else {
+        tx_buffer.dmx.data_pending = true;
+        tx_buffer.dmx.transmit_pending = false;
     }
 }
 
 void Dmx::StartSendStyleDirect(uint32_t port_index) {
     DMX_CHECK_PORT_INDEX_VOID(port_index);
 
-    if ((sv_port_state[port_index] == dmx::PortState::kTx) && (s_DmxTxBuffer[port_index].output_style == dmx::OutputStyle::kDelta) && (s_DmxTxBuffer[port_index].state == dmx::TxRxState::kIdle)) {
+    auto& tx_buffer = s_DmxTxBuffer[port_index];
+
+    if (!tx_buffer.dmx.transmit_pending) {
+        return;
+    }
+
+    if ((sv_port_state[port_index] == dmx::PortState::kTx) &&   //
+        (tx_buffer.output_style == dmx::OutputStyle::kDelta) && //
+        (tx_buffer.state == dmx::TxRxState::kIdle)) {
+        tx_buffer.dmx.transmit_pending = false;
+
         StartDmxOutput(port_index);
     }
 }
@@ -2102,8 +2131,12 @@ void Dmx::Sync() {
 
         tx_buffer.dmx.data_pending = false;
 
-        if (sv_port_state[port_index] == dmx::PortState::kTx) {
-            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.state == dmx::TxRxState::kIdle)) {
+        if (tx_buffer.output_style == dmx::OutputStyle::kDelta) {
+            tx_buffer.dmx.transmit_pending = true;
+
+            if ((sv_port_state[port_index] == dmx::PortState::kTx) && (tx_buffer.state == dmx::TxRxState::kIdle)) {
+                tx_buffer.dmx.transmit_pending = false;
+
                 StartDmxOutput(port_index);
             }
         }
@@ -2570,25 +2603,33 @@ void Dmx::SetOutputStyle(uint32_t port_index, dmx::OutputStyle output_style) {
     if (output_style == dmx::OutputStyle::kConstant) {
         if (!has_continuous_output_) {
             has_continuous_output_ = true;
-            if (port_direction_[port_index] == dmx::Direction::kOutput) {
+
+            if (sv_port_state[port_index] == dmx::PortState::kTx) {
                 StartDmxOutput(port_index);
             }
+
             return;
         }
 
+        uint32_t restart_mask = 0;
+
         for (uint32_t index = 0; index < dmx::config::max::kPorts; index++) {
-            if ((s_DmxTxBuffer[index].output_style == dmx::OutputStyle::kConstant) && (port_direction_[index] == dmx::Direction::kOutput)) {
+            if ((s_DmxTxBuffer[index].output_style == dmx::OutputStyle::kConstant) && (sv_port_state[index] == dmx::PortState::kTx)) {
+                restart_mask |= (1U << index);
                 DataDisable(index);
             }
         }
 
         for (uint32_t index = 0; index < dmx::config::max::kPorts; index++) {
-            if ((s_DmxTxBuffer[index].output_style == dmx::OutputStyle::kConstant) && (port_direction_[index] == dmx::Direction::kOutput)) {
+            if ((restart_mask & (1U << index)) != 0) {
+                sv_port_state[index] = dmx::PortState::kTx;
                 StartDmxOutput(index);
             }
         }
+
     } else {
         has_continuous_output_ = false;
+
         for (uint32_t index = 0; index < dmx::config::max::kPorts; index++) {
             if (s_DmxTxBuffer[index].output_style == dmx::OutputStyle::kConstant) {
                 has_continuous_output_ = true;

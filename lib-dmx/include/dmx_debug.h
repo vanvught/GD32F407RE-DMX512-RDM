@@ -26,10 +26,9 @@
 #ifndef DMX_DEBUG_H_
 #define DMX_DEBUG_H_
 
-#include "firmware/debug/debug_debug.h"
-
 #ifdef DEBUG_DMX
 inline constexpr bool kDebugDmxEnabled = true;
+#include "firmware/debug/debug_debug.h"
 #define DMX_DEBUG_ENTRY() DEBUG_ENTRY()
 #define DMX_DEBUG_EXIT() DEBUG_EXIT()
 #define DMX_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -49,5 +48,51 @@ inline constexpr bool kDebugDmxEnabled = false;
     do {                    \
     } while (false)
 #endif // DEBUG_DMX
+
+#ifdef DEBUG_DMXSEND
+inline constexpr bool kDebugDmxSendEnabled = true;
+#include "firmware/debug/debug_debug.h"
+#define DMXSEND_DEBUG_ENTRY() DEBUG_ENTRY()
+#define DMXSEND_DEBUG_EXIT() DEBUG_EXIT()
+#define DMXSEND_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
+#define DMXSEND_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
+#else
+inline constexpr bool kDebugDmxSendEnabled = false;
+#define DMXSEND_DEBUG_ENTRY() \
+    do {                  \
+    } while (false)
+#define DMXSEND_DEBUG_EXIT() \
+    do {                 \
+    } while (false)
+#define DMXSEND_DEBUG_PRINTF(...) \
+    do {                      \
+    } while (false)
+#define DMXSEND_DEBUG_PUTS(...) \
+    do {                    \
+    } while (false)
+#endif // DEBUG_DMXSEND
+
+#ifdef DEBUG_DMXCONFIGUDP
+inline constexpr bool kDebugDmxConfigUdpEnabled = true;
+#include "firmware/debug/debug_debug.h"
+#define DMXCONFIGUDP_DEBUG_ENTRY() DEBUG_ENTRY()
+#define DMXCONFIGUDP_DEBUG_EXIT() DEBUG_EXIT()
+#define DMXCONFIGUDP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
+#define DMXCONFIGUDP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
+#else
+inline constexpr bool kDebugDmxConfigUdpEnabled = false;
+#define DMXCONFIGUDP_DEBUG_ENTRY() \
+    do {                  \
+    } while (false)
+#define DMXCONFIGUDP_DEBUG_EXIT() \
+    do {                 \
+    } while (false)
+#define DMXCONFIGUDP_DEBUG_PRINTF(...) \
+    do {                      \
+    } while (false)
+#define DMXCONFIGUDP_DEBUG_PUTS(...) \
+    do {                    \
+    } while (false)
+#endif // DEBUG_DMXCONFIGUDP
 
 #endif // DMX_DEBUG_H_

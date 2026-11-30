@@ -28,6 +28,8 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <string_view>
+
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
 #include <cstring>
 #endif // CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
@@ -105,6 +107,7 @@ class RDMHandler {
     void RespondMessageAck();
     void RespondMessageNack(uint16_t reason);
     void HandleString(const char* string, uint32_t length);
+    void HandleString(std::string_view string);
     void Handlers(Type type, bool broadcast, uint8_t command_class, uint16_t param_id, uint8_t param_data_length, uint16_t sub_device);
 
     // Get

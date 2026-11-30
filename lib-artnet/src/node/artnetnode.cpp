@@ -26,6 +26,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <cstdarg>
+#include <type_traits>
 #include <utility>
 #include <algorithm>
 #ifndef DISABLE_RTC
@@ -549,6 +551,55 @@ void ArtNetNode::SetFailSafe(artnet::FailSafe fail_safe) {
     ARTNET_DEBUG_EXIT();
 }
 
+void ArtNetNode::SetFailSafe(dmxnode::FailSafe fail_safe) {
+    switch (fail_safe) {
+        case dmxnode::FailSafe::kHold:
+            SetFailSafe(artnet::FailSafe::kLast);
+            break;
+        case dmxnode::FailSafe::kOff:
+            SetFailSafe(artnet::FailSafe::kOff);
+            break;
+        case dmxnode::FailSafe::kOn:
+            SetFailSafe(artnet::FailSafe::kOn);
+            break;
+        case dmxnode::FailSafe::kPlayback:
+            SetFailSafe(artnet::FailSafe::kPlayback);
+            break;
+        case dmxnode::FailSafe::kRecord:
+            SetFailSafe(artnet::FailSafe::kRecord);
+            break;
+        default:
+            assert(0);
+            __builtin_unreachable();
+            break;
+    }
+}
+
+dmxnode::FailSafe ArtNetNode::GetFailSafe() const {
+    const auto kNetworkloss = (art_poll_reply_.status3 & artnet::Status3::kNetworklossMask);
+    switch (kNetworkloss) {
+        case artnet::Status3::kNetworklossLastState:
+            return dmxnode::FailSafe::kHold;
+            break;
+        case artnet::Status3::kNetworklossOffState:
+            return dmxnode::FailSafe::kOff;
+            break;
+        case artnet::Status3::kNetworklossOnState:
+            return dmxnode::FailSafe::kOn;
+            break;
+        case artnet::Status3::kNetworklossPlayback:
+            return dmxnode::FailSafe::kPlayback;
+            break;
+        default:
+            [[unlikely]] assert(0);
+            __builtin_unreachable();
+            break;
+    }
+
+    __builtin_unreachable();
+    return dmxnode::FailSafe::kOff;
+}
+
 #ifdef OUTPUT_HAVE_STYLESWITCH
 void ArtNetNode::SetOutputStyle(uint32_t port_index, dmxnode::OutputStyle output_style) {
     assert(port_index < dmxnode::kMaxPorts);
@@ -718,13 +769,143 @@ void ArtNetNode::HandleTimeSync() {
     tm_time.tm_hour = kArtTimeSync->tm_hour;
     tm_time.tm_mday = kArtTimeSync->tm_mday;
     tm_time.tm_mon = kArtTimeSync->tm_mon;
-    tm_time.tm_year = ((kArtTimeSync->tm_year_hi) << 8) + kArtTimeSync->tm_year_lo;
+    tm_time.tm_year = (kArtTimeSync->tm_year_hi << 8) + kArtTimeSync->tm_year_lo;
 
     rtc::Set(&tm_time);
 
     ARTNET_DEBUG_PRINTF("%.4d/%.2d/%.2d %.2d:%.2d:%.2d", 1900 + tm_time.tm_year, 1 + tm_time.tm_mon, tm_time.tm_mday, tm_time.tm_hour, tm_time.tm_min, tm_time.tm_sec);
 #endif // DISABLE_RTC
 }
+
+// RDM
+void ArtNetNode::SetRdm(uint32_t port_index, bool enable) {
+    assert(port_index < dmxnode::kMaxPorts);
+
+    const auto kIsEnabled = !((output_port_[port_index].good_output_b & artnet::GoodOutputB::kRdmDisabled) == artnet::GoodOutputB::kRdmDisabled);
+
+    if (kIsEnabled == enable) {
+        return;
+    }
+
+    if (!enable) {
+        output_port_[port_index].good_output_b |= artnet::GoodOutputB::kRdmDisabled;
+#ifdef RDM_CONTROLLER
+        rdm_controller_.Disable(port_index);
+#endif // RDM_CONTROLLER
+    } else {
+        output_port_[port_index].good_output_b &= static_cast<uint8_t>(~artnet::GoodOutputB::kRdmDisabled);
+#ifdef RDM_CONTROLLER
+        rdm_controller_.Enable(port_index);
+#endif // RDM_CONTROLLER
+    }
+
+    if (state_.status == artnet::Status::kOn) {
+        artnet::store::SaveRdmEnabled(port_index, enable);
+        artnet::display::RdmEnabled(port_index, enable);
+    }
+}
+
+void ArtNetNode::SendDiag([[maybe_unused]] artnet::PriorityCodes priority_code, [[maybe_unused]] const char* format, ...) {
+#ifdef ARTNET_ENABLE_SENDDIAG
+    if (!state_.send_art_diag_data) {
+        return;
+    }
+
+    if (std::to_underlying(priority_code) < state_.diag_priority) {
+        return;
+    }
+
+    diag_data_.priority = std::to_underlying(priority_code);
+
+    va_list arp;
+
+    va_start(arp, format);
+    auto size = vsnprintf(reinterpret_cast<char*>(diag_data_.data), sizeof(diag_data_.data) - 1, format, arp);
+    va_end(arp);
+
+    diag_data_.data[sizeof(diag_data_.data) - 1] = '\0';   // Just be sure we have a last '\0'
+    diag_data_.length_lo = static_cast<uint8_t>(size + 1); // Text length including the '\0'
+
+    const uint16_t kSize = sizeof(struct artnet::ArtDiagData) - sizeof(diag_data_.data) + diag_data_.length_lo;
+
+    network::udp::Send(handle_, reinterpret_cast<const uint8_t*>(&diag_data_), kSize, state_.art.diag_ip, artnet::kUdpPort);
+#endif // ARTNET_ENABLE_SENDDIAG
+}
+
+// Art-Net 4
+#if (ARTNET_VERSION >= 4)
+void ArtNetNode::SetUniverse4(uint32_t port_index) {
+    ARTNET_DEBUG_ENTRY();
+
+    if (node_.port[port_index].protocol != artnet::PortProtocol::kSacn) {
+        ARTNET_DEBUG_EXIT();
+        return;
+    }
+
+    auto universe = node_.port[port_index].port_address;
+
+    if (IsMapUniverse0()) {
+        universe++;
+    }
+
+    if (universe == 0) {
+        ARTNET_DEBUG_EXIT();
+        return;
+    }
+
+    E131Bridge::SetUniverse(port_index, universe);
+
+    ARTNET_DEBUG_EXIT();
+}
+
+void ArtNetNode::SetDirection4(uint32_t port_index) {
+    ARTNET_DEBUG_ENTRY();
+
+    if (node_.port[port_index].protocol != artnet::PortProtocol::kSacn) {
+        ARTNET_DEBUG_EXIT();
+        return;
+    }
+
+    E131Bridge::SetDirection(port_index, node_.port[port_index].direction);
+
+    ARTNET_DEBUG_EXIT();
+}
+
+void ArtNetNode::SetPortProtocol4(uint32_t port_index, artnet::PortProtocol port_protocol) {
+    ARTNET_DEBUG_PRINTF("port_index=%u, port_protocol=%s", static_cast<unsigned>(port_index), artnet::GetProtocolMode(port_protocol, false));
+
+    assert(port_index < dmxnode::kMaxPorts);
+
+    if (node_.port[port_index].protocol == port_protocol) {
+        ARTNET_DEBUG_EXIT();
+        return;
+    }
+
+    node_.port[port_index].protocol = port_protocol;
+
+    if (port_protocol == artnet::PortProtocol::kSacn) {
+        if (node_.port[port_index].direction == dmxnode::Direction::kOutput) {
+            output_port_[port_index].good_output |= artnet::GoodOutput::kOutputIsSacn;
+        }
+
+        SetUniverse4(port_index);
+        E131Bridge::SetDirection(port_index, node_.port[port_index].direction);
+    } else {
+        if (node_.port[port_index].direction == dmxnode::Direction::kOutput) {
+            output_port_[port_index].good_output &= static_cast<uint8_t>(~artnet::GoodOutput::kOutputIsSacn);
+        }
+
+        E131Bridge::SetDirection(port_index, dmxnode::Direction::kDisable);
+    }
+
+    if (state_.status == artnet::Status::kOn) {
+        artnet::store::SaveProtocol(port_index, port_protocol);
+        artnet::display::Protocol(port_index, port_protocol);
+    }
+
+    ARTNET_DEBUG_EXIT();
+}
+#endif
 
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC push_options
@@ -1050,7 +1231,7 @@ void ArtNetNode::HandleDmx() {
             return;
         }
 
-        if ((state_.is_synchronous_mode) && ((output_port_[port_index].good_output & artnet::GoodOutput::kOutputIsMerging) != artnet::GoodOutput::kOutputIsMerging)) {
+        if (state_.is_synchronous_mode && ((output_port_[port_index].good_output & artnet::GoodOutput::kOutputIsMerging) != artnet::GoodOutput::kOutputIsMerging)) {
             dmxnode::DataSet(dmxnode_output_type_, port_index);
             output_port_[port_index].is_data_pending = true;
             SendDiag(artnet::PriorityCodes::kDiagLow, "%u: Buffering data", port_index);

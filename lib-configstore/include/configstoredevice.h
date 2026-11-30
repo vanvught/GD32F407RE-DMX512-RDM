@@ -33,15 +33,15 @@ namespace storedevice {
 enum class Result { kOk, kError };
 } // namespace storedevice
 
-#if defined(CONFIG_STORE_USE_I2C)
+#ifdef CONFIG_STORE_USE_I2C
 #include "i2c/at24cxx.h"
 class StoreDevice : AT24C32 {
-#elif defined(CONFIG_STORE_USE_ROM)
+#elifdef CONFIG_STORE_USE_ROM
 #include "flashcode.h"
 class StoreDevice : FlashCode {
 #else
 class StoreDevice {
-#endif
+#endif // CONFIG_STORE_USE_I2C
    public:
     StoreDevice();
     ~StoreDevice();

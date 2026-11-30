@@ -135,15 +135,15 @@ struct DmxNodeParamsConst {
 #endif // (DMX_MAX_PORTS == 4)
     };
 
-    static constexpr auto kOutputStylePortA = json::MakeKey("output_style_a");
+    static constexpr auto kOutputStylePortA = json::MakeKey("output_style_port_a");
 #if (DMX_MAX_PORTS > 1)
-    static constexpr auto kOutputStylePortB = json::MakeKey("output_style_b");
+    static constexpr auto kOutputStylePortB = json::MakeKey("output_style_port_b");
 #endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
-    static constexpr auto kOutputStylePortC = json::MakeKey("output_style_c");
+    static constexpr auto kOutputStylePortC = json::MakeKey("output_style_port_c");
 #endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
-    static constexpr auto kOutputStylePortD = json::MakeKey("output_style_d");
+    static constexpr auto kOutputStylePortD = json::MakeKey("output_style_port_d");
 #endif // (DMX_MAX_PORTS == 4)
 
     static constexpr json::KeyDefinition kOutputStylePort[] = {

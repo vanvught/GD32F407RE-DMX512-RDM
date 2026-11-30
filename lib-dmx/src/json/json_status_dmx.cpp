@@ -24,8 +24,7 @@
 
 #include <cstdint>
 
-#include "dmx.h"
-
+#include "dmx.h" // IWYU pragma: keep
 #include "json/json_jsondoc.h"
 
 namespace json::status {
