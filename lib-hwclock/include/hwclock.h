@@ -29,17 +29,24 @@
 #include <cstdint>
 #include <ctime>
 #include <sys/time.h>
-#ifndef DISABLE_RTC
 #include <cassert>
+
+inline constexpr bool kDisableRtc =
+#ifdef DISABLE_RTC
+    true;
+#else
+    false;
 #endif // DISABLE_RTC
 
 #ifdef DEBUG_HWCLOCK
+inline constexpr bool kDebugHwClockEnabled = true;
 #include "firmware/debug/debug_debug.h"
 #define HWCLOCK_DEBUG_ENTRY() DEBUG_ENTRY()
 #define HWCLOCK_DEBUG_EXIT() DEBUG_EXIT()
 #define HWCLOCK_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
 #define HWCLOCK_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
+inline constexpr bool kDebugHwClockEnabled = false;
 #define HWCLOCK_DEBUG_ENTRY() \
     do {                      \
     } while (false)
@@ -55,7 +62,13 @@
 #endif // DEBUG_HWCLOCK
 
 namespace rtc {
-enum class Type : uint8_t { kMcP7941X, kDS3231, kPcF8563, kSocInternal, kUnknown };
+enum class Type : uint8_t {
+    kMcP7941X,
+    kDS3231,      //
+    kPcF8563,     //
+    kSocInternal, //
+    kUnknown,     //
+};
 } // namespace rtc
 
 class HwClock {
@@ -112,23 +125,21 @@ class HwClock {
 };
 
 namespace rtc {
-inline bool Set([[maybe_unused]] const struct tm* rtc_time) {
-#ifndef DISABLE_RTC
+inline bool Set(const struct tm* rtc_time) {
+    if constexpr (kDisableRtc) {
+        return false;
+    }
     assert(HwClock::Get() != nullptr);
     HwClock::Get()->Set(rtc_time);
     return true;
-#else
-    return false;
-#endif // DISABLE_RTC
 }
-inline bool Get([[maybe_unused]] struct tm* rtc_time) {
-#ifndef DISABLE_RTC
+inline bool Get(struct tm* rtc_time) {
+  if constexpr (kDisableRtc) {
+      return false;
+  }
     assert(HwClock::Get() != nullptr);
     HwClock::Get()->Get(rtc_time);
     return true;
-#else
-    return false;
-#endif // DISABLE_RTC
 }
 } // namespace rtc
 
