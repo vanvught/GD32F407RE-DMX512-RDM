@@ -1942,7 +1942,7 @@ void Dmx::RdmSendDataInternal(const uint8_t* data, uint32_t length) {
     }
 
     assert(data != nullptr);
-    assert(length <= sizeof(TRdmMessage));
+    assert(length <= sizeof(struct e120::Message));
 
     SetPortDirection<kPortIndex, dmx::Direction::kOutput, false>();
 
@@ -2516,6 +2516,7 @@ template bool Dmx::RdmTransmitDiscoveryRespondMessage<7>(const uint8_t* data, ui
 #endif // CONFIG_DMX_NO_OPTIMIZE
 #pragma GCC push_options
 #pragma GCC optimize("Os")
+
 // Configuration
 [[gnu::noinline]]
 void Dmx::SetTransmitBreakTime(uint32_t break_time) {
@@ -2554,8 +2555,8 @@ void Dmx::SetTransmitPeriodTime(uint32_t period) {
 
     auto package_length_micro_seconds = s_dmx_transmit.break_time + s_dmx_transmit.mab_time + (length_max * dmx::kSlotTime);
 
-    // The GD32F4xx/GD32H7XX Timer 1 has a 32-bit counter
 #if defined(GD32F4XX) || defined(GD32H7XX)
+// The GD32F4xx/GD32H7XX Timer 1 has a 32-bit counter
 #else
     if (package_length_micro_seconds > (UINT16_MAX - dmx::kSlotTime)) {
         s_dmx_transmit.break_time = std::min(dmx::transmit::kBreakTimeTypical, s_dmx_transmit.break_time);
@@ -2581,7 +2582,7 @@ void Dmx::SetTransmitPeriodTime(uint32_t period) {
 
 [[gnu::noinline]]
 void Dmx::SetTransmitSlots(uint16_t slots) {
-    if ((slots < 2) && (slots > dmx::kChannelsMax)) {
+    if ((slots < 2) || (slots > dmx::kChannelsMax)) {
         slots = dmx::kChannelsMax;
     }
 
