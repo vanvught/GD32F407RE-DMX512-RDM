@@ -117,26 +117,26 @@ struct FeatureGuard {
     const char* end;
 };
 
-static constexpr FeatureGuard kFeatureGuards[] = {{"dmxnode", kHaveDmxNodeBegin, kHaveDmxNodeEnd},
-                                                  {"artnet", kHaveNodeArtNetBegin, kHaveNodeArtNetEnd},
-                                                  {"e131", kHaveNodeE131Begin, kHaveNodeE131End},
-                                                  {"ltc.js", kHaveNodeLtcSmpteBegin, kHaveNodeltcSmpteEnd},
-                                                  {"ltcdisplays.js", kHaveNodeLtcSmpteBegin, kHaveNodeltcSmpteEnd},
-                                                  {"oscserver", kHaveNodeOscServerBegin, kHaveNodeOscServerEnd},
-                                                  {"tcnet", kHaveNodeLtcSmpteBegin, kHaveNodeltcSmpteEnd},
-                                                  {"etc", kHaveNodeLtcSmpteBegin, kHaveNodeltcSmpteEnd},
-                                                  {"gps", kHaveNodeLtcSmpteBegin, kHaveNodeltcSmpteEnd},
-                                                  {"pixel", kHavePixelBegin, kHavePixelEnd},
-                                                  {"dmxmonitor", kHaveDmxMonitorBegin, kHaveDmxMonitorEnd},
-                                                  {"dmxsend", kHaveDmxSendBegin, kHaveDmxSendEnd},
-                                                  {"dmxpca9685", kHaveDmxPca9585Begin, kHaveDmxPca9585End},
-                                                  {"dmx.", kHaveDmxSendBegin, kHaveDmxSendEnd},
-                                                  {"rdm", kHaveRdmBegin, kHaveRdmEnd},
-                                                  {"display.js", kHaveDisplayUdfBegin, kHaveDisplayUdfEnd},
-                                                  {"showfile.js", kHaveShowfileBegin, kHaveShowfileEnd},
-                                                  {"time", kHaveTimeBegin, kHaveTimeEnd},
-                                                  {"rtc", kHaveRtcBegin, kHaveRtcEnd},
-                                                  {"upload", kHaveUploadBegin, kHaveUploadEnd}};
+static constexpr FeatureGuard kFeatureGuards[] = {{.match="dmxnode", .begin=kHaveDmxNodeBegin, .end=kHaveDmxNodeEnd},
+                                                  {.match="artnet", .begin=kHaveNodeArtNetBegin, .end=kHaveNodeArtNetEnd},
+                                                  {.match="e131", .begin=kHaveNodeE131Begin, .end=kHaveNodeE131End},
+                                                  {.match="ltc.js", .begin=kHaveNodeLtcSmpteBegin, .end=kHaveNodeltcSmpteEnd},
+                                                  {.match="ltcdisplays.js", .begin=kHaveNodeLtcSmpteBegin, .end=kHaveNodeltcSmpteEnd},
+                                                  {.match="oscserver", .begin=kHaveNodeOscServerBegin, .end=kHaveNodeOscServerEnd},
+                                                  {.match="tcnet", .begin=kHaveNodeLtcSmpteBegin, .end=kHaveNodeltcSmpteEnd},
+                                                  {.match="etc", .begin=kHaveNodeLtcSmpteBegin, .end=kHaveNodeltcSmpteEnd},
+                                                  {.match="gps", .begin=kHaveNodeLtcSmpteBegin, .end=kHaveNodeltcSmpteEnd},
+                                                  {.match="pixel", .begin=kHavePixelBegin, .end=kHavePixelEnd},
+                                                  {.match="dmxmonitor", .begin=kHaveDmxMonitorBegin, .end=kHaveDmxMonitorEnd},
+                                                  {.match="dmxsend", .begin=kHaveDmxSendBegin, .end=kHaveDmxSendEnd},
+                                                  {.match="dmxpca9685", .begin=kHaveDmxPca9585Begin, .end=kHaveDmxPca9585End},
+                                                  {.match="dmx.", .begin=kHaveDmxSendBegin, .end=kHaveDmxSendEnd},
+                                                  {.match="rdm", .begin=kHaveRdmBegin, .end=kHaveRdmEnd},
+                                                  {.match="display.js", .begin=kHaveDisplayUdfBegin, .end=kHaveDisplayUdfEnd},
+                                                  {.match="showfile.js", .begin=kHaveShowfileBegin, .end=kHaveShowfileEnd},
+                                                  {.match="time", .begin=kHaveTimeBegin, .end=kHaveTimeEnd},
+                                                  {.match="rtc", .begin=kHaveRtcBegin, .end=kHaveRtcEnd},
+                                                  {.match="upload", .begin=kHaveUploadBegin, .end=kHaveUploadEnd}};
 
 static FILE* file_content;
 static FILE* file_includes;

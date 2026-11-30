@@ -87,6 +87,13 @@ window.dmxnode = {
                 select.innerHTML = "<option value='htp'>htp</option><option value='ltp'>ltp</option>";
                 row.appendChild(select);
             }
+            
+            if (json["output_style_port_" + suffix] !== undefined) {
+                const select = document.createElement("select");
+                select.dataset.key = "output_style_port_" + suffix;
+                select.innerHTML = "<option value='delta'>delta</option><option value='const'>constant</option>";
+                row.appendChild(select);
+            }
 
             portsContainer.appendChild(row);
         }

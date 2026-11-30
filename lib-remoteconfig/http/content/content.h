@@ -104,7 +104,7 @@ inline constexpr struct FilesContent kHttpContent[] = {
 	{ 2557875310,"styles.css", styles_css_gz, 969, static_cast<http::ContentTypes>(1), true },
 	{ 4156522053,"status_index.js", status_index_js_gz, 273, static_cast<http::ContentTypes>(2), true },
 #if defined (DMXNODE_PORTS)
-	{ 3906326706,"config_dmxnode.js", config_dmxnode_js_gz, 1013, static_cast<http::ContentTypes>(2), true },
+	{ 3906326706,"config_dmxnode.js", config_dmxnode_js_gz, 1052, static_cast<http::ContentTypes>(2), true },
 #endif // (DMXNODE_PORTS)
 #if !defined (CONFIG_HTTP_HTML_NO_PIXEL) && (defined(OUTPUT_DMX_PIXEL) || defined(OUTPUT_DMX_PIXEL_MULTI))
 	{ 4089447436,"config_dmxpixel.js", config_dmxpixel_js_gz, 828, static_cast<http::ContentTypes>(2), true },
