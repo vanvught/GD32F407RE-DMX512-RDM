@@ -1017,7 +1017,7 @@ void ArtNetNode::InputUdp(const uint8_t* buffer, uint32_t size, uint32_t from_ip
             break;
         case artnet::OpCodes::kOpRdm:
             if (state_.is_rdm_enabled) {
-                HandleRdm();
+                HandleRdm(size);
             }
             break;
         case artnet::OpCodes::kOpRdmsub:

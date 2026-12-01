@@ -27,20 +27,25 @@
 #include <cassert>
 
 #include "artnetnode.h"
+#include "artnetrdm.h"
 #include "artnetrdmresponder.h"
 #include "network_config.h"
 #include "network_udp.h"
 #include "artnet_debug.h"
 
-void ArtNetNode::HandleRdm() {
-    auto* const kArtRdm = reinterpret_cast<artnet::ArtRdm*>(receive_buffer_);
+void ArtNetNode::HandleRdm(uint32_t length) {
+    ARTNET_RDM_DEBUG_ENTRY();
 
-    if (kArtRdm->rdm_version != 0x01) {
+    const auto kRdmDataNoSc = artnet::rdm::Validate({receive_buffer_, length});
+
+    if (kRdmDataNoSc.empty()) [[unlikely]] {
         ARTNET_RDM_DEBUG_EXIT();
         return;
     }
 
-    const auto kPortAddress = static_cast<uint16_t>((kArtRdm->net << 8)) | static_cast<uint16_t>((kArtRdm->address));
+    const auto* const kArtRdm = reinterpret_cast<const artnet::ArtRdm*>(receive_buffer_);
+
+    const auto kPortAddress = static_cast<uint16_t>(static_cast<uint16_t>(kArtRdm->net << 8) | static_cast<uint16_t>(kArtRdm->address));
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
         if ((output_port_[port_index].good_output_b & artnet::GoodOutputB::kRdmDisabled) == artnet::GoodOutputB::kRdmDisabled) {
@@ -48,23 +53,35 @@ void ArtNetNode::HandleRdm() {
         }
 
         if ((kPortAddress == node_.port[port_index].port_address) && (node_.port[port_index].direction == dmxnode::Direction::kOutput)) {
-            const auto kResponse = rdm_responder_->Handler(port_index, kArtRdm->rdm_packet);
+            const auto kResponse = rdm_responder_->Handler(port_index, kRdmDataNoSc);
 
-            if (!kResponse.empty()) {
-                kArtRdm->rdm_version = 0x01;
-
-                const auto kRdmData = kResponse.subspan(1);
-
-                memcpy(kArtRdm->rdm_packet, kRdmData.data(), kRdmData.size());
-
-                const auto kLength = sizeof(struct artnet::ArtRdm) - sizeof(kArtRdm->rdm_packet) + kRdmData.size();
-
-                network::udp::Send(handle_, receive_buffer_, kLength, ip_address_from_, artnet::kUdpPort);
-            } else {
-                DEBUG_PUTS("No RDM response");
+            if (kResponse.empty()) {
+                ARTNET_RDM_DEBUG_PUTS("No RDM response");
+                continue;
             }
+
+            const auto kRdmData = kResponse.subspan(1);
+
+            auto& art_rdm = art_tod_packet_.art_rdm;
+
+            if (kRdmData.size() > sizeof(art_rdm.rdm_packet)) [[unlikely]] {
+                ARTNET_RDM_DEBUG_PUTS("Invalid RDM response length");
+                continue;
+            }
+
+            memcpy(&art_rdm, kArtRdm, artnet::rdm::kHeaderSize);
+
+            art_rdm.rdm_version = 0x01;
+
+            memcpy(art_rdm.rdm_packet, kRdmData.data(), kRdmData.size());
+
+            const auto kLength = artnet::rdm::kHeaderSize + kRdmData.size();
+
+            network::udp::Send(handle_, reinterpret_cast<const uint8_t*>(&art_rdm), kLength, ip_address_from_, artnet::kUdpPort);
         }
     }
+
+    ARTNET_RDM_DEBUG_EXIT();
 }
 
 void ArtNetNode::HandleTodControl() {

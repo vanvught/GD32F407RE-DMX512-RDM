@@ -28,6 +28,7 @@
 
 #include "artnetnode.h"
 #include "artnet.h"
+#include "artnetrdm.h"
 #include "network_udp.h"
 #include "network_config.h"
 #include "rdm.h"
@@ -279,15 +280,20 @@ void ArtNetNode::SendTodRequest(uint32_t port_index) {
     ARTNET_RDM_DEBUG_EXIT();
 }
 
-void ArtNetNode::HandleRdm() {
-    auto* const kArtRdm = reinterpret_cast<artnet::ArtRdm*>(receive_buffer_);
+void ArtNetNode::HandleRdm(uint32_t length) {
+    ARTNET_RDM_DEBUG_ENTRY();
 
-    if (kArtRdm->rdm_version != 0x01) {
+    const auto kRdmDataNoSc = artnet::rdm::Validate({receive_buffer_, length});
+
+    if (kRdmDataNoSc.empty()) [[unlikely]] {
         ARTNET_RDM_DEBUG_EXIT();
         return;
     }
 
-    const auto kPortAddress = static_cast<uint16_t>((kArtRdm->net << 8)) | static_cast<uint16_t>((kArtRdm->address));
+    auto* const kArtRdm = reinterpret_cast<artnet::ArtRdm*>(receive_buffer_);
+    const auto kPortAddress = static_cast<uint16_t>(kArtRdm->net << 8) | static_cast<uint16_t>(kArtRdm->address);
+    const auto* const kRdmMessage = reinterpret_cast<const struct ::e120::MessageNoSc*>(kRdmDataNoSc.data());
+    const std::span<const uint8_t> kRdmData{receive_buffer_ + artnet::rdm::kHeaderSize - 1U, kRdmDataNoSc.size() + 1U};
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
         if (node_.port[port_index].port_address != kPortAddress) {
@@ -302,18 +308,17 @@ void ArtNetNode::HandleRdm() {
 #if (ARTNET_VERSION >= 4)
             if (node_.port[port_index].protocol == artnet::PortProtocol::kSacn) {
                 constexpr auto kMask = artnet::GoodOutput::kOutputIsMerging | artnet::GoodOutput::kDataIsBeingTransmitted | artnet::GoodOutput::kOutputIsSacn;
+
                 output_port_[port_index].is_transmitting = (GetGoodOutput4(port_index) & kMask) != 0;
             }
 #endif // (ARTNET_VERSION >= 4)
+
             StopOutputPort(port_index);
 
             output_port_[port_index].rdm_destination_ip = ip_address_from_;
 
-            const auto* message = reinterpret_cast<const struct ::e120::Message*>(&kArtRdm->address);
-
-            const std::span<const uint8_t> kRdmData{&kArtRdm->address, message->message_length + rdm::kMessageChecksumSize};
-
             kArtRdm->address = E120_SC_RDM;
+
             Rdm::TransmitRaw(port_index, kRdmData);
 
             if constexpr (kShowRdmMessageEnabled) {
@@ -325,13 +330,10 @@ void ArtNetNode::HandleRdm() {
 #elifdef CONFIG_PANELLED_RDM_NO_PORT
             panelled::On(panelled::kRdm << port_index);
 #endif // CONFIG_PANELLED_RDM_PORT
+
         } else if (node_.port[port_index].direction == dmxnode::Direction::kInput) {
-            const auto* rdm_message = reinterpret_cast<const struct ::e120::Message*>(&kArtRdm->address);
-
-            if ((rdm_message->command_class == E120_GET_COMMAND_RESPONSE) || (rdm_message->command_class == E120_SET_COMMAND_RESPONSE)) {
+            if ((kRdmMessage->command_class == E120_GET_COMMAND_RESPONSE) || (kRdmMessage->command_class == E120_SET_COMMAND_RESPONSE)) {
                 kArtRdm->address = E120_SC_RDM;
-
-                const std::span<const uint8_t> kRdmData{&kArtRdm->address, rdm_message->message_length + rdm::kMessageChecksumSize};
 
                 Rdm::TransmitRaw(port_index, kRdmData);
 
@@ -347,4 +349,6 @@ void ArtNetNode::HandleRdm() {
 #endif // CONFIG_PANELLED_RDM_PORT
         }
     }
+
+    ARTNET_RDM_DEBUG_EXIT();
 }

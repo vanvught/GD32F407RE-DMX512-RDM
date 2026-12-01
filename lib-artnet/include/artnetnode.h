@@ -332,7 +332,7 @@ class ArtNetNode {
     void HandleTodControl();
     void HandleTodData();
     void HandleTodRequest();
-    void HandleRdm();
+    void HandleRdm(uint32_t length);
     void HandleRdmSub();
     void HandleIpProg();
     void HandleDmxIn();
