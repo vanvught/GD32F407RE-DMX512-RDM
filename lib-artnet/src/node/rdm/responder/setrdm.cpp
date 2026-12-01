@@ -38,12 +38,12 @@ void ArtNetNode::SetRdm(bool do_enable) {
     ARTNET_RDM_DEBUG_EXIT();
 }
 
-void ArtNetNode::SetRdmResponder(ArtNetRdmResponder* pArtNetRdmResponder, bool do_enable) {
+void ArtNetNode::SetRdmResponder(ArtNetRdmResponder* responder, bool do_enable) {
     ARTNET_RDM_DEBUG_ENTRY();
     ARTNET_RDM_DEBUG_PRINTF("do_enable=%u", static_cast<uint32_t>(do_enable));
 
-    rdm_responder_ = pArtNetRdmResponder;
-    state_.is_rdm_enabled = ((pArtNetRdmResponder != nullptr) & do_enable);
+    rdm_responder_ = responder;
+    state_.is_rdm_enabled = (responder != nullptr) && do_enable;
 
     if (state_.is_rdm_enabled) {
         art_poll_reply_.status1 |= artnet::Status1::kRdmCapable;

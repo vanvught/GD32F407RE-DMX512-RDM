@@ -26,7 +26,7 @@
 #include <cstdint>
 
 #include "rdmhandler.h"
-#include "rdmidentify.h"
+#include "rdm_identify.h"
 #include "e120.h"
 #include "rdm_e120.h"
 
@@ -39,7 +39,7 @@ void RDMHandler::GetIdentifyMode([[maybe_unused]] uint16_t subdevice) {
     auto& rdm_data_out = *reinterpret_cast<struct e120::Message*>(data_out_);
 
     rdm_data_out.param_data_length = 1;
-    rdm_data_out.param_data[0] = static_cast<uint8_t>(RDMIdentify::Get()->GetMode());
+    rdm_data_out.param_data[0] = static_cast<uint8_t>(rdm::Identify::Get()->GetMode());
 
     RespondMessageAck();
 
@@ -63,7 +63,7 @@ void RDMHandler::SetIdentifyMode(bool is_broadcast, [[maybe_unused]] uint16_t su
         return;
     }
 
-    RDMIdentify::Get()->SetMode(static_cast<RDMIdentify::Mode>(rdm_data_in.param_data[0]));
+    rdm::Identify::Get()->SetMode(static_cast<rdm::Identify::Mode>(rdm_data_in.param_data[0]));
 
     if (is_broadcast) {
         DEBUG_EXIT();

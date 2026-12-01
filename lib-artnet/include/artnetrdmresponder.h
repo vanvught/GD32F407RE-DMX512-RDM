@@ -29,17 +29,17 @@
 #include <cstdint>
 #include <cstring>
 
-#include "rdmdeviceresponder.h"
-#include "rdmpersonality.h"
+#include "rdm_deviceresponder.h"
+#include "rdm_personality.h"
 #include "rdmhandler.h"
 #include "e120.h"
 #include "rdm_message_print.h"
 #include "firmware/debug/debug_debug.h"
 #include "rdm_debug.h"
 
-class ArtNetRdmResponder final : public RDMDeviceResponder {
+class ArtNetRdmResponder final : public rdm::DeviceResponder {
    public:
-    ArtNetRdmResponder(RdmPersonality** rdm_personalities, uint32_t personality_count) : RDMDeviceResponder(rdm_personalities, personality_count) {
+    ArtNetRdmResponder(rdm::Personality** rdm_personalities, uint32_t personality_count) : rdm::DeviceResponder(rdm_personalities, personality_count) {
         DEBUG_ENTRY();
 
         DEBUG_EXIT();
@@ -47,7 +47,7 @@ class ArtNetRdmResponder final : public RDMDeviceResponder {
 
     ~ArtNetRdmResponder() override = default;
 
-    void Print() { RDMDeviceResponder::Print(); }
+    void Print() { rdm::DeviceResponder::Print(); }
 
     void TodCopy(uint32_t port_index, unsigned char* tod) {
         DEBUG_PRINTF("port_index=%u", port_index);

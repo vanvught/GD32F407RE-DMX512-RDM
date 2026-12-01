@@ -22,7 +22,7 @@
  * THE SOFTWARE.
  */
 
-#include "rdmidentify.h"
+#include "rdm_identify.h"
 
-void __attribute__((weak)) RDMIdentify::On([[maybe_unused]] Mode mode) {}
-void __attribute__((weak)) RDMIdentify::Off([[maybe_unused]] Mode mode) {}
+void __attribute__((weak)) rdm::Identify::On([[maybe_unused]] Mode mode) {}
+void __attribute__((weak)) rdm::Identify::Off([[maybe_unused]] Mode mode) {}

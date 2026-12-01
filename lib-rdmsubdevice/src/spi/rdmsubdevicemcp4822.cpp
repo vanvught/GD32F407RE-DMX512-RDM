@@ -33,12 +33,18 @@
 #include "spi/rdmsubdevicemcp4822.h"
 #include "mcp48x2.h"
 
-static constexpr uint32_t kDmxFootprint = 2;
-static RdmPersonality* s_rdm_personalities[] = {new RdmPersonality("Analog output 2-lines", kDmxFootprint)};
+namespace {
+constexpr uint32_t kDmxFootprint = 2;
+} // namespace
 
-RDMSubDeviceMCP4822::RDMSubDeviceMCP4822(uint16_t dmx_start_address, char chip_select, [[maybe_unused]] uint8_t device_address, uint32_t spi_speed_hz) : RDMSubDevice("mcp4822", dmx_start_address), m_MCP4822(chip_select, spi_speed_hz) {
+RDMSubDeviceMCP4822::RDMSubDeviceMCP4822(uint16_t dmx_start_address, char chip_select, [[maybe_unused]] uint8_t device_address, uint32_t spi_speed_hz) : rdm::SubDevice("mcp4822", dmx_start_address), mcp4822_(chip_select, spi_speed_hz) {
     SetDmxFootprint(kDmxFootprint);
-    SetPersonalities(s_rdm_personalities, 1);
+    
+    rdm::Personality personality(rdm::Personality("Analog output 2-lines", kDmxFootprint));
+    std::array<rdm::Personality*, 1> personalities{&personality};
+
+    SetPersonalities(personalities.data(), personalities.size());
+
 }
 
 void RDMSubDeviceMCP4822::Data(const uint8_t* pData, uint32_t nLength) {
@@ -49,9 +55,9 @@ void RDMSubDeviceMCP4822::Data(const uint8_t* pData, uint32_t nLength) {
     if (offset < nLength) {
         const auto kDataA = static_cast<uint16_t>((pData[offset] << 4) | (pData[offset] >> 4));
 
-        if (kDataA != m_nDataA) {
-            m_MCP4822.WriteDacA(kDataA);
-            m_nDataA = kDataA;
+        if (kDataA != data_a_) {
+            mcp4822_.WriteDacA(kDataA);
+            data_a_ = kDataA;
         }
 
         offset++;
@@ -59,16 +65,16 @@ void RDMSubDeviceMCP4822::Data(const uint8_t* pData, uint32_t nLength) {
         if (offset < nLength) {
             const auto kDataB = static_cast<uint16_t>((pData[offset] << 4) | (pData[offset] >> 4));
 
-            if (kDataB != m_nDataB) {
-                m_MCP4822.WriteDacB(kDataB);
-                m_nDataB = kDataB;
+            if (kDataB != data_b_) {
+                mcp4822_.WriteDacB(kDataB);
+                data_b_ = kDataB;
             }
         }
     }
 }
 
-void RDMSubDeviceMCP4822::UpdateEvent(TRDMSubDeviceUpdateEvent event) {
-    if (event == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
+void RDMSubDeviceMCP4822::UpdateEvent(rdm::SubDeviceUpdateEvent update_event) {
+    if (update_event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
         Stop();
     }
 }

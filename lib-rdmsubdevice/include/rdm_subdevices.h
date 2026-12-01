@@ -2,7 +2,7 @@
  * @file rdm_subdevices.h _subdevices.h
  *
  */
-/* Copyright (C) 2023-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2023-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -41,7 +41,7 @@ enum class Types : uint8_t {
     MCP23S17, // GPIO
     MCP4822,
     MCP4902, // DAC
-    kUndefined
+    kUndefined,
 };
 
 inline static constexpr uint32_t kMaxNameLength = 9; // + '\0'
@@ -55,7 +55,7 @@ inline constexpr const char kType[static_cast<uint32_t>(rdm::subdevices::Types::
     "mcp23s08", //
     "mcp23s17", //
     "mcp4822",  //
-    "mcp4902"   //
+    "mcp4902",  //
 };
 
 [[nodiscard]] constexpr const char* GetTypeString(rdm::subdevices::Types type) {
@@ -75,7 +75,6 @@ inline Types GetTypeString(const char* string) {
 
     return Types::kUndefined;
 }
-
 } // namespace rdm::subdevices
 
 #endif // RDM_SUBDEVICES_H_

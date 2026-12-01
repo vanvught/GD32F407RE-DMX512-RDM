@@ -1,5 +1,5 @@
 /**
- * @file rdmidentify.h
+ * @file rdm_identify.h
  */
 /* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
@@ -30,19 +30,20 @@
 
 #include "board_statusled.h"
 
-class RDMIdentify {
+namespace rdm {
+class Identify {
    public:
     enum class Mode : uint8_t {
         kQuiet = 0x00,
         kLoud = 0xFF,
     };
 
-    RDMIdentify() {
+    Identify() {
         assert(s_this == nullptr);
         s_this = this;
     }
 
-    ~RDMIdentify() = default;
+    ~Identify() = default;
 
     void On() {
         s_is_enabled = true;
@@ -82,7 +83,7 @@ class RDMIdentify {
 
     [[nodiscard]] Mode GetMode() const { return s_mode; }
 
-    static RDMIdentify* Get() { return s_this; }
+    static Identify* Get() { return s_this; }
 
    private:
     void On(Mode mode);
@@ -90,7 +91,7 @@ class RDMIdentify {
 
     static inline bool s_is_enabled;
     static inline Mode s_mode;
-    static inline RDMIdentify* s_this;
+    static inline Identify* s_this;
 };
-
+} // namespace rdm
 #endif // RDMIDENTIFY_H_

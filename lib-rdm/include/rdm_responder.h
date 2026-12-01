@@ -1,5 +1,5 @@
 /**
- * @file rdmresponder.h
+ * @file rdm_responder.h
  *
  */
 /* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,16 +23,16 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMRESPONDER_H_
-#define RDMRESPONDER_H_
+#ifndef RDM_RESPONDER_H_
+#define RDM_RESPONDER_H_
 
 #include <cstdint>
 #include <cassert>
 
 #include "rdm.h"
 #include "rdmhandler.h"
-#include "rdmdeviceresponder.h"
-#include "rdmpersonality.h"
+#include "rdm_deviceresponder.h"
+#include "rdm_personality.h"
 #include "dmxreceiver.h"
 #include "dmxnode_outputtype.h"
 #include "rdm_message_print.h"
@@ -44,29 +44,30 @@
 #error "Cannot be both RDMNet Device and RDM Responder"
 #endif // NODE_RDMNET_LLRP_ONLY
 
-namespace rdm::responder {
-inline constexpr int kNoData = 0;
-inline constexpr int kDiscoveryResponse = -1;
-inline constexpr int kInvalidDataReceived = -2;
-inline constexpr int kInvalidResponse = -3;
-} // namespace rdm::responder
-
 namespace configstore {
 void Delay();
 } // namespace configstore
 
-class RDMResponder final : DMXReceiver, public RDMDeviceResponder {
+namespace rdm {
+namespace responder {
+inline constexpr int kNoData = 0;
+inline constexpr int kDiscoveryResponse = -1;
+inline constexpr int kInvalidDataReceived = -2;
+inline constexpr int kInvalidResponse = -3;
+} // namespace responder
+
+class Responder final : DMXReceiver, public rdm::DeviceResponder {
    public:
-    RDMResponder(RdmPersonality** personalities, uint32_t personality_count, uint32_t current_personality = RDMDeviceResponder::kDefaultCurrentPersonality)
-        : DMXReceiver(personalities[current_personality - 1]->GetDmxNodeOutputType()), RDMDeviceResponder(personalities, personality_count, current_personality) {
+    Responder(rdm::Personality** personalities, uint32_t personality_count, uint32_t current_personality = rdm::DeviceResponder::kDefaultCurrentPersonality)
+        : DMXReceiver(personalities[current_personality - 1]->GetDmxNodeOutputType()), rdm::DeviceResponder(personalities, personality_count, current_personality) {
         assert(s_this == nullptr);
         s_this = this;
     }
 
-    ~RDMResponder() override = default;
+    ~Responder() override = default;
 
     void Init() {
-        RDMDeviceResponder::Init();
+        rdm::DeviceResponder::Init();
         // There is no DMXReceiver::Init()
     }
 
@@ -78,16 +79,16 @@ class RDMResponder final : DMXReceiver, public RDMDeviceResponder {
 #else
         const auto* dmx_data_in = DMXReceiver::Run(length);
 
-        if (RdmSubDevices::Get()->GetCount() != 0) {
+        if (rdm::SubDevices::Get()->GetCount() != 0) {
             if (length == -1) {
                 if (is_sub_device_active) {
-                    RdmSubDevices::Get()->Stop();
+                    rdm::SubDevices::Get()->Stop();
                     is_sub_device_active = false;
                 }
             } else if (dmx_data_in != nullptr) {
-                RdmSubDevices::Get()->SetData(dmx_data_in, static_cast<uint16_t>(length));
+                rdm::SubDevices::Get()->SetData(dmx_data_in, static_cast<uint16_t>(length));
                 if (!is_sub_device_active) {
-                    RdmSubDevices::Get()->Start();
+                    rdm::SubDevices::Get()->Start();
                     is_sub_device_active = true;
                 }
             }
@@ -128,18 +129,18 @@ class RDMResponder final : DMXReceiver, public RDMDeviceResponder {
     }
 
     void Print() {
-        RDMDeviceResponder::Print();
+        rdm::DeviceResponder::Print();
         DMXReceiver::Print();
     }
 
     void Start() {
-        // There is no RDMDeviceResponder::Start()
+        // There is no rdm::DeviceResponder::Start()
         DMXReceiver::Start();
     }
 
     void DmxDisableOutput(bool disable) { DMXReceiver::SetDisableOutput(disable); }
 
-    static RDMResponder* Get() { return s_this; }
+    static Responder* Get() { return s_this; }
 
     void PersonalityUpdate(uint32_t personality) __attribute__((weak));
     void DmxStartAddressUpdate(uint16_t dmx_start_address) __attribute__((weak));
@@ -185,15 +186,15 @@ class RDMResponder final : DMXReceiver, public RDMDeviceResponder {
 
     void PersonalityUpdate(DmxNodeOutputType* dmx_node_output_type) override {
         DMXReceiver::SetDmxNodeOutputType(dmx_node_output_type);
-        PersonalityUpdate(static_cast<uint32_t>(RDMDeviceResponder::GetPersonalityCurrent(rdm::kRootDevice)));
+        PersonalityUpdate(static_cast<uint32_t>(rdm::DeviceResponder::GetPersonalityCurrent(rdm::kRootDevice)));
     }
 
-    void DmxStartAddressUpdate() override { DmxStartAddressUpdate(RDMDeviceResponder::GetDmxStartAddress(rdm::kRootDevice)); }
+    void DmxStartAddressUpdate() override { DmxStartAddressUpdate(rdm::DeviceResponder::GetDmxStartAddress(rdm::kRootDevice)); }
 
     static inline e120::Message rdm_command;
     static inline bool is_sub_device_active;
 
-    static inline RDMResponder* s_this;
+    static inline Responder* s_this;
 };
-
-#endif // RDMRESPONDER_H_
+} // namespace rdm
+#endif // RDM_RESPONDER_H_

@@ -38,7 +38,7 @@
 #include "e120.h"
 #include "rdmhandler.h"
 #include "ip4/ip4_address.h"
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "rdm_debug.h"
 
 namespace llrp::device {
@@ -111,7 +111,7 @@ class LLRPDevice {
     }
 
     void Print() {
-        rdm::device::Device::Instance().Print();
+        rdm::Device::Instance().Print();
         puts("LLRP Device");
         printf(" Port UDP           : %d\n", llrp::device::kLlrpPort);
         printf(" Join Request       : " IPSTR "\n", IP2STR(llrp::device::kIpV4LlrpRequest));

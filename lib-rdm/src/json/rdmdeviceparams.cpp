@@ -27,7 +27,7 @@
 #include <algorithm>
 #include <string_view>
 
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "json/rdmdeviceparams.h"
 #include "json/rdmdeviceparamsconst.h"
 #include "json/json_parser.h"
@@ -57,7 +57,7 @@ void RdmDeviceParams::Store(std::string_view buffer) {
 
 void RdmDeviceParams::Set() {
     RDM_DEVICE_PARAMS_DEBUG_ENTRY();
-    auto& rdmdevice = rdm::device::Device::Instance();
+    auto& rdmdevice = rdm::Device::Instance();
 
     struct rdm::device::InfoData info_data = {.data = reinterpret_cast<char*>(store_rdmdevice.device_root_label), .length = store_rdmdevice.device_root_label_length};
 

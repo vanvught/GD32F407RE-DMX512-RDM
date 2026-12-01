@@ -27,35 +27,39 @@
 
 #include "spi/rdmsubdevicebwdio.h"
 #include "bwspidio.h"
+#include "rdm_subdevice.h"
 
-static constexpr uint32_t DMX_FOOTPRINT = 7;
-static RdmPersonality *s_RDMPersonalities[] = {new RdmPersonality("Digital output 7-lines", DMX_FOOTPRINT)};
+namespace {
+constexpr uint32_t kDmxFootprint = 7;
+} // namespace
 
-RDMSubDeviceBwDio::RDMSubDeviceBwDio(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz) :
-	RDMSubDevice("bw_spi_dio", dmx_start_address), m_BwSpiDio(chip_select, device_address)
-{
-	SetDmxFootprint(DMX_FOOTPRINT);
-	SetPersonalities(s_RDMPersonalities, 1);
+RDMSubDeviceBwDio::RDMSubDeviceBwDio(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz) : rdm::SubDevice("bw_spi_dio", dmx_start_address), bw_spi_dio_(chip_select, device_address) {
+    SetDmxFootprint(kDmxFootprint);
+
+    rdm::Personality personality(rdm::Personality("Digital output 7-lines", kDmxFootprint));
+    std::array<rdm::Personality*, 1> personalities{&personality};
+
+    SetPersonalities(personalities.data(), personalities.size());
 }
 
 void RDMSubDeviceBwDio::Data(const uint8_t* data, uint32_t length) {
-	uint8_t nData = 0;
-	const auto dmx_start_address = GetDmxStartAddress();
+    uint8_t nData = 0;
+    const auto kDmxStartAddress = GetDmxStartAddress();
 
-	for (uint32_t i = (dmx_start_address - 1), j = 0; (i < length) && (j < DMX_FOOTPRINT); i++, j++) {
-		if ((data[i] & 0x80) != 0) {	// 0-127 is off, 128-255 is on
-			nData = static_cast<uint8_t>(nData | (1 << j));
-		}
-	}
+    for (uint32_t i = (kDmxStartAddress - 1), j = 0; (i < length) && (j < kDmxFootprint); i++, j++) {
+        if ((data[i] & 0x80) != 0) { // 0-127 is off, 128-255 is on
+            nData = static_cast<uint8_t>(nData | (1 << j));
+        }
+    }
 
-	if (data_ != nData) {
-		m_BwSpiDio.Output(nData);
-		data_ = nData;
-	}
+    if (data_ != nData) {
+        bw_spi_dio_.Output(nData);
+        data_ = nData;
+    }
 }
 
-void RDMSubDeviceBwDio::UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) {
-	if (tUpdateEvent == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
-		Stop();
-	}
+void RDMSubDeviceBwDio::UpdateEvent(rdm::SubDeviceUpdateEvent update_event) {
+    if (update_event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
+        Stop();
+    }
 }

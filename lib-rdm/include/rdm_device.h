@@ -1,5 +1,5 @@
 /**
- * @file rdmdevice.h
+ * @file rdm_device.h
  *
  */
 /* Copyright (C) 2017-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -33,19 +33,21 @@
 
 #include "rdm_device_info.h"
 #include "rdm_device_base.h"
-#include "rdmdevicestore.h"
-#include "rdmidentify.h"
+#include "rdm_device_store.h"
+#include "rdm_identify.h"
 #include "rdmconst.h"
 #include "rdm_e120.h"
 #include "rdm_debug.h"
 
-namespace rdm::device {
+namespace rdm {
+namespace device {
 uint16_t DeviceModel();
 uint32_t BootSoftwareVersionId();
 uint32_t SoftwareVersionId();
 const char* SoftwareVersionLabel(uint32_t& length);
 const char* RootLabel(uint8_t& length);
 void SetFactoryDefaults();
+} // namespace device
 
 class Device {
     static constexpr auto kProductCategory =
@@ -97,7 +99,7 @@ class Device {
         RDM_DEBUG_EXIT();
     }
 
-    bool GetFactoryDefaults() { return (checksum_ == rdm::device::Device::CalculateChecksum()); }
+    bool GetFactoryDefaults() { return (checksum_ == rdm::Device::CalculateChecksum()); }
 
     void GetManufacturerId(struct rdm::device::InfoData* info_data) {
         info_data->data = reinterpret_cast<char*>(const_cast<uint8_t*>(rdm::Manufacturer::kId));
@@ -110,7 +112,7 @@ class Device {
     }
 
     void SetLabel(const struct rdm::device::InfoData* info_data) {
-        const auto kLength =std::min(static_cast<uint8_t>(rdm::device::kLabelMaxLength), info_data->length);
+        const auto kLength = std::min(static_cast<uint8_t>(rdm::device::kLabelMaxLength), info_data->length);
 
         if ((kLength > 1) && info_data->data[0] > ' ') {
             memcpy(root_label_, info_data->data, kLength);
@@ -210,12 +212,12 @@ class Device {
         return checksum;
     }
 
-    RDMIdentify identify_;
+    rdm::Identify identify_;
     rdm::device::Info info_;
     uint8_t root_label_[rdm::device::kLabelMaxLength];
     uint16_t checksum_{0};
     uint8_t root_label_length_{0};
 };
-} // namespace rdm::device
+} // namespace rdm
 
 #endif // RDMDEVICE_H_

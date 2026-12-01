@@ -1,5 +1,5 @@
 /**
- * @file rdmsubdevices.h
+ * @file rdm_subdevices.h
  *
  */
 /* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,37 +23,38 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSUBDEVICES_H_
-#define RDMSUBDEVICES_H_
+#ifndef RDM_SUBDEVICES_H_
+#define RDM_SUBDEVICES_H_
 
 #include <cstdint>
 #include <cassert>
 
-#include "rdmsubdevice.h"
+#include "rdm_subdevice.h"
 #ifndef NDEBUG
 #include "subdevice/rdmsubdevicedummy.h"
 #endif // NDEBUG
-#include "rdmpersonality.h"
+#include "rdm_personality.h"
 #include "firmware/debug/debug_debug.h"
 
 #ifdef NODE_RDMNET_LLRP_ONLY
 #undef CONFIG_RDM_ENABLE_SUBDEVICES
 #endif // NODE_RDMNET_LLRP_ONLY
 
-namespace rdm::subdevices {
-static constexpr auto kMax = 8;
-static constexpr auto kStore = 96; ///< Configuration store in bytes
-} // namespace rdm::subdevices
+namespace rdm {
+namespace subdevices {
+inline constexpr auto kMax = 8;
+inline constexpr auto kStore = 96; ///< Configuration store in bytes
+} // namespace subdevices
 
-class RdmSubDevices {
+class SubDevices {
    public:
-    RdmSubDevices() {
+    SubDevices() {
         DEBUG_ENTRY();
         assert(s_this == nullptr);
         s_this = this;
 
 #ifdef CONFIG_RDM_ENABLE_SUBDEVICES
-        rdm_sub_device_ = new RDMSubDevice*[rdm::subdevices::MAX];
+        rdm_sub_device_ = new rdm::SubDevice*[rdm::subdevices::kMax];
         assert(rdm_sub_device_ != nullptr);
 
 #ifndef NDEBUG
@@ -63,7 +64,7 @@ class RdmSubDevices {
         DEBUG_EXIT();
     }
 
-    ~RdmSubDevices() {
+    ~SubDevices() {
         DEBUG_ENTRY();
         for (unsigned i = 0; i < count_; i++) {
             delete rdm_sub_device_[i];
@@ -76,7 +77,7 @@ class RdmSubDevices {
         DEBUG_EXIT();
     }
 
-    bool Add([[maybe_unused]] RDMSubDevice* rdm_sub_device) {
+    bool Add([[maybe_unused]] rdm::SubDevice* rdm_sub_device) {
         DEBUG_ENTRY();
 #ifdef CONFIG_RDM_ENABLE_SUBDEVICES
         assert(rdm_sub_device_ != nullptr);
@@ -85,7 +86,7 @@ class RdmSubDevices {
             return false;
         }
 
-        if (count_ == rdm::subdevices::MAX) {
+        if (count_ == rdm::subdevices::kMax) {
             DEBUG_EXIT();
             return false;
         }
@@ -99,7 +100,7 @@ class RdmSubDevices {
 
     [[nodiscard]] uint16_t GetCount() const { return count_; }
 
-    struct TRDMSubDevicesInfo* GetInfo(uint16_t sub_device) {
+    struct rdm::SubDevicesInfo* GetInfo(uint16_t sub_device) {
         assert((sub_device != 0) && (sub_device <= count_));
         assert(rdm_sub_device_[sub_device - 1] != nullptr);
         return rdm_sub_device_[sub_device - 1]->GetInfo();
@@ -111,7 +112,7 @@ class RdmSubDevices {
         return rdm_sub_device_[sub_device - 1]->GetDmxFootPrint();
     }
 
-    RdmPersonality* GetPersonality(uint16_t sub_device, uint8_t personality) {
+    rdm::Personality* GetPersonality(uint16_t sub_device, uint8_t personality) {
         assert((sub_device != 0) && (sub_device <= count_));
         assert(rdm_sub_device_[sub_device - 1] != nullptr);
         return rdm_sub_device_[sub_device - 1]->GetPersonality(personality);
@@ -216,13 +217,13 @@ class RdmSubDevices {
         }
     }
 
-    static RdmSubDevices* Get() { return s_this; }
+    static SubDevices* Get() { return s_this; }
 
    private:
-    RDMSubDevice** rdm_sub_device_{nullptr};
+    rdm::SubDevice** rdm_sub_device_{nullptr};
     uint16_t count_{0};
 
-    static inline RdmSubDevices* s_this;
+    static inline SubDevices* s_this;
 };
-
-#endif // RDMSUBDEVICES_H_
+} // namespace rdm
+#endif // RDM_SUBDEVICES_H_

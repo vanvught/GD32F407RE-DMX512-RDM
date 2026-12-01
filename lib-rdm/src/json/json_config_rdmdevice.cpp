@@ -29,11 +29,11 @@
 #include "json/rdmdeviceparams.h"
 #include "json/json_helpers.h"
 #include "json/rdmdeviceparamsconst.h"
-#include "rdmdevice.h"
+#include "rdm_device.h"
 
 namespace json::config {
 uint32_t GetRdmDevice(char* buffer, uint32_t length) {
-    auto& rdmdevice = rdm::device::Device::Instance();
+    auto& rdmdevice = rdm::Device::Instance();
 
     struct rdm::device::InfoData info_data;
     rdmdevice.GetLabel(&info_data);

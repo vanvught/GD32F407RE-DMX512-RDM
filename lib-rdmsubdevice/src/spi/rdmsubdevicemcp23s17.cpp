@@ -28,12 +28,18 @@
 #include "spi/rdmsubdevicemcp23s17.h"
 #include "mcp23s17.h"
 
-static constexpr uint32_t kDmxFootprint = 16;
-static RdmPersonality* s_rdm_personalities[] = {new RdmPersonality("Digital output 16-lines", kDmxFootprint)};
+namespace {
+constexpr uint32_t kDmxFootprint = 16;
+} // namespace
 
-RDMSubDeviceMCP23S17::RDMSubDeviceMCP23S17(uint16_t dmx_start_address, char chip_select, uint8_t device_address, uint32_t spi_speed_hz) : RDMSubDevice("mcp23s17", dmx_start_address), m_MCP23S17(chip_select, spi_speed_hz, device_address) {
+RDMSubDeviceMCP23S17::RDMSubDeviceMCP23S17(uint16_t dmx_start_address, char chip_select, uint8_t device_address, uint32_t spi_speed_hz) : rdm::SubDevice("mcp23s17", dmx_start_address), mcp23_s17_(chip_select, spi_speed_hz, device_address) {
     SetDmxFootprint(kDmxFootprint);
-    SetPersonalities(s_rdm_personalities, 1);
+    
+    rdm::Personality personality(rdm::Personality("Digital output 16-lines", kDmxFootprint));
+    std::array<rdm::Personality*, 1> personalities{&personality};
+
+    SetPersonalities(personalities.data(), personalities.size());
+
 }
 
 void RDMSubDeviceMCP23S17::Data(const uint8_t* data, uint32_t length) {
@@ -47,13 +53,13 @@ void RDMSubDeviceMCP23S17::Data(const uint8_t* data, uint32_t length) {
     }
 
     if (data_ != d) {
-        m_MCP23S17.WriteRegister(mcp23x17::REG_GPIOA, d);
+        mcp23_s17_.WriteRegister(mcp23x17::REG_GPIOA, d);
         data_ = d;
     }
 }
 
-void RDMSubDeviceMCP23S17::UpdateEvent(TRDMSubDeviceUpdateEvent event) {
-    if (event == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
+void RDMSubDeviceMCP23S17::UpdateEvent(rdm::SubDeviceUpdateEvent event) {
+    if (event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
         Stop();
     }
 }

@@ -33,25 +33,30 @@
 #include "spi/rdmsubdevicemcp4902.h"
 #include "mcp49x2.h"
 
-static constexpr uint32_t kDmxFootprint = 2;
-static RdmPersonality* s_rdm_personalities[] = {new RdmPersonality("Analog output 2-lines", kDmxFootprint)};
+namespace {
+constexpr uint32_t kDmxFootprint = 2;
+} // namespace
 
-RDMSubDeviceMCP4902::RDMSubDeviceMCP4902(uint16_t dmx_start_address, char chip_select, [[maybe_unused]] uint8_t device_address, uint32_t spi_speed_hz) : RDMSubDevice("mcp4902", dmx_start_address), m_MCP4902(chip_select, spi_speed_hz) {
+RDMSubDeviceMCP4902::RDMSubDeviceMCP4902(uint16_t dmx_start_address, char chip_select, [[maybe_unused]] uint8_t device_address, uint32_t spi_speed_hz) : rdm::SubDevice("mcp4902", dmx_start_address), mcp4902_(chip_select, spi_speed_hz) {
     SetDmxFootprint(kDmxFootprint);
-    SetPersonalities(s_rdm_personalities, 1);
+    
+    rdm::Personality personality(rdm::Personality("Analog output 2-lines", kDmxFootprint));
+    std::array<rdm::Personality*, 1> personalities{&personality};
+
+    SetPersonalities(personalities.data(), personalities.size());
 }
 
 void RDMSubDeviceMCP4902::Data(const uint8_t* data, uint32_t length) {
-    assert(nLength <= 512);
+    assert(length <= 512);
 
     auto offset = static_cast<uint16_t>(GetDmxStartAddress() - 1);
 
     if (offset < length) {
         const uint8_t kDataA = data[offset];
 
-        if (kDataA != m_nDataA) {
-            m_MCP4902.WriteDacA(kDataA);
-            m_nDataA = kDataA;
+        if (kDataA != data_a_) {
+            mcp4902_.WriteDacA(kDataA);
+            data_a_ = kDataA;
         }
 
         offset++;
@@ -59,16 +64,16 @@ void RDMSubDeviceMCP4902::Data(const uint8_t* data, uint32_t length) {
         if (offset < length) {
             const uint8_t kDataB = data[offset];
 
-            if (kDataB != m_nDataB) {
-                m_MCP4902.WriteDacB(kDataB);
-                m_nDataB = kDataB;
+            if (kDataB != data_b_) {
+                mcp4902_.WriteDacB(kDataB);
+                data_b_ = kDataB;
             }
         }
     }
 }
 
-void RDMSubDeviceMCP4902::UpdateEvent(TRDMSubDeviceUpdateEvent event) {
-    if (event == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
+void RDMSubDeviceMCP4902::UpdateEvent(rdm::SubDeviceUpdateEvent event) {
+    if (event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
         Stop();
     }
 }

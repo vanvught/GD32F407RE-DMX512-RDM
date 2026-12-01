@@ -26,41 +26,37 @@
 #ifndef SPI_RDMSUBDEVICEBWLCD_H_
 #define SPI_RDMSUBDEVICEBWLCD_H_
 
-#include "rdmsubdevice.h"
-
+#include "rdm_subdevice.h"
 #include "bwspilcd.h"
 
-class RDMSubDeviceBwLcd : public RDMSubDevice
-{
+class RDMSubDeviceBwLcd : public rdm::SubDevice {
    public:
-    explicit RDMSubDeviceBwLcd(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = bw::lcd::address,
-                      uint32_t spi_speed_hz = bw::spi::speed::default_hz);
+    explicit RDMSubDeviceBwLcd(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = bw::lcd::address, uint32_t spi_speed_hz = bw::spi::speed::default_hz);
 
     bool Initialize() override;
 
     void Start() override;
     void Stop() override;
-    void Data(const uint8_t* pData, uint32_t nLength) override;
+    void Data(const uint8_t* data, uint32_t length) override;
 
    private:
-    void UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) override;
+    void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 
     void itoaBase10(uint16_t arg, char buf[]);
 
     void DisplayChannels();
 
-    void DataHex(const uint8_t* pData, uint32_t nLength);
-    void DataDec(const uint8_t* pData, uint32_t nLength);
-    void DataPct(const uint8_t* pData, uint32_t nLength);
+    void DataHex(const uint8_t* data, uint32_t length);
+    void DataDec(const uint8_t* data, uint32_t length);
+    void DataPct(const uint8_t* data, uint32_t length);
 
     void DisplayUpdatePersonality();
 
-   private:
-    BwSpiLcd m_BwSpiLcd;
-    char m_aText[bw::lcd::max_characters];
-    bool m_IsStarted = false;
+    BwSpiLcd bw_spi_lcd_;
+    char text_[bw::lcd::max_characters];
+    bool is_started_{false};
     uint8_t data_[4];
-    uint32_t length_ = 0;
+    uint32_t length_{0};
 };
 
 #endif // SPI_RDMSUBDEVICEBWLCD_H_

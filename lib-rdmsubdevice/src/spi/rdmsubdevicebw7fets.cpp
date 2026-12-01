@@ -24,18 +24,23 @@
  */
 
 #include <cstdint>
-#include <cstring>
 
 #include "spi/rdmsubdevicebw7fets.h"
 #include "bwspi7fets.h"
+#include "rdm_subdevice.h"
 
-static constexpr uint32_t kDmxFootprint = 7;
-static RdmPersonality* s_rdm_personalities[] = {new RdmPersonality("Digital output 7-lines", kDmxFootprint)};
+namespace {
+constexpr uint32_t kDmxFootprint = 7;
+} // namespace
 
 RDMSubDeviceBw7fets::RDMSubDeviceBw7fets(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz)
-    : RDMSubDevice("bw_spi_7fets", dmx_start_address), spi7fets_(chip_select, device_address) {
+    : rdm::SubDevice("bw_spi_7fets", dmx_start_address), spi7fets_(chip_select, device_address) {
     SetDmxFootprint(kDmxFootprint);
-    SetPersonalities(s_rdm_personalities, 1);
+
+    rdm::Personality personality(rdm::Personality("Digital output 7-lines", kDmxFootprint));
+    std::array<rdm::Personality*, 1> personalities{&personality};
+
+    SetPersonalities(personalities.data(), personalities.size());
 }
 
 void RDMSubDeviceBw7fets::Data(const uint8_t* data, uint32_t length) {
@@ -54,8 +59,8 @@ void RDMSubDeviceBw7fets::Data(const uint8_t* data, uint32_t length) {
     }
 }
 
-void RDMSubDeviceBw7fets::UpdateEvent(TRDMSubDeviceUpdateEvent event) {
-    if (event == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
+void RDMSubDeviceBw7fets::UpdateEvent(rdm::SubDeviceUpdateEvent event) {
+    if (event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
         Stop();
     }
 }

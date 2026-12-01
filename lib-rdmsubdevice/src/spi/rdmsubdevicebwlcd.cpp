@@ -29,60 +29,71 @@
 #include "spi/rdmsubdevicebwlcd.h"
 #include "bwspilcd.h"
 #include "common/utils/utils_hex.h"
+#include "rdm_subdevice.h"
 
-static constexpr uint32_t kDmxFootprint = 4;
-static RdmPersonality* rdm_personalities[] = {new RdmPersonality("LCD 4-slots H", kDmxFootprint), new RdmPersonality("LCD 4-slots D", kDmxFootprint), new RdmPersonality("LCD 4-slots %%", kDmxFootprint)};
-static constexpr char kLine[bw::lcd::max_characters + 1] = "--- --- --- --- ";
+namespace {
+constexpr uint32_t kDmxFootprint = 4;
+constexpr char kLine[bw::lcd::max_characters + 1] = "--- --- --- --- ";
+} // namespace
 
-RDMSubDeviceBwLcd::RDMSubDeviceBwLcd(uint16_t start_address, char chip_select, uint8_t spi_address, [[maybe_unused]] uint32_t speed) : RDMSubDevice("bw_spi_lcd", start_address), m_BwSpiLcd(chip_select, spi_address) {
+// static RdmPersonality* rdm_personalities[] = {new RdmPersonality("LCD 4-slots H", kDmxFootprint), new RdmPersonality("LCD 4-slots D", kDmxFootprint), new RdmPersonality("LCD 4-slots %%", kDmxFootprint)};
+
+RDMSubDeviceBwLcd::RDMSubDeviceBwLcd(uint16_t start_address, char chip_select, uint8_t spi_address, [[maybe_unused]] uint32_t speed) : rdm::SubDevice("bw_spi_lcd", start_address), bw_spi_lcd_(chip_select, spi_address) {
     SetDmxFootprint(kDmxFootprint);
-    SetPersonalities(rdm_personalities, 3);
 
-    memset(m_aText, ' ', sizeof(m_aText));
+    rdm::Personality personality_h(rdm::Personality("LCD 4-slots H", kDmxFootprint));
+    rdm::Personality personality_d(rdm::Personality("LCD 4-slots D", kDmxFootprint));
+    rdm::Personality personality_p(rdm::Personality("LCD 4-slots %%", kDmxFootprint));
+
+    std::array<rdm::Personality*, 3> personalities{&personality_h, &personality_d, &personality_p};
+
+    SetPersonalities(personalities.data(), personalities.size());
+
+    memset(text_, ' ', sizeof(text_));
     memset(data_, 0, sizeof(data_));
 }
 
 bool RDMSubDeviceBwLcd::Initialize() {
-    if (m_BwSpiLcd.IsConnected()) {
-        memset(m_aText, ' ', sizeof(m_aText));
-        m_BwSpiLcd.TextLine(0, m_aText, sizeof(m_aText));
-        m_BwSpiLcd.TextLine(1, m_aText, sizeof(m_aText));
+    if (bw_spi_lcd_.IsConnected()) {
+        memset(text_, ' ', sizeof(text_));
+        bw_spi_lcd_.TextLine(0, text_, sizeof(text_));
+        bw_spi_lcd_.TextLine(1, text_, sizeof(text_));
         return true;
     }
     return false;
 }
 
 void RDMSubDeviceBwLcd::Start() {
-    if (m_IsStarted) {
+    if (is_started_) {
         return;
     }
 
-    m_IsStarted = true;
+    is_started_ = true;
 
     DisplayChannels();
 
-    memset(m_aText, ' ', sizeof(m_aText));
+    memset(text_, ' ', sizeof(text_));
 
     DisplayUpdatePersonality();
 
-    m_BwSpiLcd.TextLine(1, m_aText, bw::lcd::max_characters);
+    bw_spi_lcd_.TextLine(1, text_, bw::lcd::max_characters);
 }
 
 void RDMSubDeviceBwLcd::Stop() {
-    if (!m_IsStarted) {
+    if (!is_started_) {
         return;
     }
 
-    m_IsStarted = false;
-    m_BwSpiLcd.TextLine(1, kLine, bw::lcd::max_characters - 1); // Leave H, D, % at the end
+    is_started_ = false;
+    bw_spi_lcd_.TextLine(1, kLine, bw::lcd::max_characters - 1); // Leave H, D, % at the end
 }
 
 void RDMSubDeviceBwLcd::Data(const uint8_t* data, uint32_t length) {
     const auto kDmxStartAddress = GetDmxStartAddress();
     auto is_data_changed = false;
 
-    length =std::min(length, kDmxFootprint);
-    length =std::min(length, static_cast<uint32_t>(513U - kDmxStartAddress));
+    length = std::min(length, kDmxFootprint);
+    length = std::min(length, static_cast<uint32_t>(513U - kDmxStartAddress));
 
     const auto* p = &data[kDmxStartAddress - 1];
 
@@ -113,7 +124,7 @@ void RDMSubDeviceBwLcd::Data(const uint8_t* data, uint32_t length) {
             break;
     }
 
-    m_BwSpiLcd.TextLine(1, m_aText, bw::lcd::max_characters - 1);
+    bw_spi_lcd_.TextLine(1, text_, bw::lcd::max_characters - 1);
 }
 
 void RDMSubDeviceBwLcd::DisplayChannels() {
@@ -139,7 +150,7 @@ void RDMSubDeviceBwLcd::DisplayChannels() {
         text[offset + 3] = ' ';
     }
 
-    m_BwSpiLcd.TextLine(0, text, bw::lcd::max_characters);
+    bw_spi_lcd_.TextLine(0, text, bw::lcd::max_characters);
 }
 
 void RDMSubDeviceBwLcd::DataHex(const uint8_t* data, uint32_t length) {
@@ -148,16 +159,16 @@ void RDMSubDeviceBwLcd::DataHex(const uint8_t* data, uint32_t length) {
     for (j = 0; j < length; j++) {
         unsigned offset = j * 4;
         const uint8_t kData = data[j];
-        m_aText[offset] = ' ';
-        m_aText[offset + 1] = common::hex::ToCharUppercase((kData & 0xF0) >> 4);
-        m_aText[offset + 2] = common::hex::ToCharUppercase(kData & 0x0F);
+        text_[offset] = ' ';
+        text_[offset + 1] = common::hex::ToCharUppercase((kData & 0xF0) >> 4);
+        text_[offset + 2] = common::hex::ToCharUppercase(kData & 0x0F);
     }
 
     for (; j < kDmxFootprint; j++) {
         unsigned offset = j * 4;
-        m_aText[offset] = ' ';
-        m_aText[offset + 1] = ' ';
-        m_aText[offset + 2] = ' ';
+        text_[offset] = ' ';
+        text_[offset + 1] = ' ';
+        text_[offset + 2] = ' ';
     }
 }
 
@@ -166,16 +177,16 @@ void RDMSubDeviceBwLcd::DataDec(const uint8_t* data, uint32_t length) {
 
     for (j = 0; j < length; j++) {
         unsigned offset = j * 4;
-        m_aText[offset] = ' ';
-        m_aText[offset + 1] = ' ';
-        itoaBase10(data[j], &m_aText[offset]);
+        text_[offset] = ' ';
+        text_[offset + 1] = ' ';
+        itoaBase10(data[j], &text_[offset]);
     }
 
     for (; j < kDmxFootprint; j++) {
         unsigned offset = j * 4;
-        m_aText[offset] = ' ';
-        m_aText[offset + 1] = ' ';
-        m_aText[offset + 2] = ' ';
+        text_[offset] = ' ';
+        text_[offset + 1] = ' ';
+        text_[offset + 2] = ' ';
     }
 }
 
@@ -184,17 +195,17 @@ void RDMSubDeviceBwLcd::DataPct(const uint8_t* data, uint32_t length) {
 
     for (j = 0; j < length; j++) {
         unsigned offset = j * 4;
-        m_aText[offset] = ' ';
-        m_aText[offset + 1] = ' ';
+        text_[offset] = ' ';
+        text_[offset + 1] = ' ';
         const auto kPct = static_cast<uint16_t>((data[j] / 255) * 100);
-        itoaBase10(kPct, &m_aText[offset]);
+        itoaBase10(kPct, &text_[offset]);
     }
 
     for (; j < kDmxFootprint; j++) {
         unsigned offset = j * 4;
-        m_aText[offset] = ' ';
-        m_aText[offset + 1] = ' ';
-        m_aText[offset + 2] = ' ';
+        text_[offset] = ' ';
+        text_[offset + 1] = ' ';
+        text_[offset + 2] = ' ';
     }
 }
 
@@ -210,21 +221,21 @@ void RDMSubDeviceBwLcd::itoaBase10(uint16_t arg, char buf[]) {
     }
 }
 
-void RDMSubDeviceBwLcd::UpdateEvent(TRDMSubDeviceUpdateEvent update_event) {
-    if (update_event == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
+void RDMSubDeviceBwLcd::UpdateEvent(rdm::SubDeviceUpdateEvent update_event) {
+    if (update_event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
         DisplayChannels();
 
         for (uint32_t i = 0; i < bw::lcd::max_characters - 1; i++) { // Leave H, D, % at the end
-            m_aText[i] = ' ';
+            text_[i] = ' ';
         }
 
-        m_BwSpiLcd.TextLine(1, m_aText, bw::lcd::max_characters - 1); // Leave H, D, % at the end
+        bw_spi_lcd_.TextLine(1, text_, bw::lcd::max_characters - 1); // Leave H, D, % at the end
         return;
     }
 
-    if (update_event == RDM_SUBDEVICE_UPDATE_EVENT_PERSONALITY) {
+    if (update_event == rdm::kRdmSubdeviceUpdateEventPersonality) {
         DisplayUpdatePersonality();
-        if (m_aText[2] != ' ') {
+        if (text_[2] != ' ') {
             switch (GetPersonalityCurrent()) {
                 case 1:
                     DataHex(data_, length_);
@@ -240,7 +251,7 @@ void RDMSubDeviceBwLcd::UpdateEvent(TRDMSubDeviceUpdateEvent update_event) {
             }
         }
 
-        m_BwSpiLcd.TextLine(1, m_aText, bw::lcd::max_characters);
+        bw_spi_lcd_.TextLine(1, text_, bw::lcd::max_characters);
     }
 }
 
@@ -249,13 +260,13 @@ void RDMSubDeviceBwLcd::DisplayUpdatePersonality() {
 
     switch (kPersonalityCurrent) {
         case 1:
-            m_aText[15] = 'H';
+            text_[15] = 'H';
             break;
         case 2:
-            m_aText[15] = 'D';
+            text_[15] = 'D';
             break;
         case 3:
-            m_aText[15] = '%';
+            text_[15] = '%';
             break;
         default:
             break;

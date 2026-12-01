@@ -28,13 +28,17 @@
 #include "spi/rdmsubdevicemcp23s08.h"
 #include "mcp23s08.h"
 
-static constexpr uint32_t kDmxFootprint = 8;
-static RdmPersonality* s_rdm_personalities[] = {new RdmPersonality("Digital output 8-lines", kDmxFootprint)};
+namespace {
+constexpr uint32_t kDmxFootprint = 8;
+} // namespace
 
-RDMSubDeviceMCP23S08::RDMSubDeviceMCP23S08(uint16_t dmx_start_address, char chip_select, uint8_t device_address, uint32_t spi_speed_hz)
-    : RDMSubDevice("mcp23s08", dmx_start_address), mcp23s08_(chip_select, spi_speed_hz, device_address) {
+RDMSubDeviceMCP23S08::RDMSubDeviceMCP23S08(uint16_t dmx_start_address, char chip_select, uint8_t device_address, uint32_t spi_speed_hz) : rdm::SubDevice("mcp23s08", dmx_start_address), mcp23s08_(chip_select, spi_speed_hz, device_address) {
     SetDmxFootprint(kDmxFootprint);
-    SetPersonalities(s_rdm_personalities, 1);
+
+    rdm::Personality personality(rdm::Personality("Digital output 8-lines", kDmxFootprint));
+    std::array<rdm::Personality*, 1> personalities{&personality};
+
+    SetPersonalities(personalities.data(), personalities.size());
 }
 
 void RDMSubDeviceMCP23S08::Data(const uint8_t* data, uint32_t length) {
@@ -53,8 +57,8 @@ void RDMSubDeviceMCP23S08::Data(const uint8_t* data, uint32_t length) {
     }
 }
 
-void RDMSubDeviceMCP23S08::UpdateEvent(TRDMSubDeviceUpdateEvent event) {
-    if (event == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
+void RDMSubDeviceMCP23S08::UpdateEvent(rdm::SubDeviceUpdateEvent update_event) {
+    if (update_event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
         Stop();
     }
 }

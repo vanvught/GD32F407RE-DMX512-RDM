@@ -26,11 +26,10 @@
 #ifndef RDMSUBDEVICEMCP4902_H_
 #define RDMSUBDEVICEMCP4902_H_
 
-#include "rdmsubdevice.h"
-
+#include "rdm_subdevice.h"
 #include "mcp49x2.h"
 
-class RDMSubDeviceMCP4902: public RDMSubDevice {
+class RDMSubDeviceMCP4902: public rdm::SubDevice {
 public:
 	explicit RDMSubDeviceMCP4902(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = 0, uint32_t spi_speed_hz = 0);
 
@@ -42,20 +41,19 @@ public:
 	}
 
 	void Stop() override {
-		m_MCP4902.WriteDacAB(0, 0);
-		m_nDataA = 0;
-		m_nDataB = 0;
+		mcp4902_.WriteDacAB(0, 0);
+		data_a_ = 0;
+		data_b_ = 0;
 	}
 
-	void Data(const uint8_t *pData, uint32_t nLength) override;
+	void Data(const uint8_t *data, uint32_t length) override;
 
 private:
-	void UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) override;
+	void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 
-private:
-	dac::MCP4902 m_MCP4902;
-	uint8_t m_nDataA = 0;
-	uint8_t m_nDataB = 0;
+	dac::MCP4902 mcp4902_;
+	uint8_t data_a_ = 0;
+	uint8_t data_b_ = 0;
 };
 
 #endif // RDMSUBDEVICEMCP4902_H_

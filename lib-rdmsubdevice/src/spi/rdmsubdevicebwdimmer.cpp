@@ -27,32 +27,36 @@
 
 #include "spi/rdmsubdevicebwdimmer.h"
 #include "bwspidimmer.h"
+#include "rdm_subdevice.h"
 
-static constexpr uint32_t kDmxFootprint = 1;
-static RdmPersonality *s_rdm_personalities[] = {new RdmPersonality("Dimmer", kDmxFootprint)};
+namespace {
+constexpr uint32_t kDmxFootprint = 1;
+} // namespace
 
-RDMSubDeviceBwDimmer::RDMSubDeviceBwDimmer(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz) :
-	RDMSubDevice("bw_spi_dimmer", dmx_start_address), spi_dimmer_(chip_select, device_address)
-{
-	SetDmxFootprint(kDmxFootprint);
-	SetPersonalities(s_rdm_personalities, 1);
+RDMSubDeviceBwDimmer::RDMSubDeviceBwDimmer(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz)
+    : rdm::SubDevice("bw_spi_dimmer", dmx_start_address), spi_dimmer_(chip_select, device_address) {
+    SetDmxFootprint(kDmxFootprint);
+
+    rdm::Personality personality(rdm::Personality("Dimmer", kDmxFootprint));
+    std::array<rdm::Personality*, 1> personalities{&personality};
+
+    SetPersonalities(personalities.data(), personalities.size());
 }
 
 void RDMSubDeviceBwDimmer::Data(const uint8_t* data, uint32_t length) {
-	const auto kDmxStartAddress = GetDmxStartAddress();
+    const auto kDmxStartAddress = GetDmxStartAddress();
 
-	if (kDmxStartAddress <= length) {
-		const uint8_t kData = data[kDmxStartAddress - 1];
-		if (data_ != kData) {
-			spi_dimmer_.Output(kData);
-			data_ = kData;
-		}
-	}
+    if (kDmxStartAddress <= length) {
+        const uint8_t kData = data[kDmxStartAddress - 1];
+        if (data_ != kData) {
+            spi_dimmer_.Output(kData);
+            data_ = kData;
+        }
+    }
 }
 
-void RDMSubDeviceBwDimmer::UpdateEvent(TRDMSubDeviceUpdateEvent event) {
-	if (event == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
-		Stop();
-	}
+void RDMSubDeviceBwDimmer::UpdateEvent(rdm::SubDeviceUpdateEvent event) {
+    if (event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
+        Stop();
+    }
 }
-

@@ -24,40 +24,45 @@
  */
 
 #include <cstdint>
-#include <cstring>
 
 #include "spi/rdmsubdevicebwrelay.h"
-
 #include "bwspirelay.h"
+#include "rdm_subdevice.h"
 
-static constexpr uint32_t DMX_FOOTPRINT = 2;
-static RdmPersonality *s_RDMPersonalities[] = {new RdmPersonality("Relays", DMX_FOOTPRINT)};
+namespace {
+constexpr uint32_t kDmxFootprint = 2;
+} // namespace
 
 RDMSubDeviceBwRelay::RDMSubDeviceBwRelay(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz) :
-	RDMSubDevice("bw_spi_relay", dmx_start_address), m_BwSpiRelay(chip_select, device_address)
+	rdm::SubDevice("bw_spi_relay", dmx_start_address), bw_spi_relay_(chip_select, device_address)
 {
-	SetDmxFootprint(DMX_FOOTPRINT);
-	SetPersonalities(s_RDMPersonalities, 1);
+	SetDmxFootprint(kDmxFootprint);
+  
+  rdm::Personality personality(rdm::Personality("Relays", kDmxFootprint));
+  std::array<rdm::Personality*, 1> personalities{&personality};
+
+  SetPersonalities(personalities.data(), personalities.size());
+
 }
 
 void RDMSubDeviceBwRelay::Data(const uint8_t* pData, uint32_t nLength) {
 	uint8_t nData = 0;
 	const uint32_t dmx_start_address = GetDmxStartAddress();
 
-	for (uint32_t i = (dmx_start_address - 1), j = 0; (i < nLength) && (j < DMX_FOOTPRINT); i++, j++) {
+	for (uint32_t i = (dmx_start_address - 1), j = 0; (i < nLength) && (j < kDmxFootprint); i++, j++) {
 		if ((pData[i] & 0x80) != 0) {	// 0-127 is off, 128-255 is on
 			nData = static_cast<uint8_t>(nData | (1U << j));
 		}
 	}
 
 	if (data_ != nData) {
-		m_BwSpiRelay.Output(nData);
+		bw_spi_relay_.Output(nData);
 		data_ = nData;
 	}
 }
 
-void RDMSubDeviceBwRelay::UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) {
-	if (tUpdateEvent == RDM_SUBDEVICE_UPDATE_EVENT_DMX_STARTADDRESS) {
+void RDMSubDeviceBwRelay::UpdateEvent(rdm::SubDeviceUpdateEvent update_event) {
+	if (update_event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
 		Stop();
 	}
 }

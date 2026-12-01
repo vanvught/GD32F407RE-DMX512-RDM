@@ -30,9 +30,9 @@
 #include <utility>
 
 #include "rdmhandler.h"
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "rdm_device_base.h"
-#include "rdmidentify.h"
+#include "rdm_identify.h"
 #include "rdm_slotinfo.h"
 #include "rdmconst.h"
 #include "rdm_message_print.h"
@@ -40,9 +40,9 @@
 #include "e120.h"
 #include "rdm_e120.h"
 #ifdef RDM_RESPONDER
-#include "rdmdeviceresponder.h"
+#include "rdm_deviceresponder.h"
 #include "rdmsensors.h"
-#include "rdmsubdevices.h"
+#include "rdm_subdevices.h"
 #endif // RDM_RESPONDER
 #include "timing.h"
 #ifndef DISABLE_RTC
@@ -345,7 +345,7 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
                 response->param_data[1] = 0x00; // Control Field
 
 #ifdef RDM_RESPONDER
-                if (RdmSubDevices::Get()->GetCount() != 0) {
+                if (rdm::SubDevices::Get()->GetCount() != 0) {
                     response->param_data[1] |= rdm::control::Field::kSubDeviceFlag;
                 }
 #endif // RDM_RESPONDER
@@ -372,7 +372,7 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
                 response->param_data[1] = 0x00; // Control Field
 
 #ifdef RDM_RESPONDER
-                if (RdmSubDevices::Get()->GetCount() != 0) {
+                if (rdm::SubDevices::Get()->GetCount() != 0) {
                     response->param_data[1] |= rdm::control::Field::kSubDeviceFlag;
                 }
 #endif // RDM_RESPONDER
@@ -399,7 +399,7 @@ void RDMHandler::Handlers(Type type, bool bIsBroadcast, uint8_t nCommandClass, u
     }
 
 #ifdef RDM_RESPONDER
-    const auto kSubDeviceCount = RdmSubDevices::Get()->GetCount();
+    const auto kSubDeviceCount = rdm::SubDevices::Get()->GetCount();
 #else
     const auto kSubDeviceCount = 0U;
 #endif // RDM_RESPONDER
@@ -498,7 +498,7 @@ void RDMHandler::Handlers(Type type, bool bIsBroadcast, uint8_t nCommandClass, u
 
 #ifdef ENABLE_RDM_QUEUED_MSG
 void RDMHandler::GetQueuedMessage([[maybe_unused]] uint16_t sub_device) {
-    m_RDMQueuedMessage.Handler(data_out_);
+    queued_message_.Handler(data_out_);
     RespondMessageAck();
 }
 #endif // ENABLE_RDM_QUEUED_MSG
@@ -618,9 +618,9 @@ void RDMHandler::SetManufacturerPid(bool is_broadcast, [[maybe_unused]] uint16_t
 
 void RDMHandler::GetDeviceInfo([[maybe_unused]] uint16_t sub_device) {
 #ifdef RDM_RESPONDER
-    const auto* const kDeviceInfo = RDMDeviceResponder::Get()->GetDeviceInfo(sub_device);
+    const auto* const kDeviceInfo = rdm::DeviceResponder::Get()->GetDeviceInfo(sub_device);
 #else
-    const auto* const kDeviceInfo = rdm::device::Device::Instance().GetDeviceInfo();
+    const auto* const kDeviceInfo = rdm::Device::Instance().GetDeviceInfo();
 #endif // RDM_RESPONDER
     auto* data_out = reinterpret_cast<struct e120::Message*>(data_out_);
     auto* device_info_out = reinterpret_cast<struct rdm::device::Info*>(data_out->param_data);
@@ -636,9 +636,9 @@ void RDMHandler::GetFactoryDefaults([[maybe_unused]] uint16_t sub_device) {
 
     data_out->param_data_length = 1;
 #ifdef RDM_RESPONDER
-    data_out->param_data[0] = RDMDeviceResponder::Get()->GetFactoryDefaults() ? 1 : 0;
+    data_out->param_data[0] = rdm::DeviceResponder::Get()->GetFactoryDefaults() ? 1 : 0;
 #else
-    data_out->param_data[0] = rdm::device::Device::Instance().GetFactoryDefaults();
+    data_out->param_data[0] = rdm::Device::Instance().GetFactoryDefaults();
 #endif // RDM_RESPONDER
     RespondMessageAck();
 }
@@ -652,9 +652,9 @@ void RDMHandler::SetFactoryDefaults(bool is_broadcast, [[maybe_unused]] uint16_t
     }
 
 #ifdef RDM_RESPONDER
-    RDMDeviceResponder::Get()->SetFactoryDefaults();
+    rdm::DeviceResponder::Get()->SetFactoryDefaults();
 #else
-    rdm::device::Device::Instance().SetFactoryDefaults();
+    rdm::Device::Instance().SetFactoryDefaults();
 #endif // RDM_RESPONDER
 
     if (is_broadcast) {
@@ -669,7 +669,7 @@ void RDMHandler::SetFactoryDefaults(bool is_broadcast, [[maybe_unused]] uint16_t
 
 #ifdef RDM_RESPONDER
 void RDMHandler::GetProductDetailIdList([[maybe_unused]] uint16_t sub_device) {
-    const auto kProductDetail = rdm::device::Device::Instance().GetProductDetail();
+    const auto kProductDetail = rdm::Device::Instance().GetProductDetail();
 
     auto* data_out = reinterpret_cast<struct e120::Message*>(data_out_);
 
@@ -692,7 +692,7 @@ void RDMHandler::GetDeviceModelDescription([[maybe_unused]] uint16_t sub_device)
 void RDMHandler::GetManufacturerLabel([[maybe_unused]] uint16_t sub_device) {
     rdm::device::InfoData label;
 
-    rdm::device::Device::Instance().GetManufacturerName(&label);
+    rdm::Device::Instance().GetManufacturerName(&label);
 
     HandleString(label.data, label.length);
     RespondMessageAck();
@@ -702,9 +702,9 @@ void RDMHandler::GetDeviceLabel([[maybe_unused]] uint16_t sub_device) {
     rdm::device::InfoData label;
 
 #ifdef RDM_RESPONDER
-    RDMDeviceResponder::Get()->GetLabel(sub_device, &label);
+    rdm::DeviceResponder::Get()->GetLabel(sub_device, &label);
 #else
-    rdm::device::Device::Instance().GetLabel(&label);
+    rdm::Device::Instance().GetLabel(&label);
 #endif // RDM_RESPONDER
     HandleString(label.data, label.length);
     RespondMessageAck();
@@ -719,13 +719,13 @@ void RDMHandler::SetDeviceLabel(bool is_broadcast, [[maybe_unused]] uint16_t sub
     }
 
 #ifdef RDM_RESPONDER
-    RDMDeviceResponder::Get()->SetLabel(sub_device, reinterpret_cast<char*>(&data_in->param_data[0]), data_in->param_data_length);
+    rdm::DeviceResponder::Get()->SetLabel(sub_device, reinterpret_cast<char*>(&data_in->param_data[0]), data_in->param_data_length);
 #else
     struct rdm::device::InfoData info;
     info.data = reinterpret_cast<char*>(&data_in->param_data[0]);
     info.length = data_in->param_data_length;
 
-    rdm::device::Device::Instance().SetLabel(&info);
+    rdm::Device::Instance().SetLabel(&info);
 #endif // RDM_RESPONDER
 
     if (is_broadcast) {
@@ -778,8 +778,8 @@ void RDMHandler::GetIdentifyDevice([[maybe_unused]] uint16_t sub_device) {
 
     out->param_data_length = 1;
 
-    assert(RDMIdentify::Get() != nullptr);
-    out->param_data[0] = RDMIdentify::Get()->IsEnabled() ? 1 : 0;
+    assert(rdm::Identify::Get() != nullptr);
+    out->param_data[0] = rdm::Identify::Get()->IsEnabled() ? 1 : 0;
 
     RespondMessageAck();
 }
@@ -798,9 +798,9 @@ void RDMHandler::SetIdentifyDevice(bool is_broadcast, [[maybe_unused]] uint16_t 
     }
 
     if (in->param_data[0] == rdm::device::identify::State::kOff) {
-        RDMIdentify::Get()->Off();
+        rdm::Identify::Get()->Off();
     } else {
-        RDMIdentify::Get()->On();
+        rdm::Identify::Get()->On();
     }
 
     if (is_broadcast) {
@@ -814,7 +814,7 @@ void RDMHandler::SetIdentifyDevice(bool is_broadcast, [[maybe_unused]] uint16_t 
 
 #ifdef RDM_RESPONDER
 void RDMHandler::GetLanguage([[maybe_unused]] uint16_t sub_device) {
-    const auto* language = RDMDeviceResponder::Get()->GetLanguage();
+    const auto* language = rdm::DeviceResponder::Get()->GetLanguage();
 
     HandleString(language, rdm::device::kSupportedLanguageLength);
     RespondMessageAck();
@@ -828,7 +828,7 @@ void RDMHandler::SetLanguage(bool is_broadcast, [[maybe_unused]] uint16_t sub_de
         return;
     }
 
-    const char* language = RDMDeviceResponder::Get()->GetLanguage();
+    const char* language = rdm::DeviceResponder::Get()->GetLanguage();
 
     if ((in->param_data[0] != language[0]) || (in->param_data[1] != language[1])) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
@@ -876,8 +876,8 @@ void RDMHandler::GetBootSoftwareVersionLabel([[maybe_unused]] uint16_t sub_devic
 }
 
 void RDMHandler::GetPersonality(uint16_t sub_device) {
-    const auto kCurrent = RDMDeviceResponder::Get()->GetPersonalityCurrent(sub_device);
-    const auto kCount = RDMDeviceResponder::Get()->GetPersonalityCount(sub_device);
+    const auto kCurrent = rdm::DeviceResponder::Get()->GetPersonalityCurrent(sub_device);
+    const auto kCount = rdm::DeviceResponder::Get()->GetPersonalityCount(sub_device);
 
     auto* out = reinterpret_cast<struct e120::Message*>(data_out_);
 
@@ -897,14 +897,14 @@ void RDMHandler::SetPersonality([[maybe_unused]] bool is_broadcast, uint16_t sub
     }
 
     const auto kPersonality = in->param_data[0];
-    const auto kMaxPersonalities = RDMDeviceResponder::Get()->GetPersonalityCount(sub_device);
+    const auto kMaxPersonalities = rdm::DeviceResponder::Get()->GetPersonalityCount(sub_device);
 
     if ((kPersonality == 0) || (kPersonality > kMaxPersonalities)) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
-    RDMDeviceResponder::Get()->SetPersonalityCurrent(sub_device, kPersonality);
+    rdm::DeviceResponder::Get()->SetPersonalityCurrent(sub_device, kPersonality);
 
     auto* out = reinterpret_cast<struct e120::Message*>(data_out_);
     out->param_data_length = 0;
@@ -915,14 +915,14 @@ void RDMHandler::SetPersonality([[maybe_unused]] bool is_broadcast, uint16_t sub
 void RDMHandler::GetPersonalityDescription(uint16_t sub_device) {
     auto* pRdmDataIn = reinterpret_cast<struct e120::MessageNoSc*>(data_in_);
     const auto nPersonality = pRdmDataIn->param_data[0];
-    const auto nMaxPersonalities = RDMDeviceResponder::Get()->GetPersonalityCount(sub_device);
+    const auto nMaxPersonalities = rdm::DeviceResponder::Get()->GetPersonalityCount(sub_device);
 
     if ((nPersonality == 0) || (nPersonality > nMaxPersonalities)) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
-    const auto nSlots = RDMDeviceResponder::Get()->GetPersonality(sub_device, nPersonality)->GetSlots();
+    const auto nSlots = rdm::DeviceResponder::Get()->GetPersonality(sub_device, nPersonality)->GetSlots();
 
     auto* pRdmDataOut = reinterpret_cast<struct e120::Message*>(data_out_);
 
@@ -933,7 +933,7 @@ void RDMHandler::GetPersonalityDescription(uint16_t sub_device) {
     auto* pDst = reinterpret_cast<char*>(&pRdmDataOut->param_data[3]);
     uint8_t length = rdm::personality::kDescriptionMaxLength;
 
-    RDMDeviceResponder::Get()->GetPersonality(sub_device, nPersonality)->DescriptionCopyTo(pDst, length);
+    rdm::DeviceResponder::Get()->GetPersonality(sub_device, nPersonality)->DescriptionCopyTo(pDst, length);
 
     pRdmDataOut->param_data_length = static_cast<uint8_t>(3 + length);
 
@@ -941,7 +941,7 @@ void RDMHandler::GetPersonalityDescription(uint16_t sub_device) {
 }
 
 void RDMHandler::GetDmxStartAddress(uint16_t sub_device) {
-    const auto dmx_start_address = RDMDeviceResponder::Get()->GetDmxStartAddress(sub_device);
+    const auto dmx_start_address = rdm::DeviceResponder::Get()->GetDmxStartAddress(sub_device);
 
     auto* pRdmDataOut = reinterpret_cast<struct e120::Message*>(data_out_);
 
@@ -967,7 +967,7 @@ void RDMHandler::SetDmxStartAddress(bool is_broadcast, uint16_t sub_device) {
         return;
     }
 
-    RDMDeviceResponder::Get()->SetDmxStartAddress(sub_device, kDmxStartAddress);
+    rdm::DeviceResponder::Get()->SetDmxStartAddress(sub_device, kDmxStartAddress);
 
     if (is_broadcast) {
         return;
@@ -1444,14 +1444,14 @@ void RDMHandler::SetPresetPlayback([[maybe_unused]] bool is_broadcast, [[maybe_u
 
 void RDMHandler::GetSlotInfo(uint16_t sub_device) {
     auto* output = reinterpret_cast<struct e120::Message*>(data_out_);
-    const auto kDmxFootPrint = RDMDeviceResponder::Get()->GetDmxFootPrint(sub_device);
+    const auto kDmxFootPrint = rdm::DeviceResponder::Get()->GetDmxFootPrint(sub_device);
 
     rdm::slotinfo::SlotInfo slot_info;
 
     uint32_t j = 0;
 
     for (uint32_t i = 0; i < std::min(static_cast<uint32_t>(kDmxFootPrint), static_cast<uint32_t>(46)); i++) {
-        if (RDMDeviceResponder::Get()->GetSlotInfo(sub_device, static_cast<uint16_t>(i), slot_info)) {
+        if (rdm::DeviceResponder::Get()->GetSlotInfo(sub_device, static_cast<uint16_t>(i), slot_info)) {
             output->param_data[j++] = static_cast<uint8_t>(i >> 8);
             output->param_data[j++] = static_cast<uint8_t>(i);
             output->param_data[j++] = std::to_underlying(slot_info.type);
@@ -1474,7 +1474,7 @@ void RDMHandler::GetSlotDescription(uint16_t sub_device) {
 
     rdm::slotinfo::SlotInfo slot_info;
 
-    if (!RDMDeviceResponder::Get()->GetSlotInfo(sub_device, kSlotOffset, slot_info)) {
+    if (!rdm::DeviceResponder::Get()->GetSlotInfo(sub_device, kSlotOffset, slot_info)) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }

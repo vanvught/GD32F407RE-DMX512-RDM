@@ -31,7 +31,7 @@
 #include "e117.h"
 #include "llrp/llrpdevice.h"
 #include "uuid.h"
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "rdm_debug.h"
 
 class RdmNetDevice final : public LLRPDevice {
@@ -49,7 +49,7 @@ class RdmNetDevice final : public LLRPDevice {
     };
 
     void Print() {
-        rdm::device::Device::Instance().Print();
+        rdm::Device::Instance().Print();
 
         static constexpr auto kUuidStringLength = 36;
         char uuid_str[kUuidStringLength + 1];

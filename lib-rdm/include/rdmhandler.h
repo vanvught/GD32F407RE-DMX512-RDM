@@ -41,7 +41,7 @@
 #endif // NODE_RDMNET_LLRP_ONLY
 
 #ifdef ENABLE_RDM_QUEUED_MSG
-#include "rdmqueuedmessage.h"
+#include "rdm_queuedmessage.h"
 #endif // ENABLE_RDM_QUEUED_MSG
 
 #include "e120.h"
@@ -205,7 +205,7 @@ class RDMHandler {
     uint8_t* data_in_{nullptr};
     uint8_t* data_out_{nullptr};
 #ifdef ENABLE_RDM_QUEUED_MSG
-    RDMQueuedMessage m_RDMQueuedMessage;
+    rdm::QueuedMessage queued_message_;
 #endif // ENABLE_RDM_QUEUED_MSG
 
     struct PidDefinition {

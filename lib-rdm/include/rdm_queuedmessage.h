@@ -1,8 +1,8 @@
 /**
- * @file rdmdevicestore.h
+ * @file rdm_queuedmessage.h
  *
  */
-/* Copyright (C) 2019-2026 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2018-2025 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,31 +23,39 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMDEVICESTORE_H_
-#define RDMDEVICESTORE_H_
+#ifndef RDM_QUEUEDMESSAGE_H_
+#define RDM_QUEUEDMESSAGE_H_
 
 #include <cstdint>
 
-#include "configstore.h"
-#include "configurationstore.h"
-#include "rdm_debug.h"
+#include "e120.h"
 
-namespace rdm::device::store {
-inline void LoadLabel(uint8_t (&label)[common::store::rdmdevice::kLabelMaxLength], uint8_t& length) {
-    auto& config_store = ConfigStore::Instance();
+namespace rdm {
+struct QueuedMessageData {
+    uint8_t command_class;     ///< 21
+    uint8_t param_id[2];       ///< 22, 23
+    uint8_t param_data_length; ///< 24	PDL	Range 0 to 231
+    uint8_t param_data[231];   ///< 25,,,,	PD	6.2.3 Message Length
+};
 
-    config_store.RdmDeviceCopyArray(label, &common::store::RdmDevice::device_root_label);
-    length = config_store.RdmDeviceGet(&common::store::RdmDevice::device_root_label_length);
+class QueuedMessage {
+   public:
+    QueuedMessage();
+    ~QueuedMessage();
 
-    RDM_DEBUG_PRINTF("%.*s", length, label);
-}
+    [[nodiscard]] uint8_t GetMessageCount() const;
 
-inline void SaveLabel(const uint8_t* label, uint8_t length) {
-    RDM_DEBUG_PRINTF("%.*s", length, label);
+    void Handler(uint8_t* rdm_data);
 
-    ConfigStore::Instance().RdmDeviceUpdateArray(&common::store::RdmDevice::device_root_label, label, length);
-    ConfigStore::Instance().RdmDeviceUpdate(&common::store::RdmDevice::device_root_label_length, length);
-}
-} // namespace rdm::device::store
+    bool Add(const struct rdm::QueuedMessageData* msg);
 
-#endif // RDMDEVICESTORE_H_
+   private:
+    void Copy(struct e120::Message* rdm_message, uint32_t index);
+
+    uint8_t message_count_{0};
+    bool is_never_queued_{true};
+
+    struct rdm::QueuedMessageData* queued_message_;
+};
+} // namespace rdm
+#endif // RDM_QUEUEDMESSAGE_H_

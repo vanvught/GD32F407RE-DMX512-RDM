@@ -1,5 +1,5 @@
 /**
- * @file rdmdeviceresponder.h
+ * @file rdm_deviceresponder.h
  *
  */
 /* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,38 +23,37 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMDEVICERESPONDER_H_
-#define RDMDEVICERESPONDER_H_
+#ifndef RDM_DEVICERESPONDER_H_
+#define RDM_DEVICERESPONDER_H_
 
 #include <cstdint>
 #include <cstring>
 
-#include "firmware/debug/debug_debug.h"
-#include "board.h"
 #include "rdmconst.h"
-#include "rdmdevice.h"
-#include "rdmidentify.h"
-#include "rdmpersonality.h"
+#include "rdm_device.h"
+#include "rdm_personality.h"
 #include "rdmsensors.h"
-#include "rdmsubdevices.h"
+#include "rdm_subdevices.h"
+#include "rdm_debug.h"
 #include "dmxnode_outputtype.h"
 
-class RDMDeviceResponder {
+namespace rdm {
+class DeviceResponder {
     static constexpr char kLanguage[2] = {'e', 'n'};
 
    public:
     static constexpr uint8_t kDefaultCurrentPersonality = 1;
 
-    RDMDeviceResponder(RdmPersonality** personalities, uint32_t personality_count, uint32_t current_personality = kDefaultCurrentPersonality) : personalities_(personalities) {
-        DEBUG_ENTRY();
+    DeviceResponder(rdm::Personality** personalities, uint32_t personality_count, uint32_t current_personality = kDefaultCurrentPersonality) : personalities_(personalities) {
+        RDM_DEBUG_ENTRY();
 
         assert(s_this == nullptr);
         s_this = this;
 
         memset(&sub_device_info_, 0, sizeof(struct rdm::device::Info));
 
-        rdm::device::Device::Instance().SetPersonalityCount(static_cast<uint8_t>(personality_count));
-        rdm::device::Device::Instance().SetCurrentPersonality(static_cast<uint8_t>(current_personality));
+        rdm::Device::Instance().SetPersonalityCount(static_cast<uint8_t>(personality_count));
+        rdm::Device::Instance().SetCurrentPersonality(static_cast<uint8_t>(current_personality));
 
         assert(current_personality != 0);
 
@@ -64,15 +63,15 @@ class RDMDeviceResponder {
             dmx_start_address_factory_default_ = dmxnode::kAddressInvalid;
         }
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
-    virtual ~RDMDeviceResponder() = default;
+    virtual ~DeviceResponder() = default;
 
     void Init() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
 
-        auto& rdm_device = rdm::device::Device::Instance();
+        auto& rdm_device = rdm::Device::Instance();
         const auto kSubDevices = sub_devices_.GetCount();
         const auto kCurrentPersonality = rdm_device.GetCurrentPersonality();
 
@@ -94,10 +93,10 @@ class RDMDeviceResponder {
 
         checksum_ = CalculateChecksum();
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
-    void Print() { rdm::device::Device::Instance().Print(); }
+    void Print() { rdm::Device::Instance().Print(); }
 
     // E120_DEVICE_INFO				0x0060
     struct rdm::device::Info* GetDeviceInfo(uint16_t sub_device = rdm::kRootDevice) {
@@ -117,7 +116,7 @@ class RDMDeviceResponder {
             return &sub_device_info_;
         }
 
-        return rdm::device::Device::Instance().GetDeviceInfo();
+        return rdm::Device::Instance().GetDeviceInfo();
     }
 
     // E120_DEVICE_LABEL			0x0082
@@ -131,14 +130,14 @@ class RDMDeviceResponder {
         if (sub_device != rdm::kRootDevice) {
             sub_devices_.SetLabel(sub_device, label, length);
 
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
 
         info.data = const_cast<char*>(label);
         info.length = length;
 
-        rdm::device::Device::Instance().SetLabel(&info);
+        rdm::Device::Instance().SetLabel(&info);
     }
 
     void GetLabel(uint16_t sub_device, struct rdm::device::InfoData* info) {
@@ -147,13 +146,13 @@ class RDMDeviceResponder {
             return;
         }
 
-        rdm::device::Device::Instance().GetLabel(info);
+        rdm::Device::Instance().GetLabel(info);
     }
 
     // E120_FACTORY_DEFAULTS		0x0090
     void SetFactoryDefaults() {
-        DEBUG_ENTRY();
-        auto& rdm_device = rdm::device::Device::Instance();
+        RDM_DEBUG_ENTRY();
+        auto& rdm_device = rdm::Device::Instance();
 
         rdm_device.SetFactoryDefaults();
 
@@ -171,36 +170,36 @@ class RDMDeviceResponder {
 
         rdm::device::SetFactoryDefaults();
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     bool GetFactoryDefaults() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
 
         if (is_factory_defaults_) {
-            if (!rdm::device::Device::Instance().GetFactoryDefaults()) {
+            if (!rdm::Device::Instance().GetFactoryDefaults()) {
                 is_factory_defaults_ = false;
 
-                DEBUG_EXIT();
+                RDM_DEBUG_EXIT();
                 return false;
             }
 
             if (checksum_ != CalculateChecksum()) {
                 is_factory_defaults_ = false;
 
-                DEBUG_EXIT();
+                RDM_DEBUG_EXIT();
                 return false;
             }
 
             if (!sub_devices_.GetFactoryDefaults()) {
                 is_factory_defaults_ = false;
 
-                DEBUG_EXIT();
+                RDM_DEBUG_EXIT();
                 return false;
             }
         }
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
         return is_factory_defaults_;
     }
 
@@ -209,20 +208,22 @@ class RDMDeviceResponder {
         language_[0] = language[0];
         language_[1] = language[1];
     }
-    const char* GetLanguage() const { return language_; }
+    [[nodiscard]] const char* GetLanguage() const { return language_; }
 
     // E120_DMX_START_ADDRESS		0x00F0
     void SetDmxStartAddress(uint16_t sub_device, uint16_t dmx_start_address) {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
 
-        if (dmx_start_address == 0 || dmx_start_address > dmxnode::kUniverseSize) return;
+        if (dmx_start_address == 0 || dmx_start_address > dmxnode::kUniverseSize) {
+            return;
+        }
 
         if (sub_device != rdm::kRootDevice) {
             sub_devices_.SetDmxStartAddress(sub_device, dmx_start_address);
             return;
         }
 
-        const auto kCurrentPersonality = rdm::device::Device::Instance().GetCurrentPersonality();
+        const auto kCurrentPersonality = rdm::Device::Instance().GetCurrentPersonality();
         assert(kCurrentPersonality >= 1);
         const auto* personality = personalities_[kCurrentPersonality - 1];
         assert(personality != nullptr);
@@ -231,13 +232,13 @@ class RDMDeviceResponder {
 
         if (dmx_node_output_type != nullptr) {
             if (dmx_node_output_type->SetDmxStartAddress(dmx_start_address)) {
-                rdm::device::Device::Instance().SetDmxStartAddress(dmx_start_address);
+                rdm::Device::Instance().SetDmxStartAddress(dmx_start_address);
             }
 
             DmxStartAddressUpdate();
         }
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     uint16_t GetDmxStartAddress(uint16_t sub_device = rdm::kRootDevice) {
@@ -245,7 +246,7 @@ class RDMDeviceResponder {
             return sub_devices_.GetDmxStartAddress(sub_device);
         }
 
-        return rdm::device::Device::Instance().GetDmxStartAddress();
+        return rdm::Device::Instance().GetDmxStartAddress();
     }
 
     // E120_SLOT_INFO				0x0120
@@ -254,7 +255,7 @@ class RDMDeviceResponder {
             return false; // TODO(a): GetSlotInfo SubDevice
         }
 
-        const auto kCurrentPersonality = rdm::device::Device::Instance().GetCurrentPersonality();
+        const auto kCurrentPersonality = rdm::Device::Instance().GetCurrentPersonality();
         assert(kCurrentPersonality >= 1);
         const auto* personality = personalities_[kCurrentPersonality - 1];
         auto* dmx_node_output_type = personality->GetDmxNodeOutputType();
@@ -267,18 +268,18 @@ class RDMDeviceResponder {
             return sub_devices_.GetDmxFootPrint(sub_device);
         }
 
-        return rdm::device::Device::Instance().GetDmxFootprint();
+        return rdm::Device::Instance().GetDmxFootprint();
     }
 
     // Personalities
-    RdmPersonality* GetPersonality(uint16_t sub_device, uint8_t personality) {
+    rdm::Personality* GetPersonality(uint16_t sub_device, uint8_t personality) {
         assert(personality >= 1);
 
         if (sub_device != rdm::kRootDevice) {
             return sub_devices_.GetPersonality(sub_device, personality);
         }
 
-        assert(personality <= rdm::device::Device::Instance().GetPersonalityCount());
+        assert(personality <= rdm::Device::Instance().GetPersonalityCount());
 
         return personalities_[personality - 1];
     }
@@ -288,7 +289,7 @@ class RDMDeviceResponder {
             return sub_devices_.GetPersonalityCount(sub_device);
         }
 
-        return rdm::device::Device::Instance().GetPersonalityCount();
+        return rdm::Device::Instance().GetPersonalityCount();
     }
 
     void SetPersonalityCurrent(uint16_t sub_device, uint8_t personality) {
@@ -299,7 +300,7 @@ class RDMDeviceResponder {
             return;
         }
 
-        auto& rdm_device = rdm::device::Device::Instance();
+        auto& rdm_device = rdm::Device::Instance();
 
         rdm_device.SetCurrentPersonality(personality);
 
@@ -323,17 +324,17 @@ class RDMDeviceResponder {
             return sub_devices_.GetPersonalityCurrent(sub_device);
         }
 
-        return rdm::device::Device::Instance().GetCurrentPersonality();
+        return rdm::Device::Instance().GetCurrentPersonality();
     }
 
     virtual void PersonalityUpdate([[maybe_unused]] DmxNodeOutputType* dmx_node_output_type) {}
     virtual void DmxStartAddressUpdate() {}
 
-    static RDMDeviceResponder* Get() { return s_this; }
+    static DeviceResponder* Get() { return s_this; }
 
    private:
     uint16_t CalculateChecksum() {
-        auto& rdm_device = rdm::device::Device::Instance();
+        auto& rdm_device = rdm::Device::Instance();
 
         auto checksum = rdm_device.GetDmxStartAddress();
         checksum = static_cast<uint16_t>(checksum + rdm_device.GetCurrentPersonality());
@@ -341,15 +342,15 @@ class RDMDeviceResponder {
     }
 
     RDMSensors sensors_;
-    RdmSubDevices sub_devices_;
-    RdmPersonality** personalities_;
+    rdm::SubDevices sub_devices_;
+    rdm::Personality** personalities_;
     rdm::device::Info sub_device_info_;
     char language_[2]{kLanguage[0], kLanguage[1]};
     bool is_factory_defaults_{true};
     uint16_t checksum_{0};
     uint16_t dmx_start_address_factory_default_{dmxnode::kStartAddressDefault};
 
-    static inline RDMDeviceResponder* s_this;
+    static inline DeviceResponder* s_this;
 };
-
-#endif // RDMDEVICERESPONDER_H_
+} // namespace rdm
+#endif // RDM_DEVICERESPONDER_H_

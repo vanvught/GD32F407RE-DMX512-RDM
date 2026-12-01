@@ -27,6 +27,7 @@
 #define RDM_SENSOR_DEBUG_H_
 
 #ifdef DEBUG_RDM_SENSOR
+#include "firmware/debug/debug_debug.h"
 #define RDM_SENSOR_DEBUG_ENTRY() DEBUG_ENTRY()
 #define RDM_SENSOR_DEBUG_EXIT() DEBUG_EXIT()
 #define RDM_SENSOR_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)

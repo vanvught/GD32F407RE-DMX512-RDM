@@ -26,22 +26,23 @@
 #include <cstdint>
 #include <cassert>
 
-#include "rdmqueuedmessage.h"
+#include "rdm_queuedmessage.h"
 #include "rdmconst.h"
 #include "e120.h"
 #include "rdm_e120.h"
 
-RDMQueuedMessage::RDMQueuedMessage() {
-    queued_message_ = new TRdmQueuedMessage[rdm::kMessageCountMax];
+namespace rdm {
+QueuedMessage::QueuedMessage() {
+    queued_message_ = new rdm::QueuedMessageData[rdm::kMessageCountMax];
     assert(queued_message_ != nullptr);
 }
 
-RDMQueuedMessage::~RDMQueuedMessage() {
+QueuedMessage::~QueuedMessage() {
     assert(queued_message_ == nullptr);
     delete[] queued_message_;
 }
 
-void RDMQueuedMessage::Copy(struct e120::Message* rdm_message, uint32_t index) {
+void QueuedMessage::Copy(struct e120::Message* rdm_message, uint32_t index) {
     assert(index < rdm::kMessageCountMax);
 
     rdm_message->command_class = queued_message_[index].command_class;
@@ -54,12 +55,12 @@ void RDMQueuedMessage::Copy(struct e120::Message* rdm_message, uint32_t index) {
     }
 }
 
-uint8_t RDMQueuedMessage::GetMessageCount() const {
+uint8_t QueuedMessage::GetMessageCount() const {
     return message_count_;
 }
 
-void RDMQueuedMessage::Handler(uint8_t* rdm_data) {
-    auto *rdm_response = reinterpret_cast<struct e120::Message*>(rdm_data);
+void QueuedMessage::Handler(uint8_t* rdm_data) {
+    auto* rdm_response = reinterpret_cast<struct e120::Message*>(rdm_data);
 
     if (is_never_queued_) {
         rdm_response->slot16.response_type = E120_STATUS_MESSAGES;
@@ -77,7 +78,7 @@ void RDMQueuedMessage::Handler(uint8_t* rdm_data) {
     }
 }
 
-bool RDMQueuedMessage::Add(const struct TRdmQueuedMessage* queued_message) {
+bool QueuedMessage::Add(const struct rdm::QueuedMessageData* queued_message) {
     is_never_queued_ = false;
 
     if (message_count_ != rdm::kMessageCountMax) {
@@ -97,3 +98,4 @@ bool RDMQueuedMessage::Add(const struct TRdmQueuedMessage* queued_message) {
 
     return false;
 }
+} // namespace rdm

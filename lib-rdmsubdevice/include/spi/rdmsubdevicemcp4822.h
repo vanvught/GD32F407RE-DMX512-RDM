@@ -28,12 +28,10 @@
 
 #include <cstdint>
 
-#include "rdmsubdevice.h"
-
+#include "rdm_subdevice.h"
 #include "mcp48x2.h"
 
-class RDMSubDeviceMCP4822 : public RDMSubDevice
-{
+class RDMSubDeviceMCP4822 : public rdm::SubDevice {
    public:
     explicit RDMSubDeviceMCP4822(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = 0, uint32_t spi_speed_hz = 0);
 
@@ -41,22 +39,20 @@ class RDMSubDeviceMCP4822 : public RDMSubDevice
 
     void Start() override {}
 
-    void Stop() override
-    {
-        m_MCP4822.WriteDacAB(0, 0);
-        m_nDataA = 0;
-        m_nDataB = 0;
+    void Stop() override {
+        mcp4822_.WriteDacAB(0, 0);
+        data_a_ = 0;
+        data_b_ = 0;
     }
 
-    void Data(const uint8_t* pData, uint32_t nLength) override;
+    void Data(const uint8_t* data, uint32_t length) override;
 
    private:
-    void UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) override;
+    void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 
-   private:
-    dac::MCP4822 m_MCP4822;
-    uint16_t m_nDataA = 0;
-    uint16_t m_nDataB = 0;
+    dac::MCP4822 mcp4822_;
+    uint16_t data_a_ = 0;
+    uint16_t data_b_ = 0;
 };
 
 #endif // SPI_RDMSUBDEVICEMCP4822_H_

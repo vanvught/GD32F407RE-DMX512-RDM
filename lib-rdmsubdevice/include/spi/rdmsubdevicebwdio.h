@@ -28,22 +28,17 @@
 
 #include <cstdint>
 
-#include "rdmsubdevice.h"
-
+#include "rdm_subdevice.h"
 #include "bwspidio.h"
 
-class RDMSubDeviceBwDio : public RDMSubDevice
-{
+class RDMSubDeviceBwDio : public rdm::SubDevice {
    public:
-    explicit RDMSubDeviceBwDio(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = bw::dio::address,
-                      uint32_t spi_speed_hz = bw::spi::speed::default_hz);
+    explicit RDMSubDeviceBwDio(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = bw::dio::address, uint32_t spi_speed_hz = bw::spi::speed::default_hz);
 
-    bool Initialize() override
-    {
-        if (m_BwSpiDio.IsConnected())
-        {
-            m_BwSpiDio.SetDirection(0x7F);
-            m_BwSpiDio.Output(0x00);
+    bool Initialize() override {
+        if (bw_spi_dio_.IsConnected()) {
+            bw_spi_dio_.SetDirection(0x7F);
+            bw_spi_dio_.Output(0x00);
             return true;
         }
         return false;
@@ -51,19 +46,17 @@ class RDMSubDeviceBwDio : public RDMSubDevice
 
     void Start() override {}
 
-    void Stop() override
-    {
-        m_BwSpiDio.Output(0x00);
+    void Stop() override {
+        bw_spi_dio_.Output(0x00);
         data_ = 0;
     }
 
-    void Data(const uint8_t* pData, uint32_t nLength) override;
+    void Data(const uint8_t* data, uint32_t length) override;
 
    private:
-    void UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) override;
+    void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 
-   private:
-    BwSpiDio m_BwSpiDio;
+    BwSpiDio bw_spi_dio_;
     uint8_t data_{0};
 };
 

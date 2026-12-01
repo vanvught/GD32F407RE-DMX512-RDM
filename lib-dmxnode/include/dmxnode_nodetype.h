@@ -109,7 +109,7 @@ using DmxNodeNodeType = DdpDisplay;
 
 #ifdef RDM_RESPONDER
 #define DMXNODE_TYPE_RDM_RESPONDER
-#include "rdmdeviceresponder.h"
+#include "rdm_deviceresponder.h"
 #endif // RDM_RESPONDER
 
 #ifdef NODE_RDMNET_LLRP_ONLY

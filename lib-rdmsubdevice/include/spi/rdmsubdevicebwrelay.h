@@ -28,21 +28,16 @@
 
 #include <cstdint>
 
-#include "rdmsubdevice.h"
-
+#include "rdm_subdevice.h"
 #include "bwspirelay.h"
 
-class RDMSubDeviceBwRelay : public RDMSubDevice
-{
+class RDMSubDeviceBwRelay : public rdm::SubDevice {
    public:
-    explicit RDMSubDeviceBwRelay(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = bw::relay::address,
-                        uint32_t spi_speed_hz = bw::spi::speed::default_hz);
+    explicit RDMSubDeviceBwRelay(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = bw::relay::address, uint32_t spi_speed_hz = bw::spi::speed::default_hz);
 
-    bool Initialize() override
-    {
-        if (m_BwSpiRelay.IsConnected())
-        {
-            m_BwSpiRelay.Output(0x00);
+    bool Initialize() override {
+        if (bw_spi_relay_.IsConnected()) {
+            bw_spi_relay_.Output(0x00);
             return true;
         }
         return false;
@@ -50,19 +45,17 @@ class RDMSubDeviceBwRelay : public RDMSubDevice
 
     void Start() override {}
 
-    void Stop() override
-    {
-        m_BwSpiRelay.Output(0x00);
+    void Stop() override {
+        bw_spi_relay_.Output(0x00);
         data_ = 0;
     }
 
-    void Data(const uint8_t* pData, uint32_t nLength) override;
+    void Data(const uint8_t* data, uint32_t length) override;
 
    private:
-    void UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) override;
+    void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 
-   private:
-    BwSpiRelay m_BwSpiRelay;
+    BwSpiRelay bw_spi_relay_;
     uint8_t data_{0};
 };
 

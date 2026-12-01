@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "firmware/debug/debug_debug.h"
 
 namespace rdm::device {

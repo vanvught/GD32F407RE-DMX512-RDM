@@ -28,9 +28,9 @@
 
 #include <cstdint>
 
-#include "rdmsubdevice.h"
+#include "rdm_subdevice.h"
 
-class RDMSubDeviceDummy : public RDMSubDevice {
+class RDMSubDeviceDummy : public rdm::SubDevice {
    public:
     explicit RDMSubDeviceDummy(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = 0, uint32_t spi_speed_hz = 0);
 
@@ -41,7 +41,7 @@ class RDMSubDeviceDummy : public RDMSubDevice {
     void Data(const uint8_t* data, uint32_t nength) override;
 
    private:
-    void UpdateEvent(TRDMSubDeviceUpdateEvent update_event) override;
+    void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 };
 
 #endif // RDMSUBDEVICEDUMMY_H_

@@ -28,10 +28,10 @@
 
 #include <cstdint>
 
-#include "rdmsubdevice.h"
+#include "rdm_subdevice.h"
 #include "mcp23s08.h"
 
-class RDMSubDeviceMCP23S08 : public RDMSubDevice {
+class RDMSubDeviceMCP23S08 : public rdm::SubDevice {
    public:
     explicit RDMSubDeviceMCP23S08(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = 0, uint32_t spi_speed_hz = 0);
 
@@ -51,9 +51,8 @@ class RDMSubDeviceMCP23S08 : public RDMSubDevice {
     void Data(const uint8_t* data, uint32_t length) override;
 
    private:
-    void UpdateEvent(TRDMSubDeviceUpdateEvent event) override;
+    void UpdateEvent(rdm::SubDeviceUpdateEvent event) override;
 
-   private:
     gpio::MCP23S08 mcp23s08_;
     uint8_t data_{0};
 };

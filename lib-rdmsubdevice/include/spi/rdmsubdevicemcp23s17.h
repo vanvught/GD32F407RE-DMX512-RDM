@@ -28,37 +28,32 @@
 
 #include <cstdint>
 
-#include "rdmsubdevice.h"
-
+#include "rdm_subdevice.h"
 #include "mcp23s17.h"
 
-class RDMSubDeviceMCP23S17 : public RDMSubDevice
-{
+class RDMSubDeviceMCP23S17 : public rdm::SubDevice {
    public:
     explicit RDMSubDeviceMCP23S17(uint16_t dmx_start_address = 1, char chip_select = 0, uint8_t device_address = 0, uint32_t spi_speed_hz = 0);
 
-    bool Initialize() override
-    {
-        m_MCP23S17.WriteRegister(mcp23x17::REG_IODIRA, static_cast<uint16_t>(0x0000));
-        m_MCP23S17.WriteRegister(mcp23x17::REG_GPIOA, static_cast<uint16_t>(0x0000));
+    bool Initialize() override {
+        mcp23_s17_.WriteRegister(mcp23x17::REG_IODIRA, static_cast<uint16_t>(0x0000));
+        mcp23_s17_.WriteRegister(mcp23x17::REG_GPIOA, static_cast<uint16_t>(0x0000));
         return true;
     }
 
     void Start() override {}
 
-    void Stop() override
-    {
-        m_MCP23S17.WriteRegister(mcp23x17::REG_GPIOA, static_cast<uint16_t>(0x0000));
+    void Stop() override {
+        mcp23_s17_.WriteRegister(mcp23x17::REG_GPIOA, static_cast<uint16_t>(0x0000));
         data_ = 0;
     }
 
-    void Data(const uint8_t* pData, uint32_t nLength) override;
+    void Data(const uint8_t* data, uint32_t length) override;
 
    private:
-    void UpdateEvent(TRDMSubDeviceUpdateEvent tUpdateEvent) override;
+    void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 
-   private:
-    gpio::MCP23S17 m_MCP23S17;
+    gpio::MCP23S17 mcp23_s17_;
     uint16_t data_ = 0;
 };
 
