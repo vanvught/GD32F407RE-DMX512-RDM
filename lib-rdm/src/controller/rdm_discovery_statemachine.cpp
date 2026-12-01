@@ -261,7 +261,7 @@ void StateMachine::Process() {
                 message_.SetDstUid(rdm::kUidAll);
                 message_.SetCc(E120_DISCOVERY_COMMAND);
                 message_.SetPid(E120_DISC_UN_MUTE);
-                message_.SetPd(nullptr, 0);
+                message_.SetPd();
                 message_.Transmit(port_index_);
 
                 unmute_.micros = timing::Micros();
@@ -320,7 +320,7 @@ void StateMachine::Process() {
                 message_.SetDstUid(mute_.uid);
                 message_.SetCc(E120_DISCOVERY_COMMAND);
                 message_.SetPid(E120_DISC_MUTE);
-                message_.SetPd(nullptr, 0);
+                message_.SetPd();
                 message_.Transmit(port_index_);
 
                 mute_.micros = timing::Micros();
@@ -393,7 +393,7 @@ void StateMachine::Process() {
             message_.SetDstUid(rdm::kUidAll);
             message_.SetCc(E120_DISCOVERY_COMMAND);
             message_.SetPid(E120_DISC_UNIQUE_BRANCH);
-            message_.SetPd(reinterpret_cast<const uint8_t*>(discovery_.pdl), 2 * rdm::kUidSize);
+            message_.SetPd({reinterpret_cast<const uint8_t*>(discovery_.pdl), 2 * rdm::kUidSize});
             message_.Transmit(port_index_);
 
             discovery_.counter = rdm::discovery::kDiscoveryCounter;
@@ -422,7 +422,7 @@ void StateMachine::Process() {
                 message_.SetCc(E120_DISCOVERY_COMMAND);
                 message_.SetPid(E120_DISC_MUTE);
                 message_.SetDstUid(discovery_.uid);
-                message_.SetPd(nullptr, 0);
+                message_.SetPd();
                 message_.Transmit(port_index_);
 
                 discovery_single_device_.micros = timing::Micros();
@@ -513,7 +513,7 @@ void StateMachine::Process() {
                 message_.SetCc(E120_DISCOVERY_COMMAND);
                 message_.SetPid(E120_DISC_MUTE);
                 message_.SetDstUid(quick_find_.uid);
-                message_.SetPd(nullptr, 0);
+                message_.SetPd();
                 message_.Transmit(port_index_);
 
                 quick_find_.micros = timing::Micros();
@@ -576,7 +576,7 @@ void StateMachine::Process() {
                 message_.SetDstUid(rdm::kUidAll);
                 message_.SetCc(E120_DISCOVERY_COMMAND);
                 message_.SetPid(E120_DISC_UNIQUE_BRANCH);
-                message_.SetPd(reinterpret_cast<const uint8_t*>(discovery_.pdl), 2 * rdm::kUidSize);
+                message_.SetPd({reinterpret_cast<const uint8_t*>(discovery_.pdl), 2 * rdm::kUidSize});
                 message_.Transmit(port_index_);
 
                 quick_find_discovery_.micros = timing::Micros();

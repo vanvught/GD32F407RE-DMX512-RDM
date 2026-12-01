@@ -1,5 +1,5 @@
 /**
- * @file rdmmessage.h
+ * @file rdm_message.h
  *
  */
 /* Copyright (C) 2017-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMMESSAGE_H_
-#define RDMMESSAGE_H_
+#ifndef RDM_MESSAGE_H_
+#define RDM_MESSAGE_H_
 
 #include <cassert>
 #include <cstdint>
@@ -37,9 +37,10 @@
 #include "rdm_message_print.h"
 #include "timing.h"
 
-class RdmMessage final {
+namespace rdm {
+class Message final {
    public:
-    RdmMessage() {
+    Message() {
         message_.start_code = E120_SC_RDM;
         message_.sub_start_code = E120_SC_SUB_MESSAGE;
         message_.message_length = rdm::kMessageMinimumSize;
@@ -73,22 +74,24 @@ class RdmMessage final {
         message_.param_id[1] = static_cast<uint8_t>(pid);
     }
 
-    void SetPd(const uint8_t* param_data, uint8_t length) {
-        message_.message_length = static_cast<uint8_t>(message_.message_length - message_.param_data_length);
-        message_.param_data_length = length;
-        if ((param_data != nullptr) && (length != 0)) {
-            memcpy(message_.param_data, param_data, length);
+    void SetPd(std::span<const uint8_t> param_data = {}) {
+        constexpr auto kMaxParamDataLength = UINT8_MAX - rdm::kMessageMinimumSize;
+
+        if (param_data.size() > kMaxParamDataLength) [[unlikely]] {
+            assert(false && "Invalid RDM parameter data length");
+            return;
         }
-        message_.message_length = static_cast<uint8_t>(message_.message_length + length);
+
+        if (!param_data.empty()) {
+            memcpy(message_.param_data, param_data.data(), param_data.size());
+        }
+
+        message_.param_data_length = static_cast<uint8_t>(param_data.size());
+        message_.message_length = static_cast<uint8_t>(rdm::kMessageMinimumSize + param_data.size());
     }
 
     void Transmit(uint32_t port_index) {
-        if constexpr (kDebugRdmEnabled) {
-            rdm::message::Print({reinterpret_cast<const uint8_t*>(&message_), message_.message_length});
-        }
-
         Rdm::Transmit(port_index, message_);
-
         transmit_micros_ = timing::Micros();
     }
 
@@ -98,5 +101,6 @@ class RdmMessage final {
     uint32_t transmit_micros_{0};
     struct e120::Message message_;
 };
+} // namespace rdm
 
-#endif // RDMMESSAGE_H_
+#endif // RDM_MESSAGE_H_

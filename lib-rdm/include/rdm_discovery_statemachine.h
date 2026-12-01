@@ -30,7 +30,7 @@
 #include <algorithm>
 #include <span>
 
-#include "rdmmessage.h"
+#include "rdm_message.h"
 #include "rdm_tod.h"
 
 namespace rdm::discovery {
@@ -99,7 +99,7 @@ class StateMachine {
     void SavedState(uint32_t line);
     void NewState(rdm::discovery::State state, bool do_state_late_response, uint32_t line);
 
-    RdmMessage message_;
+    rdm::Message message_;
     std::span<const uint8_t> response_;
     uint8_t uid_[rdm::kUidSize];
     uint32_t port_index_{0};

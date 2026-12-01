@@ -34,6 +34,8 @@
 #include "e120.h"
 #include "rdmconst.h"
 #include "timing.h"
+#include "rdm_message_print.h"
+#include "rdm_debug.h"
 
 class Rdm {
    public:
@@ -59,7 +61,13 @@ class Rdm {
         data[index++] = static_cast<uint8_t>(checksum >> 8);
         data[index] = static_cast<uint8_t>(checksum & 0xFF);
 
-        TransmitRaw(port_index, {data, index + 1U});
+        const std::span<const uint8_t> kRdmData{data, index + 1U};
+
+        if constexpr (kDebugRdmEnabled) {
+            rdm::message::Print(kRdmData);
+        }
+
+        TransmitRaw(port_index, kRdmData);
 
         s_transaction_number[port_index]++;
     }
@@ -82,7 +90,7 @@ class Rdm {
 
         Dmx::Get()->RdmTransmitDiscoveryRespondMessage(port_index, rdm_data.data(), rdm_data.size());
     }
-    
+
     static std::span<const uint8_t> Receive(uint32_t port_index) { return Dmx::Get()->RdmReceive(port_index); }
     static std::span<const uint8_t> ReceiveTimeOut(uint32_t port_index, uint16_t time_out) { return Dmx::Get()->RdmReceiveTimeOut(port_index, time_out); }
 
