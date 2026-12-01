@@ -1,5 +1,5 @@
 /**
- * @file rdm_subdevices.h _subdevices.h
+ * @file rdm_subdevices_device.h
  *
  */
 /* Copyright (C) 2023-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,30 +23,30 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SUBDEVICES_H_
-#define RDM_SUBDEVICES_H_
+#ifndef RDM_SUBDEVICES_DEVICE_H_
+#define RDM_SUBDEVICES_DEVICE_H_
 
 #include <cstdint>
 #include <strings.h>
 #include <cassert>
 
-namespace rdm::subdevices {
+namespace rdm::subdevices::device {
 enum class Types : uint8_t {
-    BW7FETS,
-    BWDIMMER,
-    BWDIO,
-    BWLCD,
-    BWRELAY, // BitWizard
-    MCP23S08,
-    MCP23S17, // GPIO
-    MCP4822,
-    MCP4902, // DAC
+    kBW7Fets,
+    kBwdimmer,
+    kBwdio,
+    kBwlcd,
+    kBwrelay, // BitWizard
+    kMcP23S08,
+    kMcP23S17, // GPIO
+    kMcP4822,
+    kMcP4902, // DAC
     kUndefined,
 };
 
 inline static constexpr uint32_t kMaxNameLength = 9; // + '\0'
 
-inline constexpr const char kType[static_cast<uint32_t>(rdm::subdevices::Types::kUndefined)][kMaxNameLength] = {
+inline constexpr const char kType[static_cast<uint32_t>(rdm::subdevices::device::Types::kUndefined)][kMaxNameLength] = {
     "bw7fets",  //
     "bwdimmer", //
     "bwdio",    //
@@ -58,7 +58,7 @@ inline constexpr const char kType[static_cast<uint32_t>(rdm::subdevices::Types::
     "mcp4902",  //
 };
 
-[[nodiscard]] constexpr const char* GetTypeString(rdm::subdevices::Types type) {
+[[nodiscard]] constexpr const char* GetTypeString(rdm::subdevices::device::Types type) {
     return type < Types::kUndefined ? kType[static_cast<uint32_t>(type)] : "UNDEFINED";
 }
 
@@ -75,6 +75,6 @@ inline Types GetTypeString(const char* string) {
 
     return Types::kUndefined;
 }
-} // namespace rdm::subdevices
+} // namespace rdm::subdevices::device
 
-#endif // RDM_SUBDEVICES_H_
+#endif // RDM_SUBDEVICES_DEVICE_H_

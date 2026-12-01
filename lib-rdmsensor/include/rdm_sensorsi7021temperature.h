@@ -1,5 +1,5 @@
 /**
- * @file rdmsensorhtu21dhumidity.h
+ * @file rdm_sensorsi7021temperature.h
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,31 +23,33 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORHTU21DHUMIDITY_H_
-#define RDMSENSORHTU21DHUMIDITY_H_
+#ifndef RDM_SENSORSI7021TEMPERATURE_H_
+#define RDM_SENSORSI7021TEMPERATURE_H_
 
 #include <cstdint>
 
-#include "rdmsensor.h"
-#include "htu21d.h"
+#include "rdm_sensor.h"
+#include "si7021.h"
 #include "rdm_e120.h"
 
-class RDMSensorHTU21DHumidity : public RDMSensor, sensor::HTU21D {
+namespace rdm {
+class SensorSI7021Temperature final : public rdm::Sensor, ::sensor::SI7021 {
    public:
-    explicit RDMSensorHTU21DHumidity(uint8_t sensor, uint8_t address = 0) : RDMSensor(sensor), sensor::HTU21D(address) {
-        SetType(E120_SENS_HUMIDITY);
-        SetUnit(E120_UNITS_NONE);
+    explicit SensorSI7021Temperature(uint8_t sensor, uint8_t address = 0) : rdm::Sensor(sensor), ::sensor::SI7021(address) {
+        SetType(E120_SENS_TEMPERATURE);
+        SetUnit(E120_UNITS_CENTIGRADE);
         SetPrefix(E120_PREFIX_NONE);
-        SetRangeMin(rdm::sensor::SafeRangeMin(sensor::htu21d::humidity::kRangeMin));
-        SetRangeMax(rdm::sensor::SafeRangeMax(sensor::htu21d::humidity::kRangeMax));
-        SetNormalMin(rdm::sensor::SafeRangeMin(sensor::htu21d::humidity::kRangeMin));
-        SetNormalMax(rdm::sensor::SafeRangeMax(sensor::htu21d::humidity::kRangeMax));
-        SetDescription(sensor::htu21d::humidity::kDescription);
+        SetRangeMin(rdm::sensor::SafeRangeMin(::sensor::si7021::temperature::kRangeMin));
+        SetRangeMax(rdm::sensor::SafeRangeMax(::sensor::si7021::temperature::kRangeMax));
+        SetNormalMin(rdm::sensor::SafeRangeMin(::sensor::si7021::temperature::kRangeMin));
+        SetNormalMax(rdm::sensor::SafeRangeMax(::sensor::si7021::temperature::kRangeMax));
+        SetDescription(::sensor::si7021::temperature::kDescription);
     }
 
-    bool Initialize() override { return sensor::HTU21D::Initialize(); }
+    bool Initialize() override { return ::sensor::SI7021::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(sensor::HTU21D::GetHumidity()); }
+    int16_t GetValue() override { return static_cast<int16_t>(::sensor::SI7021::GetTemperature()); }
 };
+} // namespace rdm
 
-#endif // RDMSENSORHTU21DHUMIDITY_H_
+#endif // RDM_SENSORSI7021TEMPERATURE_H_

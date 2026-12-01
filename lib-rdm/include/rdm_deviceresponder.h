@@ -32,7 +32,7 @@
 #include "rdmconst.h"
 #include "rdm_device.h"
 #include "rdm_personality.h"
-#include "rdmsensors.h"
+#include "rdm_sensors.h"
 #include "rdm_subdevices.h"
 #include "rdm_debug.h"
 #include "dmxnode_outputtype.h"
@@ -341,7 +341,7 @@ class DeviceResponder {
         return checksum;
     }
 
-    RDMSensors sensors_;
+    rdm::Sensors sensors_;
     rdm::SubDevices sub_devices_;
     rdm::Personality** personalities_;
     rdm::device::Info sub_device_info_;

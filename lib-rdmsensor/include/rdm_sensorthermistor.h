@@ -1,5 +1,5 @@
 /**
- * @file rdmsensorthermistor.h
+ * @file rdm_sensorthermistor.h
  *
  */
 /* Copyright (C) 2023-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,34 +23,35 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORTHERMISTOR_H_
-#define RDMSENSORTHERMISTOR_H_
+#ifndef RDM_SENSORTHERMISTOR_H_
+#define RDM_SENSORTHERMISTOR_H_
 
 #include <cstdint>
 
-#include "rdmsensor.h"
-#include "rdmsensorsstore.h"
+#include "rdm_sensor.h"
+#include "rdm_sensorsstore.h"
 #include "rdm_e120.h"
 #include "mcp3424.h"
 #include "thermistor.h"
-#include "firmware/debug/debug_debug.h"
+#include "rdm_sensor_debug.h"
 
-class RDMSensorThermistor final : public RDMSensor, MCP3424 {
+namespace rdm {
+class SensorThermistor final : public rdm::Sensor, MCP3424 {
    public:
-    explicit RDMSensorThermistor(uint8_t sensor, uint8_t address = 0, uint8_t channel = 0, int32_t calibration = 0) : RDMSensor(sensor), MCP3424(address), calibration_(calibration), channel_(channel) {
-        DEBUG_ENTRY();
-        DEBUG_PRINTF("nSensor=%u, address=0x%.2x, channel=%u, calibration=%d", static_cast<unsigned>(sensor), address, static_cast<unsigned>(channel), static_cast<int>(calibration));
+    explicit SensorThermistor(uint8_t sensor, uint8_t address = 0, uint8_t channel = 0, int32_t calibration = 0) : rdm::Sensor(sensor), MCP3424(address), calibration_(calibration), channel_(channel) {
+        RDM_SENSOR_DEBUG_ENTRY();
+        RDM_SENSOR_DEBUG_PRINTF("nSensor=%u, address=0x%.2x, channel=%u, calibration=%d", static_cast<unsigned>(sensor), address, static_cast<unsigned>(channel), static_cast<int>(calibration));
 
         SetType(E120_SENS_TEMPERATURE);
         SetUnit(E120_UNITS_CENTIGRADE);
         SetPrefix(E120_PREFIX_NONE);
-        SetRangeMin(rdm::sensor::SafeRangeMin(sensor::thermistor::kRangeMin));
-        SetRangeMax(rdm::sensor::SafeRangeMax(sensor::thermistor::kRangeMax));
-        SetNormalMin(rdm::sensor::SafeRangeMin(sensor::thermistor::kRangeMin));
-        SetNormalMax(rdm::sensor::SafeRangeMax(sensor::thermistor::kRangeMax));
-        SetDescription(sensor::thermistor::kDescription);
+        SetRangeMin(rdm::sensor::SafeRangeMin(::sensor::thermistor::kRangeMin));
+        SetRangeMax(rdm::sensor::SafeRangeMax(::sensor::thermistor::kRangeMax));
+        SetNormalMin(rdm::sensor::SafeRangeMin(::sensor::thermistor::kRangeMin));
+        SetNormalMax(rdm::sensor::SafeRangeMax(::sensor::thermistor::kRangeMax));
+        SetDescription(::sensor::thermistor::kDescription);
 
-        DEBUG_EXIT();
+        RDM_SENSOR_DEBUG_EXIT();
     }
 
     bool Initialize() override { return MCP3424::IsConnected(); }
@@ -60,7 +61,7 @@ class RDMSensorThermistor final : public RDMSensor, MCP3424 {
         uint32_t resistor;
         const auto kMeasure = static_cast<int32_t>(GetValue(resistor) * 10);
 
-        DEBUG_PRINTF("kCalibrate=%d, kMeasure=%d", static_cast<int>(kCalibrate), static_cast<int>(kMeasure));
+        RDM_SENSOR_DEBUG_PRINTF("kCalibrate=%d, kMeasure=%d", static_cast<int>(kCalibrate), static_cast<int>(kMeasure));
 
         if (kCalibrate == kMeasure) {
             return true;
@@ -75,9 +76,9 @@ class RDMSensorThermistor final : public RDMSensor, MCP3424 {
         for (int32_t i = 1; i < 128; i++) {
             calibration_ = i * offset;
             const auto kMeasures = static_cast<int32_t>(GetValue(resistor) * 10);
-            DEBUG_PRINTF("kCalibrate=%d, kMeasures=%d, m_nCalibration=%d, resistor=%u", static_cast<int>(kCalibrate), static_cast<int>(kMeasures), static_cast<int>(calibration_), static_cast<unsigned>(resistor));
+            RDM_SENSOR_DEBUG_PRINTF("kCalibrate=%d, kMeasures=%d, m_nCalibration=%d, resistor=%u", static_cast<int>(kCalibrate), static_cast<int>(kMeasures), static_cast<int>(calibration_), static_cast<unsigned>(resistor));
             if (kCalibrate == kMeasures) {
-                rdmsensors_store::SaveCalibration(RDMSensor::GetSensor(), calibration_);
+                rdm::sensors::store::SaveCalibration(rdm::Sensor::GetSensor(), calibration_);
                 return true;
             }
         }
@@ -87,10 +88,10 @@ class RDMSensorThermistor final : public RDMSensor, MCP3424 {
 
     void ResetCalibration() {
         calibration_ = 0;
-        rdmsensors_store::SaveCalibration(RDMSensor::GetSensor(), calibration_);
+        rdm::sensors::store::SaveCalibration(rdm::Sensor::GetSensor(), calibration_);
     }
 
-    int32_t GetCalibration() const { return calibration_; }
+    [[nodiscard]] int32_t GetCalibration() const { return calibration_; }
 
     float GetValue(uint32_t& resistor) {
         double sum = 0;
@@ -100,8 +101,8 @@ class RDMSensorThermistor final : public RDMSensor, MCP3424 {
         }
         const auto kVoltage = sum / 4;
         const auto kResistor = Resistor(kVoltage);
-        const auto kTemperature = sensor::thermistor::Temperature(kResistor);
-        DEBUG_PRINTF("v=%1.3f, r=%u, t=%3.1f", kVoltage, static_cast<unsigned>(kResistor), kTemperature);
+        const auto kTemperature = ::sensor::thermistor::Temperature(kResistor);
+        RDM_SENSOR_DEBUG_PRINTF("v=%1.3f, r=%u, t=%3.1f", kVoltage, static_cast<unsigned>(kResistor), kTemperature);
         resistor = kResistor;
         return kTemperature;
     }
@@ -122,11 +123,12 @@ class RDMSensorThermistor final : public RDMSensor, MCP3424 {
     static constexpr int32_t kRGnd = 6800;   // 6K8
     static constexpr int32_t kRHigh = 10000; // 10K
 
-    uint32_t Resistor(double vin) {
+    [[nodiscard]] uint32_t Resistor(double vin) const {
         const double kD = (5 * kRGnd) / vin;
         const auto kR = static_cast<int32_t>(kD) - kRGnd - kRHigh + calibration_;
         return static_cast<uint32_t>(kR);
     }
 };
+} // namespace rdm
 
-#endif // RDMSENSORTHERMISTOR_H_
+#endif // RDM_SENSORTHERMISTOR_H_

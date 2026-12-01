@@ -1,5 +1,5 @@
 /**
- * @file rdmsensorsstore.h
+ * @file rdm_sensorsstore.h
  *
  */
 /* Copyright (C) 2023-2025 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,21 +23,29 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORSSTORE_H_
-#define RDMSENSORSSTORE_H_
+#ifndef RDM_SENSORSSTORE_H_
+#define RDM_SENSORSSTORE_H_
 
 #include <cstdint>
-#include <cassert>
+#include <utility>
 
 #include "configstore.h"
 #include "configurationstore.h"
 
-namespace rdmsensors_store {
-inline void SaveCalibration(uint32_t sensor, int32_t calibration) {
-    assert(sensor < common::store::rdm::sensors::kMaxSensors);
-    auto c = static_cast<int16_t>(calibration);
-    ConfigStore::Instance().RdmSensorsUpdateIndexed(&common::store::RdmSensors::calibrate, sensor, c);
-}
-} // namespace rdmsensors_store
+namespace rdm::sensors::store {
+inline bool SaveCalibration(uint32_t sensor, int32_t calibration) {
+    if (sensor >= common::store::rdm::sensors::kMaxSensors) {
+        return false;
+    }
 
-#endif // RDMSENSORSSTORE_H_
+    if (!std::in_range<int16_t>(calibration)) {
+        return false;
+    }
+
+    ConfigStore::Instance().RdmSensorsUpdateIndexed(&common::store::RdmSensors::calibrate, sensor, static_cast<int16_t>(calibration));
+
+    return true;
+}
+} // namespace rdm::sensors::store
+
+#endif // RDM_SENSORSSTORE_H_

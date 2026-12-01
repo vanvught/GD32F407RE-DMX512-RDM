@@ -1,5 +1,5 @@
 /**
- * @file rdmsensorhtu21dtemperature.h
+ * @file rdm_sensorina219power.h
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,31 +23,33 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORHTU21DTEMPERATURE_H_
-#define RDMSENSORHTU21DTEMPERATURE_H_
+#ifndef RDM_SENSORINA219POWER_H_
+#define RDM_SENSORINA219POWER_H_
 
 #include <cstdint>
 
-#include "rdmsensor.h"
-#include "htu21d.h"
+#include "rdm_sensor.h"
+#include "ina219.h"
 #include "rdm_e120.h"
 
-class RDMSensorHTU21DTemperature : public RDMSensor, sensor::HTU21D {
+namespace rdm {
+class SensorINA219Power final : public rdm::Sensor, ::sensor::INA219 {
    public:
-    explicit RDMSensorHTU21DTemperature(uint8_t sensor, uint8_t address = 0) : RDMSensor(sensor), sensor::HTU21D(address) {
-        SetType(E120_SENS_TEMPERATURE);
-        SetUnit(E120_UNITS_CENTIGRADE);
-        SetPrefix(E120_PREFIX_NONE);
-        SetRangeMin(rdm::sensor::SafeRangeMin(sensor::htu21d::temperature::kRangeMin));
-        SetRangeMax(rdm::sensor::SafeRangeMax(sensor::htu21d::temperature::kRangeMax));
-        SetNormalMin(rdm::sensor::SafeRangeMin(sensor::htu21d::temperature::kRangeMin));
-        SetNormalMax(rdm::sensor::SafeRangeMax(sensor::htu21d::temperature::kRangeMax));
-        SetDescription(sensor::htu21d::temperature::kDescription);
+    explicit SensorINA219Power(uint8_t sensor, uint8_t address = 0) : rdm::Sensor(sensor), ::sensor::INA219(address) {
+        SetType(E120_SENS_POWER);
+        SetUnit(E120_UNITS_WATT);
+        SetPrefix(E120_PREFIX_MILLI);
+        SetRangeMin(rdm::sensor::SafeRangeMin(::sensor::ina219::power::kRangeMin));
+        SetRangeMax(rdm::sensor::SafeRangeMax(::sensor::ina219::power::kRangeMax));
+        SetNormalMin(rdm::sensor::SafeRangeMin(::sensor::ina219::power::kRangeMin));
+        SetNormalMax(rdm::sensor::SafeRangeMax(::sensor::ina219::power::kRangeMax));
+        SetDescription(::sensor::ina219::power::kDescription);
     }
 
-    bool Initialize() override { return sensor::HTU21D::Initialize(); }
+    bool Initialize() override { return ::sensor::INA219::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(sensor::HTU21D::GetTemperature()); }
+    int16_t GetValue() override { return static_cast<int16_t>(::sensor::INA219::GetBusPower()); }
 };
+} // namespace rdm
 
-#endif // RDMSENSORHTU21DTEMPERATURE_H_
+#endif // RDM_SENSORINA219POWER_H_

@@ -1,5 +1,5 @@
 /**
- * @file rdmsensorina219power.h
+ * @file rdm_sensorina219voltage.h
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,31 +23,33 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORINA219POWER_H_
-#define RDMSENSORINA219POWER_H_
+#ifndef RDM_SENSORINA219VOLTAGE_H_
+#define RDM_SENSORINA219VOLTAGE_H_
 
 #include <cstdint>
 
-#include "rdmsensor.h"
+#include "rdm_sensor.h"
 #include "ina219.h"
 #include "rdm_e120.h"
 
-class RDMSensorINA219Power : public RDMSensor, sensor::INA219 {
+namespace rdm {
+class SensorINA219Voltage final : public rdm::Sensor, ::sensor::INA219 {
    public:
-    explicit RDMSensorINA219Power(uint8_t sensor, uint8_t address = 0) : RDMSensor(sensor), sensor::INA219(address) {
-        SetType(E120_SENS_CURRENT);
-        SetUnit(E120_UNITS_AMPERE_DC);
+    explicit SensorINA219Voltage(uint8_t sensor, uint8_t address = 0) : rdm::Sensor(sensor), ::sensor::INA219(address) {
+        SetType(E120_SENS_VOLTAGE);
+        SetUnit(E120_UNITS_VOLTS_DC);
         SetPrefix(E120_PREFIX_MILLI);
-        SetRangeMin(rdm::sensor::SafeRangeMin(sensor::ina219::power::kRangeMin));
-        SetRangeMax(rdm::sensor::SafeRangeMax(sensor::ina219::power::kRangeMax));
-        SetNormalMin(rdm::sensor::SafeRangeMin(sensor::ina219::power::kRangeMin));
-        SetNormalMax(rdm::sensor::SafeRangeMax(sensor::ina219::power::kRangeMax));
-        SetDescription(sensor::ina219::power::kDescription);
+        SetRangeMin(rdm::sensor::SafeRangeMin(::sensor::ina219::voltage::kRangeMin));
+        SetRangeMax(rdm::sensor::SafeRangeMax(::sensor::ina219::voltage::kRangeMax));
+        SetNormalMin(rdm::sensor::SafeRangeMin(::sensor::ina219::voltage::kRangeMin));
+        SetNormalMax(rdm::sensor::SafeRangeMax(::sensor::ina219::voltage::kRangeMax));
+        SetDescription(::sensor::ina219::voltage::kDescription);
     }
 
-    bool Initialize() override { return sensor::INA219::Initialize(); }
+    bool Initialize() override { return ::sensor::INA219::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(sensor::INA219::GetBusPower()); }
+    int16_t GetValue() override { return static_cast<int16_t>(::sensor::INA219::GetBusVoltage() * 1000); }
 };
+} // namespace rdm
 
-#endif // RDMSENSORINA219POWER_H_
+#endif // RDM_SENSORINA219VOLTAGE_H_

@@ -32,7 +32,7 @@ namespace json {
 struct RdmSensorsParamsConst {
     static constexpr char kFileName[] = "sensors.json";
 
-    static constexpr auto kBH170 = json::MakeKey("bh1750");
+    static constexpr auto kBH1750 = json::MakeKey("bh1750");
     static constexpr auto kHTU21D = json::MakeKey("htu21d");
     static constexpr auto kINA219 = json::MakeKey("ina219");
     static constexpr auto kMCP9808 = json::MakeKey("mcp9808");

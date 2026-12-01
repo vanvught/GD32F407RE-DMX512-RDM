@@ -1,5 +1,5 @@
 /**
- * @file rdmsensors.h
+ * @file rdm_sensors.h
  *
  */
 /* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,16 +23,16 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORS_H_
-#define RDMSENSORS_H_
+#ifndef RDM_SENSORS_H_
+#define RDM_SENSORS_H_
 
 #include <cstdint>
 #include <cassert>
 
 #include "configurationstore.h"
-#include "rdmsensor.h"
-#include "firmware/debug/debug_debug.h"
-
+#include "rdm_sensor.h"
+#include "rdm_debug.h"
+  
 #ifndef __APPLE__
 #define CONFIG_RDM_ENABLE_CPU_SENSOR
 #endif // __APPLE__
@@ -49,15 +49,16 @@
 #include "json/rdmsensorsparams.h"
 #endif // CONFIG_RDM_ENABLE_SENSORS
 
-class RDMSensors {
+namespace rdm {
+class Sensors {
    public:
-    RDMSensors() {
-        DEBUG_ENTRY();
+    Sensors() {
+        RDM_DEBUG_ENTRY();
         assert(s_this == nullptr);
         s_this = this;
 
 #if defined(CONFIG_RDM_ENABLE_SENSORS) || defined(CONFIG_RDM_ENABLE_CPU_SENSOR)
-        rdm_sensor_ = new RDMSensor*[common::store::rdm::sensors::kMaxSensors];
+        rdm_sensor_ = new rdm::Sensor*[common::store::rdm::sensors::kMaxSensors];
         assert(rdm_sensor_ != nullptr);
 
 #ifdef CONFIG_RDM_ENABLE_CPU_SENSOR
@@ -69,11 +70,11 @@ class RDMSensors {
         params.Set();
 #endif // CONFIG_RDM_ENABLE_SENSORS
 #endif // defined(CONFIG_RDM_ENABLE_SENSORS) || defined(CONFIG_RDM_ENABLE_CPU_SENSOR)
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
-    ~RDMSensors() {
-        DEBUG_ENTRY();
+    ~Sensors() {
+        RDM_DEBUG_ENTRY();
         for (uint32_t i = 0; i < count_; i++) {
             if (rdm_sensor_[i] != nullptr) {
                 delete rdm_sensor_[i];
@@ -82,27 +83,27 @@ class RDMSensors {
         }
 
         delete[] rdm_sensor_;
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
-    bool Add(RDMSensor* rdm_sensor) {
-        DEBUG_ENTRY();
+    bool Add(rdm::Sensor* rdm_sensor) {
+        RDM_DEBUG_ENTRY();
 
         if (rdm_sensor_ == nullptr) {
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return false;
         }
 
         if (count_ == common::store::rdm::sensors::kMaxSensors) {
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return false;
         }
 
         assert(rdm_sensor != nullptr);
         rdm_sensor_[count_++] = rdm_sensor;
 
-        DEBUG_PRINTF("count_=%u", count_);
-        DEBUG_EXIT();
+        RDM_DEBUG_PRINTF("count_=%u", count_);
+        RDM_DEBUG_EXIT();
         return true;
     }
 
@@ -121,7 +122,7 @@ class RDMSensors {
     }
 
     void SetValues(uint8_t sensor) {
-        if (sensor == 0xFF) {
+        if (sensor == UINT8_MAX) {
             for (uint32_t i = 0; i < count_; i++) {
                 rdm_sensor_[i]->SetValues();
             }
@@ -131,7 +132,7 @@ class RDMSensors {
     }
 
     void SetRecord(uint8_t sensor) {
-        if (sensor == 0xFF) {
+        if (sensor == UINT8_MAX) {
             for (uint32_t i = 0; i < count_; i++) {
                 rdm_sensor_[i]->Record();
             }
@@ -140,15 +141,16 @@ class RDMSensors {
         }
     }
 
-    RDMSensor* GetSensor(uint8_t sensor) { return rdm_sensor_[sensor]; }
+    rdm::Sensor* GetSensor(uint8_t sensor) { return rdm_sensor_[sensor]; }
 
-    static RDMSensors* Get() { return s_this; }
+    static Sensors* Get() { return s_this; }
 
    private:
-    RDMSensor** rdm_sensor_{nullptr};
+    rdm::Sensor** rdm_sensor_{nullptr};
     uint8_t count_{0};
 
-    inline static RDMSensors* s_this;
+    inline static Sensors* s_this;
 };
+} // namespace rdm
 
-#endif // RDMSENSORS_H_
+#endif // RDM_SENSORS_H_

@@ -41,7 +41,7 @@
 #include "rdm_e120.h"
 #ifdef RDM_RESPONDER
 #include "rdm_deviceresponder.h"
-#include "rdmsensors.h"
+#include "rdm_sensors.h"
 #include "rdm_subdevices.h"
 #endif // RDM_RESPONDER
 #include "timing.h"
@@ -75,7 +75,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
 #ifdef RDM_RESPONDER
 #ifdef ENABLE_RDM_QUEUED_MSG
     {E120_QUEUED_MESSAGE, &RDMHandler::GetQueuedMessage, nullptr, 1, true, false},                    //
-#endif                                                                                                // ENABLE_RDM_QUEUED_MSG
+#endif // ENABLE_RDM_QUEUED_MSG
     {E120_SUPPORTED_PARAMETERS, &RDMHandler::GetSupportedParameters, nullptr, 0, false, true, false}, //
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
     {E120_PARAMETER_DESCRIPTION, &RDMHandler::GetParameterDescription, nullptr, 2, false, true, false},
@@ -99,7 +99,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
     {E120_DISPLAY_LEVEL, &RDMHandler::GetDisplayLevel, &RDMHandler::SetDisplayLevel, 0, true, true, false}, //
 #ifndef DISABLE_RTC
     {E120_REAL_TIME_CLOCK, &RDMHandler::GetRealTimeClock, &RDMHandler::SetRealTimeClock, 0, true, true, false}, //
-#endif                                                                                                          // DISABLE_RTC
+#endif // DISABLE_RTC
     {E120_POWER_STATE, &RDMHandler::GetPowerState, &RDMHandler::SetPowerState, 0, true, true, false},           //
 #ifdef CONFIG_RDM_ENABLE_SELF_TEST
     {E120_PERFORM_SELFTEST, &RDMHandler::GetPerformSelfTest, &RDMHandler::SetPerformSelfTest, 0, true, true, false},
@@ -107,9 +107,9 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
 #endif // CONFIG_RDM_ENABLE_SELF_TEST
 #ifdef ENABLE_RDM_PRESET_PLAYBACK
     {E120_PRESET_PLAYBACK, &RDMHandler::GetPresetPlayback, &RDMHandler::SetPresetPlayback, 0, true, true, false},
-#endif                                                                                                        // ENABLE_RDM_PRESET_PLAYBACK
+#endif // ENABLE_RDM_PRESET_PLAYBACK
     {E137_1_IDENTIFY_MODE, &RDMHandler::GetIdentifyMode, &RDMHandler::SetIdentifyMode, 0, true, true, false}, //
-#endif                                                                                                        // RDM_RESPONDER
+#endif // RDM_RESPONDER
 #ifdef NODE_RDMNET_LLRP_ONLY
     {E137_2_LIST_INTERFACES, &RDMHandler::GetInterfaceList, nullptr, 0, false, false, true},
     {E137_2_INTERFACE_LABEL, &RDMHandler::GetInterfaceName, nullptr, 4, false, false, true},
@@ -124,7 +124,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
     {E137_2_IPV4_DEFAULT_ROUTE, &RDMHandler::GetDefaultRoute, &RDMHandler::SetDefaultRoute, 0, false, false, true},
     {E137_2_DNS_HOSTNAME, &RDMHandler::GetHostName, &RDMHandler::SetHostName, 0, false, false, true},
     {E137_2_DNS_DOMAIN_NAME, &RDMHandler::GetDomainName, &RDMHandler::SetDomainName, 0, false, false, true}, //
-#endif                                                                                                       // NODE_RDMNET_LLRP_ONLY
+#endif // NODE_RDMNET_LLRP_ONLY
 };
 
 const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS_SUB_DEVICES[]{
@@ -137,7 +137,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS_SUB_DEVICES[]{
     {E120_DMX_PERSONALITY, &RDMHandler::GetPersonality, &RDMHandler::SetPersonality, 0, true, true, false},
     {E120_DMX_PERSONALITY_DESCRIPTION, &RDMHandler::GetPersonalityDescription, nullptr, 1, true, true, false},
     {E120_DMX_START_ADDRESS, &RDMHandler::GetDmxStartAddress, &RDMHandler::SetDmxStartAddress, 0, true, true, false}, //
-#endif                                                                                                                // RDM_RESPONDER
+#endif // RDM_RESPONDER
 };
 
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
@@ -984,13 +984,13 @@ void RDMHandler::GetSensorDefinition([[maybe_unused]] uint16_t sub_device) {
 
     const auto kSensorRequestedSensorRequested = input->param_data[0];
 
-    if ((kSensorRequestedSensorRequested == rdm::device::kSensorsAll) || (kSensorRequestedSensorRequested + 1 > RDMSensors::Get()->GetCount())) {
+    if ((kSensorRequestedSensorRequested == rdm::device::kSensorsAll) || (kSensorRequestedSensorRequested + 1 > rdm::Sensors::Get()->GetCount())) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
     auto* pRdmDataOut = reinterpret_cast<struct e120::Message*>(data_out_);
-    const auto* sensor_definition = RDMSensors::Get()->GetDefintion(kSensorRequestedSensorRequested);
+    const auto* sensor_definition = rdm::Sensors::Get()->GetDefintion(kSensorRequestedSensorRequested);
 
     if (kSensorRequestedSensorRequested != sensor_definition->sensor) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
@@ -1032,13 +1032,13 @@ void RDMHandler::GetSensorValue([[maybe_unused]] uint16_t sub_device) {
 
     const auto nSensorRequested = pRdmDataIn->param_data[0];
 
-    if ((nSensorRequested == rdm::device::kSensorsAll) || (nSensorRequested + 1 > RDMSensors::Get()->GetCount())) {
+    if ((nSensorRequested == rdm::device::kSensorsAll) || (nSensorRequested + 1 > rdm::Sensors::Get()->GetCount())) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
     auto* pRdmDataOut = reinterpret_cast<struct e120::Message*>(data_out_);
-    const auto* pSensorValues = RDMSensors::Get()->GetValues(nSensorRequested);
+    const auto* pSensorValues = rdm::Sensors::Get()->GetValues(nSensorRequested);
 
     if (nSensorRequested != pSensorValues->sensor_requested) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
@@ -1070,12 +1070,12 @@ void RDMHandler::SetSensorValue(bool is_broadcast, [[maybe_unused]] uint16_t sub
 
     const auto kSensorRequested = input->param_data[0];
 
-    if ((kSensorRequested != rdm::device::kSensorsAll) && (kSensorRequested + 1 > RDMSensors::Get()->GetCount())) {
+    if ((kSensorRequested != rdm::device::kSensorsAll) && (kSensorRequested + 1 > rdm::Sensors::Get()->GetCount())) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
-    RDMSensors::Get()->SetValues(kSensorRequested);
+    rdm::Sensors::Get()->SetValues(kSensorRequested);
 
     if (is_broadcast) {
         return;
@@ -1100,7 +1100,7 @@ void RDMHandler::SetSensorValue(bool is_broadcast, [[maybe_unused]] uint16_t sub
         return;
     }
 
-    const auto* sensor_value = RDMSensors::Get()->GetValues(kSensorRequested);
+    const auto* sensor_value = rdm::Sensors::Get()->GetValues(kSensorRequested);
 
     output->param_data_length = 9;
     output->message_length = rdm::kMessageMinimumSize + 9;
@@ -1127,17 +1127,17 @@ void RDMHandler::SetRecordSensors(bool is_broadcast, [[maybe_unused]] uint16_t s
 
     const auto kSensorRequested = input->param_data[0];
 
-    if ((kSensorRequested == rdm::device::kSensorsAll) && (RDMSensors::Get()->GetCount() == 0)) {
+    if ((kSensorRequested == rdm::device::kSensorsAll) && (rdm::Sensors::Get()->GetCount() == 0)) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
-    if ((kSensorRequested != rdm::device::kSensorsAll) && (kSensorRequested + 1 > RDMSensors::Get()->GetCount())) {
+    if ((kSensorRequested != rdm::device::kSensorsAll) && (kSensorRequested + 1 > rdm::Sensors::Get()->GetCount())) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
-    RDMSensors::Get()->SetRecord(kSensorRequested);
+    rdm::Sensors::Get()->SetRecord(kSensorRequested);
 
     if (is_broadcast) {
         return;

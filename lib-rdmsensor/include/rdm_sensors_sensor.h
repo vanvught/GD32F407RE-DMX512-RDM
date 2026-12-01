@@ -1,5 +1,5 @@
 /**
- * @file rdm_sensors.h
+ * @file rdm_sensors_sensor.h
  *
  */
 /* Copyright (C) 2023-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,20 +23,22 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSORS_H_
-#define RDM_SENSORS_H_
+#ifndef RDM_SENSORS_SENSOR_H_
+#define RDM_SENSORS_SENSOR_H_
 
 #include <cstdint>
 #include <cstring>
 #include <strings.h>
-#include <cassert>
+#include <utility>
+#include <concepts>
+#include <limits>
 
 #include "common/utils/utils_string.h"
 #include "json/rdmsensorsparams.h"
 
-namespace rdm::sensors {
+namespace rdm::sensors::sensor {
 enum class Types : uint32_t {
-    kBH170,
+    kBH1750,
     kHTU21D,
     kINA219,
     kMCP9808,
@@ -47,29 +49,57 @@ enum class Types : uint32_t {
 
 static_assert(json::RdmSensorsParams::KeysSize() == static_cast<size_t>(Types::kUndefined));
 
-[[nodiscard]] constexpr const char* GetType(Types type) {
-    if (type < rdm::sensors::Types::kUndefined) {
-        const auto& key = json::RdmSensorsParams::Keys();
-        return key[static_cast<uint32_t>(type)].GetName().data();
+[[nodiscard]] constexpr std::string_view ToString(Types type) {
+    if (type < Types::kUndefined) {
+        return json::RdmSensorsParams::Keys()[std::to_underlying(type)].GetName();
     }
 
     return common::kUnknown;
 }
 
-inline Types GetType(const char* string) {
-    assert(string != nullptr);
-    const auto& key = json::RdmSensorsParams::Keys();
+[[nodiscard]] constexpr Types FromString(std::string_view name) {
+    const auto& keys = json::RdmSensorsParams::Keys();
 
-    for (uint32_t i = 0; i < json::RdmSensorsParams::KeysSize(); i++)
-
-    {
-        if (string == key[i].GetName()) {
+    for (size_t i = 0; i < json::RdmSensorsParams::KeysSize(); i++) {
+        if (name == keys[i].GetName()) {
             return static_cast<Types>(i);
         }
     }
 
     return Types::kUndefined;
 }
-} // namespace rdm::sensors
 
-#endif // RDM_SENSORS_H_
+static_assert(ToString(Types::kBH1750) == "bh1750");
+static_assert(ToString(Types::kHTU21D) == "htu21d");
+static_assert(ToString(Types::kINA219) == "ina219");
+static_assert(ToString(Types::kMCP9808) == "mcp9808");
+static_assert(ToString(Types::kSI7021) == "si7021");
+static_assert(ToString(Types::kMCP3424) == "mcp3424");
+
+template <std::floating_point T>
+[[nodiscard]] constexpr int16_t Saturate(T value) {
+    constexpr auto kMin = std::numeric_limits<int16_t>::min();
+    constexpr auto kMax = std::numeric_limits<int16_t>::max();
+
+    if (value != value) {
+        return 0; // Explicit NaN policy
+    }
+
+    if (value <= static_cast<T>(kMin)) {
+        return kMin;
+    }
+
+    if (value >= static_cast<T>(kMax)) {
+        return kMax;
+    }
+
+    return static_cast<int16_t>(value);
+}
+
+static_assert(Saturate(25.9f) == 25);
+static_assert(Saturate(-25.9f) == -25);
+static_assert(Saturate(40000.0f) == 32767);
+static_assert(Saturate(-40000.0f) == -32768);
+} // namespace rdm::sensors::sensor
+
+#endif // RDM_SENSORS_SENSOR_H_

@@ -1,5 +1,5 @@
 /**
- * @file rdmsensorsi7021humidity.h
+ * @file rdm_sensorbh1750.h
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,31 +23,38 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORSI7021HUMIDITY_H_
-#define RDMSENSORSI7021HUMIDITY_H_
+#ifndef RDM_SENSORBH1750_H_
+#define RDM_SENSORBH1750_H_
 
 #include <cstdint>
+#include <limits>
+#include <algorithm>
 
-#include "rdmsensor.h"
-#include "si7021.h"
+#include "rdm_sensor.h"
+#include "bh1750.h"
 #include "rdm_e120.h"
 
-class RDMSensorSI7021Humidity : public RDMSensor, sensor::SI7021 {
+namespace rdm {
+class SensorBH1750 final : public rdm::Sensor, ::sensor::BH1750 {
    public:
-    explicit RDMSensorSI7021Humidity(uint8_t sensor, uint8_t address = 0) : RDMSensor(sensor), sensor::SI7021(address) {
-        SetType(E120_SENS_HUMIDITY);
-        SetUnit(E120_UNITS_NONE);
+    explicit SensorBH1750(uint8_t sensor, uint8_t address = 0) : rdm::Sensor(sensor), ::sensor::BH1750(address) {
+        SetType(E120_SENS_ILLUMINANCE);
+        SetUnit(E120_UNITS_LUX);
         SetPrefix(E120_PREFIX_NONE);
-        SetRangeMin(rdm::sensor::SafeRangeMin(sensor::si7021::humidity::kRangeMin));
-        SetRangeMax(rdm::sensor::SafeRangeMax(sensor::si7021::humidity::kRangeMax));
-        SetNormalMin(rdm::sensor::SafeRangeMin(sensor::si7021::humidity::kRangeMin));
-        SetNormalMax(rdm::sensor::SafeRangeMax(sensor::si7021::humidity::kRangeMax));
-        SetDescription(sensor::si7021::humidity::kDescription);
+        SetRangeMin(rdm::sensor::SafeRangeMin(::sensor::bh1750::kRangeMin));
+        SetRangeMax(rdm::sensor::SafeRangeMax(::sensor::bh1750::kRangeMax));
+        SetNormalMin(rdm::sensor::SafeRangeMin(::sensor::bh1750::kRangeMin));
+        SetNormalMax(rdm::sensor::SafeRangeMax(::sensor::bh1750::kRangeMax));
+        SetDescription(::sensor::bh1750::kDescription);
     }
 
-    bool Initialize() override { return sensor::SI7021::Initialize(); }
+    bool Initialize() override { return ::sensor::BH1750::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(sensor::SI7021::GetHumidity()); }
+    int16_t GetValue() override {
+        const auto kValue = ::sensor::BH1750::Get();
+        return static_cast<int16_t>(std::min<uint32_t>(kValue, std::numeric_limits<int16_t>::max()));
+    }
 };
+} // namespace rdm
 
-#endif // RDMSENSORSI7021HUMIDITY_H_
+#endif // RDM_SENSORBH1750_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef LLRP_H_
-#define LLRP_H_
+#ifndef LLRP_LLRP_H_
+#define LLRP_LLRP_H_
 
 // Table A-2: LLRP Constants
 #define LLRP_MULTICAST_IPV4_ADDRESS_REQUEST  "239.255.250.133"
@@ -38,4 +38,4 @@
 #define LLRP_KNOWN_UID_SIZE                  200
 #define LLRP_BROADCAST_CID                   "fbad822c-bd0c-4d4c-bdc8-7eabebc85aff"
 
-#endif // LLRP_H_
+#endif // LLRP_LLRP_H_

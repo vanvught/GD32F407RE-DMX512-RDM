@@ -1,5 +1,5 @@
 /**
- * @file rdmsensor.h
+ * @file rdm_sensor.h
  *
  */
 /* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSOR_H_
-#define RDMSENSOR_H_
+#ifndef RDM_SENSOR_H_
+#define RDM_SENSOR_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -32,9 +32,10 @@
 #include <cassert>
 
 #include "rdm_e120.h"
-#include "firmware/debug/debug_debug.h"
+#include "rdm_debug.h"
 
-namespace rdm::sensor {
+namespace rdm {
+namespace sensor {
 struct Defintion {
     uint8_t sensor;
     uint8_t type;
@@ -57,14 +58,14 @@ struct Values {
     uint8_t sensor_requested;
 };
 
-inline constexpr int16_t RANGE_MIN = -32768;
-inline constexpr int16_t RANGE_MAX = +32767;
-inline constexpr int16_t NORMAL_MIN = -32768;
-inline constexpr int16_t NORMAL_MAX = +32767;
-inline constexpr int16_t TEMPERATURE_ABS_ZERO = -273;
+inline constexpr int16_t kRangeMin = -32768;
+inline constexpr int16_t kRangeMax = +32767;
+inline constexpr int16_t kNormalMin = -32768;
+inline constexpr int16_t kNormalMax = +32767;
+inline constexpr int16_t kTemperatureAbsZero = -273;
 
-inline constexpr uint8_t RECORDED_SUPPORTED = (1U << 0);
-inline constexpr uint8_t LOW_HIGH_DETECT = (1U << 1);
+inline constexpr uint8_t kRecordedSupported = (1U << 0);
+inline constexpr uint8_t kLowHighDetect = (1U << 1);
 
 template <class T>
 constexpr int16_t SafeRangeMax(const T& a) {
@@ -77,35 +78,35 @@ constexpr int16_t SafeRangeMin(const T& a) {
     static_assert(sizeof(int16_t) <= sizeof(T), "T");
     return (a < static_cast<T>(INT16_MIN)) ? INT16_MIN : static_cast<int16_t>(a);
 }
-} // namespace rdm::sensor
+} // namespace sensor
 
-class RDMSensor {
+class Sensor {
    public:
-    explicit RDMSensor(uint8_t sensor) : sensor_(sensor) {
-        DEBUG_ENTRY();
+    explicit Sensor(uint8_t sensor) : sensor_(sensor) {
+        RDM_DEBUG_ENTRY();
 
         sensor_defintion_.sensor = sensor_;
         sensor_defintion_.type = E120_SENS_OTHER;
         sensor_defintion_.unit = E120_UNITS_NONE;
         sensor_defintion_.prefix = E120_PREFIX_NONE;
-        sensor_defintion_.range_min = rdm::sensor::RANGE_MIN;
-        sensor_defintion_.range_max = rdm::sensor::RANGE_MAX;
-        sensor_defintion_.normal_min = rdm::sensor::RANGE_MIN;
-        sensor_defintion_.normal_max = rdm::sensor::RANGE_MAX;
+        sensor_defintion_.range_min = rdm::sensor::kRangeMin;
+        sensor_defintion_.range_max = rdm::sensor::kRangeMax;
+        sensor_defintion_.normal_min = rdm::sensor::kRangeMin;
+        sensor_defintion_.normal_max = rdm::sensor::kRangeMax;
         sensor_defintion_.description[0] = '\0';
         sensor_defintion_.length = 0;
-        sensor_defintion_.recorded_supported = rdm::sensor::RECORDED_SUPPORTED | rdm::sensor::LOW_HIGH_DETECT;
+        sensor_defintion_.recorded_supported = rdm::sensor::kRecordedSupported | rdm::sensor::kLowHighDetect;
 
         sensor_values_.present = 0;
-        sensor_values_.lowest_detected = rdm::sensor::RANGE_MAX;
-        sensor_values_.highest_detected = rdm::sensor::RANGE_MIN;
+        sensor_values_.lowest_detected = rdm::sensor::kRangeMax;
+        sensor_values_.highest_detected = rdm::sensor::kRangeMin;
         sensor_values_.recorded = 0;
         sensor_values_.sensor_requested = sensor_;
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
-    virtual ~RDMSensor() = default;
+    virtual ~Sensor() = default;
 
     void SetType(uint8_t type) { sensor_defintion_.type = type; }
 
@@ -122,7 +123,7 @@ class RDMSensor {
     void SetNormalMax(int16_t normal_max) { sensor_defintion_.normal_max = normal_max; }
 
     void SetDescription(const char* description) {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
 
         assert(description != nullptr);
         uint32_t i;
@@ -133,7 +134,7 @@ class RDMSensor {
 
         sensor_defintion_.length = static_cast<uint8_t>(i);
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     void Print() {
@@ -149,19 +150,19 @@ class RDMSensor {
     const struct rdm::sensor::Defintion* GetDefintion() { return &sensor_defintion_; }
 
     const struct rdm::sensor::Values* GetValues() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         const auto kValue = this->GetValue();
 
         sensor_values_.present = kValue;
         sensor_values_.lowest_detected = std::min(sensor_values_.lowest_detected, kValue);
         sensor_values_.highest_detected = std::max(sensor_values_.highest_detected, kValue);
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
         return &sensor_values_;
     }
 
     void SetValues() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         const auto kValue = this->GetValue();
 
         sensor_values_.present = kValue;
@@ -169,11 +170,11 @@ class RDMSensor {
         sensor_values_.highest_detected = kValue;
         sensor_values_.recorded = kValue;
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     void Record() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         const auto kValue = this->GetValue();
 
         sensor_values_.present = kValue;
@@ -181,7 +182,7 @@ class RDMSensor {
         sensor_values_.lowest_detected = std::min(sensor_values_.lowest_detected, kValue);
         sensor_values_.highest_detected = std::max(sensor_values_.highest_detected, kValue);
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     virtual bool Initialize() = 0;
@@ -192,5 +193,6 @@ class RDMSensor {
     rdm::sensor::Defintion sensor_defintion_;
     rdm::sensor::Values sensor_values_;
 };
+} // namespace rdm
 
-#endif // RDMSENSOR_H_
+#endif // RDM_SENSOR_H_

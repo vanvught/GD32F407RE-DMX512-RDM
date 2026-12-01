@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMPERSONALITY_H_
-#define RDMPERSONALITY_H_
+#ifndef RDM_PERSONALITY_H_
+#define RDM_PERSONALITY_H_
 
 #include <cstdint>
 #include <cassert>
@@ -108,4 +108,4 @@ class Personality  {
     uint32_t description_length_{0};
 };
 } // namespace rdm
-#endif // RDMPERSONALITY_H_
+#endif // RDM_PERSONALITY_H_

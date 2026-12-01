@@ -50,4 +50,4 @@ inline void SaveLabel(const uint8_t* label, uint8_t length) {
 }
 } // namespace rdm::device::store
 
-#endif // RDMDEVICE_STORE_H_
+#endif // RDM_DEVICE_STORE_H_

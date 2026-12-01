@@ -28,14 +28,14 @@
 
 #include <cstdint>
 
-#include "rdmsensor.h"
+#include "rdm_sensor.h"
 #include "board.h"
 #include "rdm_e120.h"
 #include "firmware/debug/debug_debug.h"
 
-class CpuTemperature final : public RDMSensor {
+class CpuTemperature final : public rdm::Sensor {
    public:
-    explicit CpuTemperature(uint8_t sensor) : RDMSensor(sensor) {
+    explicit CpuTemperature(uint8_t sensor) : rdm::Sensor(sensor) {
         SetType(E120_SENS_TEMPERATURE);
         SetUnit(E120_UNITS_CENTIGRADE);
         SetPrefix(E120_PREFIX_NONE);

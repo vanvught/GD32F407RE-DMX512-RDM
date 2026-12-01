@@ -1,5 +1,5 @@
 /**
- * @file rdmsensorbh1750.h
+ * @file rdm_sensorhtu21dtemperature.h
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,31 +23,33 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORBH1750_H_
-#define RDMSENSORBH1750_H_
+#ifndef RDM_SENSORHTU21DTEMPERATURE_H_
+#define RDM_SENSORHTU21DTEMPERATURE_H_
 
 #include <cstdint>
 
-#include "rdmsensor.h"
-#include "bh1750.h"
+#include "rdm_sensor.h"
+#include "htu21d.h"
 #include "rdm_e120.h"
 
-class RDMSensorBH1750 : public RDMSensor, sensor::BH1750 {
+namespace rdm {
+class SensorHTU21DTemperature final : public rdm::Sensor, ::sensor::HTU21D {
    public:
-    explicit RDMSensorBH1750(uint8_t sensor, uint8_t address = 0) : RDMSensor(sensor), sensor::BH1750(address) {
-        SetType(E120_SENS_ILLUMINANCE);
-        SetUnit(E120_UNITS_LUX);
+    explicit SensorHTU21DTemperature(uint8_t sensor, uint8_t address = 0) : rdm::Sensor(sensor), ::sensor::HTU21D(address) {
+        SetType(E120_SENS_TEMPERATURE);
+        SetUnit(E120_UNITS_CENTIGRADE);
         SetPrefix(E120_PREFIX_NONE);
-        SetRangeMin(rdm::sensor::SafeRangeMin(sensor::bh1750::kRangeMin));
-        SetRangeMax(rdm::sensor::SafeRangeMax(sensor::bh1750::kRangeMax));
-        SetNormalMin(rdm::sensor::SafeRangeMin(sensor::bh1750::kRangeMin));
-        SetNormalMax(rdm::sensor::SafeRangeMax(sensor::bh1750::kRangeMax));
-        SetDescription(sensor::bh1750::kDescription);
+        SetRangeMin(rdm::sensor::SafeRangeMin(::sensor::htu21d::temperature::kRangeMin));
+        SetRangeMax(rdm::sensor::SafeRangeMax(::sensor::htu21d::temperature::kRangeMax));
+        SetNormalMin(rdm::sensor::SafeRangeMin(::sensor::htu21d::temperature::kRangeMin));
+        SetNormalMax(rdm::sensor::SafeRangeMax(::sensor::htu21d::temperature::kRangeMax));
+        SetDescription(::sensor::htu21d::temperature::kDescription);
     }
 
-    bool Initialize() override { return sensor::BH1750::Initialize(); }
+    bool Initialize() override { return ::sensor::HTU21D::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(sensor::BH1750::Get() & 0x7FFF); }
+    int16_t GetValue() override { return static_cast<int16_t>(::sensor::HTU21D::GetTemperature()); }
 };
+} // namespace rdm
 
-#endif // RDMSENSORBH1750_H_
+#endif // RDM_SENSORHTU21DTEMPERATURE_H_

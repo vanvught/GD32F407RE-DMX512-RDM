@@ -27,12 +27,14 @@
 #define RDM_SENSOR_DEBUG_H_
 
 #ifdef DEBUG_RDM_SENSOR
+inline constexpr bool kDebugRdmSensorEnabled = true;
 #include "firmware/debug/debug_debug.h"
 #define RDM_SENSOR_DEBUG_ENTRY() DEBUG_ENTRY()
 #define RDM_SENSOR_DEBUG_EXIT() DEBUG_EXIT()
 #define RDM_SENSOR_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
 #define RDM_SENSOR_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
+inline constexpr bool kDebugRdmSensorEnabled = false;
 #define RDM_SENSOR_DEBUG_ENTRY() \
     do {                     \
     } while (false)
@@ -45,6 +47,6 @@
 #define RDM_SENSOR_DEBUG_PUTS(...) \
     do {                       \
     } while (false)
-#endif
+#endif // DEBUG_RDM_SENSOR
 
 #endif // RDM_SENSOR_DEBUG_H_

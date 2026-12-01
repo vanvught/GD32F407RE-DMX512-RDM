@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMNET_H_
-#define RDMNET_H_
+#ifndef RDMNET_RDMNET_H_
+#define RDMNET_RDMNET_H_
 
-#endif // RDMNET_H_
+#endif // RDMNET_RDMNET_H_

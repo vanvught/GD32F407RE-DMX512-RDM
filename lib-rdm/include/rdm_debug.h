@@ -33,7 +33,7 @@ inline constexpr bool kShowRdmMessageEnabled =
     true;
 #else
     false;
-#endif
+#endif // DEBUG_RDM_SHOW_MESSAGE
 
 #ifdef DEBUG_RDM
 inline constexpr bool kDebugRdmEnabled = true;

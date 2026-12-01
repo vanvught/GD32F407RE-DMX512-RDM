@@ -1,5 +1,5 @@
 /**
- * @file rdmsensormcp9808.h
+ * @file rdm_sensormcp9808.h
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,31 +23,33 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSENSORMCP9808_H_
-#define RDMSENSORMCP9808_H_
+#ifndef RDM_SENSORMCP9808_H_
+#define RDM_SENSORMCP9808_H_
 
 #include <cstdint>
 
-#include "rdmsensor.h"
+#include "rdm_sensor.h"
 #include "mcp9808.h"
 #include "rdm_e120.h"
 
-class RDMSensorMCP9808 : public RDMSensor, sensor::MCP9808 {
+namespace rdm {
+class SensorMCP9808 final : public rdm::Sensor, ::sensor::MCP9808 {
    public:
-    explicit RDMSensorMCP9808(uint8_t sensor, uint8_t address = 0) : RDMSensor(sensor), sensor::MCP9808(address) {
+    explicit SensorMCP9808(uint8_t sensor, uint8_t address = 0) : rdm::Sensor(sensor), ::sensor::MCP9808(address) {
         SetType(E120_SENS_TEMPERATURE);
         SetUnit(E120_UNITS_CENTIGRADE);
         SetPrefix(E120_PREFIX_NONE);
-        SetRangeMin(rdm::sensor::SafeRangeMin(sensor::mcp9808::kRangeMin));
-        SetRangeMax(rdm::sensor::SafeRangeMax(sensor::mcp9808::kRangeMax));
-        SetNormalMin(rdm::sensor::SafeRangeMin(18));
-        SetNormalMax(rdm::sensor::SafeRangeMin(40));
-        SetDescription(sensor::mcp9808::kDescription);
+        SetRangeMin(rdm::sensor::SafeRangeMin(::sensor::mcp9808::kRangeMin));
+        SetRangeMax(rdm::sensor::SafeRangeMax(::sensor::mcp9808::kRangeMax));
+        SetNormalMin(18);
+        SetNormalMax(40);
+        SetDescription(::sensor::mcp9808::kDescription);
     }
 
-    bool Initialize() override { return sensor::MCP9808::Initialize(); }
+    bool Initialize() override { return ::sensor::MCP9808::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(sensor::MCP9808::Get()); }
+    int16_t GetValue() override { return static_cast<int16_t>(::sensor::MCP9808::Get()); }
 };
+} // namespace rdm
 
-#endif // RDMSENSORMCP9808_H_
+#endif // RDM_SENSORMCP9808_H_

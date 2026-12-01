@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMTOD_H_
-#define RDMTOD_H_
+#ifndef RDM_TOD_H_
+#define RDM_TOD_H_
 
 #include <cstdint>
 #include <cstring>
@@ -275,4 +275,4 @@ class Tod {
 };
 } // namespace rdm
 
-#endif // RDMTOD_H_
+#endif // RDM_TOD_H_

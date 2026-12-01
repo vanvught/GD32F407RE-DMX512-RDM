@@ -40,7 +40,9 @@ uint32_t GetRdmSensors(char* buffer, uint32_t length) {
             a[0] = '[';
             uint32_t k = 1;
             for (uint32_t j = 0; j < common::store::rdm::sensors::kMaxDevices; j++) {
-                if ((k + 3) > 31) break;
+                if ((k + 3) > 31) {
+                    break;
+                }
                 const auto kType = ConfigStore::Instance().RdmSensorsIndexedGetType(j);
                 if (kType == types) {
                     const auto kAddress = ConfigStore::Instance().RdmSensorsIndexedGetAddress(j);

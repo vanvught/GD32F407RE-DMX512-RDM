@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSLOTINFO_H_
-#define RDMSLOTINFO_H_
+#ifndef RDM_SLOTINFO_H_
+#define RDM_SLOTINFO_H_
 
 #include <cstdint>
 #include <string_view>
@@ -101,4 +101,4 @@ struct SlotInfo {
 [[nodiscard]] std::string_view GetCategoryTextUndefined(uint16_t slot_offset) __attribute__((weak));
 } // namespace rdm::slotinfo
 
-#endif // RDMSLOTINFO_H_
+#endif // RDM_SLOTINFO_H_

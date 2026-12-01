@@ -26,7 +26,6 @@
 #ifndef JSON_RDMSENSORSPARAMS_H_
 #define JSON_RDMSENSORSPARAMS_H_
 
-#include <cstdint>
 #include <string_view>
 
 #include "common/utils/utils_array.h"
@@ -57,7 +56,7 @@ class RdmSensorsParams : public JsonParamsBase<RdmSensorsParams> {
     void Dump();
 
    private:
-    static void SetBH170(std::string_view value);
+    static void SetBH1750(std::string_view value);
     static void SetHTU21D(std::string_view value);
     static void SetINA219(std::string_view value);
     static void SetMCP9808(std::string_view value);
@@ -65,12 +64,12 @@ class RdmSensorsParams : public JsonParamsBase<RdmSensorsParams> {
     static void SetMCP3424(std::string_view value);
 
     static constexpr Key kRdmSensorsKeys[] = {
-		MakeKey(SetBH170, RdmSensorsParamsConst::kBH170), 
-		MakeKey(SetHTU21D, RdmSensorsParamsConst::kHTU21D),
-		MakeKey(SetINA219, RdmSensorsParamsConst::kINA219), 
-		MakeKey(SetMCP9808, RdmSensorsParamsConst::kMCP9808),     
-		MakeKey(SetSI7021, RdmSensorsParamsConst::kSI7021), 
-		MakeKey(SetMCP3424, RdmSensorsParamsConst::kMCP3424),
+        MakeKey(SetBH1750, RdmSensorsParamsConst::kBH1750),     //
+        MakeKey(SetHTU21D, RdmSensorsParamsConst::kHTU21D),   //
+        MakeKey(SetINA219, RdmSensorsParamsConst::kINA219),   //
+        MakeKey(SetMCP9808, RdmSensorsParamsConst::kMCP9808), //
+        MakeKey(SetSI7021, RdmSensorsParamsConst::kSI7021),   //
+        MakeKey(SetMCP3424, RdmSensorsParamsConst::kMCP3424), //
     };
 
     inline static common::store::RdmSensors store_rdmsensors;
@@ -79,4 +78,4 @@ class RdmSensorsParams : public JsonParamsBase<RdmSensorsParams> {
 };
 } // namespace json
 
-#endif  // JSON_RDMSENSORSPARAMS_H_
+#endif // JSON_RDMSENSORSPARAMS_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef LLRPPACKET_H_
-#define LLRPPACKET_H_
+#ifndef LLRP_LLRPPACKET_H_
+#define LLRP_LLRPPACKET_H_
 
 #include <cstdint>
 
@@ -110,4 +110,4 @@ struct LTRDMCommandPDUPacket {
 #define RDM_LLRP_PDU_LENGHT(x)		static_cast<uint8_t>((LLRP_PDU_SIZE + RDM_COMMAND_PDU_LENGTH(x)))
 #define RDM_ROOT_LAYER_LENGTH(x)	static_cast<uint8_t>((LLRP_ROOT_LAYER_SIZE + RDM_LLRP_PDU_LENGHT(x)))
 
-#endif // LLRPPACKET_H_
+#endif // LLRP_LLRPPACKET_H_

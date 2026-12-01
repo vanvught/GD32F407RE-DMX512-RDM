@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_DEVICE_MINIMUM_H_
-#define RDM_DEVICE_MINIMUM_H_
+#ifndef RDM_DEVICE_BASE_H_
+#define RDM_DEVICE_BASE_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -73,4 +73,4 @@ class Base {
 };
 } // namespace rdm::device
 
-#endif // RDM_DEVICE_MINIMUM_H_
+#endif // RDM_DEVICE_BASE_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMSUBDEVICEMCP4902_H_
-#define RDMSUBDEVICEMCP4902_H_
+#ifndef SPI_RDMSUBDEVICEMCP4902_H_
+#define SPI_RDMSUBDEVICEMCP4902_H_
 
 #include "rdm_subdevice.h"
 #include "mcp49x2.h"
@@ -56,4 +56,4 @@ private:
 	uint8_t data_b_ = 0;
 };
 
-#endif // RDMSUBDEVICEMCP4902_H_
+#endif // SPI_RDMSUBDEVICEMCP4902_H_
