@@ -3,8 +3,8 @@
  *
  */
 
-#ifndef EMAC_COUNTERS_H_
-#define EMAC_COUNTERS_H_
+#ifndef EMAC_GD32_EMAC_COUNTERS_H_
+#define EMAC_GD32_EMAC_COUNTERS_H_
 
 #include <cstdint>
 
@@ -17,4 +17,4 @@ struct Counters {
 extern struct Counters counter;
 } // namespace emac::eth::globals
 
-#endif // EMAC_COUNTERS_H_
+#endif // EMAC_GD32_EMAC_COUNTERS_H_

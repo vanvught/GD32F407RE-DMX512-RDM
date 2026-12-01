@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NET_PLATFORM_H_
-#define NET_PLATFORM_H_
+#ifndef CORE_NET_PLATFORM_H_
+#define CORE_NET_PLATFORM_H_
 
 #ifdef GD32
 /**
@@ -48,4 +48,4 @@ inline void* GetTxDma() {
 }
 #endif // GD32
 
-#endif // NET_PLATFORM_H_
+#endif // CORE_NET_PLATFORM_H_

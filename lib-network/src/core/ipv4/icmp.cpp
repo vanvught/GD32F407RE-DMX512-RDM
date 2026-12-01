@@ -23,14 +23,15 @@
  * THE SOFTWARE.
  */
 
-#ifndef CONFIG_REMOTECONFIG_MINIMUM
+#ifndef CONFIG_ICMP_NO_OPTIMIZE
 #pragma GCC push_options
 #pragma GCC optimize("O2")
 #pragma GCC optimize("no-tree-loop-distribute-patterns")
-#endif // CONFIG_REMOTECONFIG_MINIMUM
+#endif // CONFIG_ICMP_NO_OPTIMIZE
 
 #include <cstdint>
 #include <cstring>
+#include <bit>
 
 #include "core/netif.h"
 #include "../src/core/network_memcpy.h"
@@ -45,16 +46,16 @@
 #define ICMP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
 #define ICMP_DEBUG_ENTRY() \
-    do {                     \
+    do {                   \
     } while (false)
 #define ICMP_DEBUG_EXIT() \
-    do {                    \
+    do {                  \
     } while (false)
 #define ICMP_DEBUG_PRINTF(...) \
-    do {                         \
+    do {                       \
     } while (false)
 #define ICMP_DEBUG_PUTS(...) \
-    do {                       \
+    do {                     \
     } while (false)
 #endif // DEBUG_NETWORK_ICMP
 
@@ -81,19 +82,19 @@ __attribute__((hot)) void Input(struct Header* p_icmp) {
             p_icmp->ip4.chksum = 0;
 #ifndef CHECKSUM_BY_HARDWARE
             p_icmp->ip4.chksum = Chksum(reinterpret_cast<void*>(&p_icmp->ip4), 20); // TODO(avv)
-#endif // CHECKSUM_BY_HARDWARE
-            // ICMP
+#endif                                                                              // CHECKSUM_BY_HARDWARE
+       // ICMP
             p_icmp->icmp.type = icmp::Type::kEchoReply;
             p_icmp->icmp.checksum = 0;
 #ifndef CHECKSUM_BY_HARDWARE
-            p_icmp->icmp.checksum = Chksum(reinterpret_cast<void*>(&p_icmp->ip4), static_cast<uint32_t>(__builtin_bswap16(p_icmp->ip4.len)));
+            p_icmp->icmp.checksum = Chksum(reinterpret_cast<void*>(&p_icmp->ip4), static_cast<uint32_t>(std::byteswap<uint16_t>(p_icmp->ip4.len)));
 #endif // CHECKSUM_BY_HARDWARE
-            emac::eth::Send(reinterpret_cast<void*>(p_icmp), static_cast<uint32_t>(sizeof(struct network::ethernet::Header) + __builtin_bswap16(p_icmp->ip4.len)));
+            emac::eth::Send(reinterpret_cast<void*>(p_icmp), static_cast<uint32_t>(sizeof(struct network::ethernet::Header) + std::byteswap<uint16_t>(p_icmp->ip4.len)));
         }
     }
 }
 } // namespace network::icmp
 
-#ifndef CONFIG_REMOTECONFIG_MINIMUM
+#ifndef CONFIG_ICMP_NO_OPTIMIZE
 #pragma GCC pop_options
-#endif // CONFIG_REMOTECONFIG_MINIMUM
+#endif // CONFIG_ICMP_NO_OPTIMIZE

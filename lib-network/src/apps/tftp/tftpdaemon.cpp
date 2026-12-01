@@ -29,6 +29,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <bit>
 #include <cassert>
 
 #include "network_udp.h"
@@ -194,7 +195,7 @@ void TFTPDaemon::HandleRequest() {
     auto* const kPacket = reinterpret_cast<struct tftp::ReqPacket*>(buffer_);
     assert(kPacket != nullptr);
 
-    const auto kOpCode = __builtin_bswap16(kPacket->op_code);
+    const auto kOpCode = std::byteswap<uint16_t>(kPacket->op_code);
 
     if ((kOpCode != kOpCodeRrq && kOpCode != kOpCodeWrq)) {
         SendError(kErrorCodeIllOper, "Invalid operation");
@@ -256,8 +257,8 @@ void TFTPDaemon::HandleRequest() {
 void TFTPDaemon::SendError(uint16_t error_code, const char* error_message) {
     tftp::ErrorPacket error_packet;
 
-    error_packet.op_code = __builtin_bswap16(kOpCodeError);
-    error_packet.error_code = __builtin_bswap16(error_code);
+    error_packet.op_code = std::byteswap<uint16_t>(kOpCodeError);
+    error_packet.error_code = std::byteswap<uint16_t>(error_code);
     strncpy(error_packet.err_msg, error_message, sizeof(error_packet.err_msg) - 1);
 
     network::udp::Send(index_, reinterpret_cast<const uint8_t*>(&error_packet), sizeof error_packet, from_ip_, from_port_);
@@ -270,8 +271,8 @@ void TFTPDaemon::DoRead() {
     if (state_ == State::kRrqSendPacket) {
         data_length_ = FileRead(kDataPacket->data, tftp::max::kDataLen, ++block_number_);
 
-        kDataPacket->op_code = __builtin_bswap16(kOpCodeData);
-        kDataPacket->block_number = __builtin_bswap16(block_number_);
+        kDataPacket->op_code = std::byteswap<uint16_t>(kOpCodeData);
+        kDataPacket->block_number = std::byteswap<uint16_t>(block_number_);
 
         packet_length_ = sizeof kDataPacket->op_code + sizeof kDataPacket->block_number + data_length_;
         is_last_block_ = data_length_ < tftp::max::kDataLen;
@@ -294,10 +295,10 @@ void TFTPDaemon::HandleRecvAck() {
     const auto* const kAckPacket = reinterpret_cast<struct tftp::AckPacket*>(buffer_);
     assert(kAckPacket != nullptr);
 
-    if (kAckPacket->op_code == __builtin_bswap16(kOpCodeAck)) {
-        TFTP_DEBUG_PRINTF("Incoming from " IPSTR ", block_number=%d, block_number_=%d", IP2STR(from_ip_), __builtin_bswap16(kAckPacket->block_number), block_number_);
+    if (kAckPacket->op_code == std::byteswap<uint16_t>(kOpCodeAck)) {
+        TFTP_DEBUG_PRINTF("Incoming from " IPSTR ", block_number=%d, block_number_=%d", IP2STR(from_ip_), std::byteswap<uint16_t>(kAckPacket->block_number), block_number_);
 
-        if (kAckPacket->block_number == __builtin_bswap16(block_number_)) {
+        if (kAckPacket->block_number == std::byteswap<uint16_t>(block_number_)) {
             state_ = is_last_block_ ? State::kInit : State::kRrqSendPacket;
         }
     }
@@ -307,8 +308,8 @@ void TFTPDaemon::DoWriteAck() {
     auto* const kAckPacket = reinterpret_cast<struct tftp::AckPacket*>(buffer_);
     assert(kAckPacket != nullptr);
 
-    kAckPacket->op_code = __builtin_bswap16(kOpCodeAck);
-    kAckPacket->block_number = __builtin_bswap16(block_number_);
+    kAckPacket->op_code = std::byteswap<uint16_t>(kOpCodeAck);
+    kAckPacket->block_number = std::byteswap<uint16_t>(block_number_);
     state_ = is_last_block_ ? State::kInit : State::kWrqRecvPacket;
 
     TFTP_DEBUG_PRINTF("Sending to " IPSTR ":%u, state_=%d", IP2STR(from_ip_), static_cast<unsigned>(from_port_), static_cast<int>(state_));
@@ -324,9 +325,9 @@ void TFTPDaemon::HandleRecvData() {
     const auto* const kDataPacket = reinterpret_cast<struct tftp::DataPacket*>(buffer_);
     assert(kDataPacket != nullptr);
 
-    if (kDataPacket->op_code == __builtin_bswap16(kOpCodeData)) {
+    if (kDataPacket->op_code == std::byteswap<uint16_t>(kOpCodeData)) {
         data_length_ = length_ - 4;
-        block_number_ = __builtin_bswap16(kDataPacket->block_number);
+        block_number_ = std::byteswap<uint16_t>(kDataPacket->block_number);
 
         TFTP_DEBUG_PRINTF("Incoming from " IPSTR ", length_=%u, block_number_=%u, data_length_=%u", IP2STR(from_ip_), static_cast<unsigned>(length_), static_cast<unsigned>(block_number_), static_cast<unsigned>(data_length_));
 

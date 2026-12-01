@@ -37,6 +37,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <bit>
 #include <cassert>
 
 #include "../src/core/network_memcpy.h"
@@ -48,10 +49,10 @@
 #include "core/protocol/arp.h"
 #include "softwaretimers.h" // IWYU pragma: keep
 #include "../src/core/network_memory.h"
-#include "firmware/debug/debug_debug.h"
 #include "firmware/debug/debug_dump.h"
 
 #ifdef DEBUG_NETWORK_ARP
+#include "firmware/debug/debug_debug.h"
 static constexpr bool kDebugNetworkArpEnabled = true;
 #define ARP_DEBUG_ENTRY() DEBUG_ENTRY()
 #define ARP_DEBUG_EXIT() DEBUG_EXIT()
@@ -382,14 +383,14 @@ void __attribute__((cold)) Init() {
     // Ethernet header
     network::CopyMacAddress(s_arp_request.ether.src, netif::global::netif_default.hwaddr);
     std::memset(s_arp_request.ether.dst, 0xFF, network::ethernet::kAddressLength);
-    s_arp_request.ether.type = __builtin_bswap16(network::ethernet::Type::kArp);
+    s_arp_request.ether.type = std::byteswap<uint16_t>(network::ethernet::Type::kArp);
 
     // ARP Header
-    s_arp_request.arp.hardware_type = __builtin_bswap16(kHwtypeEthernet);
-    s_arp_request.arp.protocol_type = __builtin_bswap16(kPrtypeIPv4);
+    s_arp_request.arp.hardware_type = std::byteswap<uint16_t>(kHwtypeEthernet);
+    s_arp_request.arp.protocol_type = std::byteswap<uint16_t>(kPrtypeIPv4);
     s_arp_request.arp.hardware_size = kHardwareSize;
     s_arp_request.arp.protocol_size = kProtocolSize;
-    s_arp_request.arp.opcode = __builtin_bswap16(network::arp::OpCode::kRqstRqst);
+    s_arp_request.arp.opcode = std::byteswap<uint16_t>(network::arp::OpCode::kRqstRqst);
 
     network::CopyMacAddress(s_arp_request.arp.sender_mac, netif::global::netif_default.hwaddr);
     network::MemcpyIp(s_arp_request.arp.sender_ip, netif::global::netif_default.ip.addr);
@@ -398,14 +399,14 @@ void __attribute__((cold)) Init() {
     // ARP Reply Template
     // Ethernet header
     network::CopyMacAddress(s_arp_reply.ether.src, netif::global::netif_default.hwaddr);
-    s_arp_reply.ether.type = __builtin_bswap16(network::ethernet::Type::kArp);
+    s_arp_reply.ether.type = std::byteswap<uint16_t>(network::ethernet::Type::kArp);
 
     // ARP Header
-    s_arp_reply.arp.hardware_type = __builtin_bswap16(kHwtypeEthernet);
-    s_arp_reply.arp.protocol_type = __builtin_bswap16(kPrtypeIPv4);
+    s_arp_reply.arp.hardware_type = std::byteswap<uint16_t>(kHwtypeEthernet);
+    s_arp_reply.arp.protocol_type = std::byteswap<uint16_t>(kPrtypeIPv4);
     s_arp_reply.arp.hardware_size = kHardwareSize;
     s_arp_reply.arp.protocol_size = kProtocolSize;
-    s_arp_reply.arp.opcode = __builtin_bswap16(network::arp::OpCode::kRqstReply);
+    s_arp_reply.arp.opcode = std::byteswap<uint16_t>(network::arp::OpCode::kRqstReply);
 
     network::CopyMacAddress(s_arp_reply.arp.sender_mac, netif::global::netif_default.hwaddr);
 
@@ -416,8 +417,9 @@ void __attribute__((cold)) Init() {
 
 __attribute__((hot)) void Input(const struct network::arp::Header* arp) {
     // RFC 826 Packet Reception:
-    if (__builtin_expect(
-            ((arp->arp.hardware_type != __builtin_bswap16(kHwtypeEthernet)) || (arp->arp.protocol_type != __builtin_bswap16(kPrtypeIPv4)) || (arp->arp.hardware_size != kHardwareSize) || (arp->arp.protocol_size != kProtocolSize)), 0)) {
+    if (__builtin_expect(((arp->arp.hardware_type != std::byteswap<uint16_t>(kHwtypeEthernet)) || (arp->arp.protocol_type != std::byteswap<uint16_t>(kPrtypeIPv4)) || (arp->arp.hardware_size != kHardwareSize) ||
+                          (arp->arp.protocol_size != kProtocolSize)),
+                         0)) {
         ARP_DEBUG_EXIT();
         return;
     }
@@ -440,18 +442,18 @@ __attribute__((hot)) void Input(const struct network::arp::Header* arp) {
     CacheUpdate(arp->arp.sender_mac, network::MemcpyIp(arp->arp.sender_ip), kToUs ? arp::Flags::kFlagInsert : arp::Flags::kFlagUpdate);
 
     switch (arp->arp.opcode) {
-        case __builtin_bswap16(network::arp::OpCode::kRqstRqst):
+        case std::byteswap<uint16_t>(network::arp::OpCode::kRqstRqst):
             if (kToUs && !kFromUs) {
                 SendReply(arp);
             } else {
                 ARP_DEBUG_PUTS("ARP request was not for us");
             }
             break;
-        case __builtin_bswap16(network::arp::OpCode::kRqstReply):
+        case std::byteswap<uint16_t>(network::arp::OpCode::kRqstReply):
             // Cache update is handled earlier
             break;
         default:
-            ARP_DEBUG_PRINTF("opcode %04x not handled", __builtin_bswap16(arp->arp.opcode));
+            ARP_DEBUG_PRINTF("opcode %04x not handled", std::byteswap<uint16_t>(arp->arp.opcode));
             break;
     }
 }

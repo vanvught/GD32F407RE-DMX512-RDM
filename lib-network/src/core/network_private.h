@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_PRIVATE_H_
-#define NETWORK_PRIVATE_H_
+#ifndef CORE_NETWORK_PRIVATE_H_
+#define CORE_NETWORK_PRIVATE_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -121,4 +121,4 @@ void Run();
 } // namespace tcp
 } // namespace network
 
-#endif // NETWORK_PRIVATE_H_
+#endif // CORE_NETWORK_PRIVATE_H_

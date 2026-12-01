@@ -23,25 +23,25 @@
  * THE SOFTWARE.
  */
 
-#ifndef APPS_CONFIG_H_
-#define APPS_CONFIG_H_
+#ifndef CONFIG_APPS_CONFIG_H_
+#define CONFIG_APPS_CONFIG_H_
 
 #if defined(__linux__) || defined (__APPLE__)
 # define MDNS_SERVICE_RECORDS_MAX	8
 #else
-# if defined (H3)
+#ifdef H3
 #  define MDNS_SERVICE_RECORDS_MAX	8
 # elif defined (GD32)
-#  if !defined(MDNS_SERVICE_RECORDS_MAX)
+#ifndef MDNS_SERVICE_RECORDS_MAX
 #   define MDNS_SERVICE_RECORDS_MAX	2
-#  endif
+#endif // MDNS_SERVICE_RECORDS_MAX
 # else
 #  error
-# endif
-#endif
+#endif // H3
+#endif // defined(__linux__) || defined (__APPLE__)
 
-#if !defined (MDNS_SERVICE_RECORDS_MAX)
+#ifndef MDNS_SERVICE_RECORDS_MAX
 # error
-#endif
+#endif // MDNS_SERVICE_RECORDS_MAX
 
-#endif /* APPS_CONFIG_H_ */
+#endif // CONFIG_APPS_CONFIG_H_

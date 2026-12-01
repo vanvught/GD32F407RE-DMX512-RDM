@@ -3,8 +3,8 @@
  *
  */
 
-#ifndef IFACE_DEBUG_H_
-#define IFACE_DEBUG_H_
+#ifndef IFACE_IFACE_DEBUG_H_
+#define IFACE_IFACE_DEBUG_H_
 
 #include "firmware/debug/debug_debug.h"
 
@@ -28,4 +28,4 @@
     } while (false)
 #endif // DEBUG_NETWORK_IFACE
 
-#endif // IFACE_DEBUG_H_
+#endif // IFACE_IFACE_DEBUG_H_

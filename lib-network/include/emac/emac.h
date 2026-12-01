@@ -39,7 +39,7 @@ void Start(uint8_t mac_address[], emac::phy::Link& link);
 namespace display {
 void Config();
 void Start();
-void Status(bool); // TODO (a) subject for removal
+void Status(bool);
 void Shutdown();
 } // namespace display
 } // namespace emac

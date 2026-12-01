@@ -26,6 +26,7 @@
 #include <cstring>
 #include <cstdio>
 #include <algorithm>
+#include <bit>
 #include <cassert>
 
 #include "apps/mdns.h"
@@ -391,9 +392,9 @@ uint8_t* PutDomainNameAsLabels(uint8_t* ptr, Domain const& domain) {
 uint8_t* AddQuestion(uint8_t* destination, const mdns::Domain& domain, network::dns::RRType type, bool do_flush) {
     auto* dst = PutDomainNameAsLabels(destination, domain);
 
-    *reinterpret_cast<volatile uint16_t*>(dst) = __builtin_bswap16(static_cast<uint16_t>(type));
+    *reinterpret_cast<volatile uint16_t*>(dst) = std::byteswap<uint16_t>(static_cast<uint16_t>(type));
     dst += 2;
-    *reinterpret_cast<uint16_t*>(dst) = __builtin_bswap16((do_flush ? network::dns::RRClass::kFlush : 0) | network::dns::RRClass::kInternet);
+    *reinterpret_cast<uint16_t*>(dst) = std::byteswap<uint16_t>((do_flush ? network::dns::RRClass::kFlush : 0) | network::dns::RRClass::kInternet);
     dst += 2;
 
     return dst;
@@ -420,7 +421,7 @@ uint32_t AddAnswerSrv(mdns::ServiceRecord const& service_record, uint8_t* destin
     CreateHostDomain(domain);
     dst = PutDomainNameAsLabels(dst, domain);
 
-    *reinterpret_cast<uint16_t*>(lengt_pointer) = __builtin_bswap16(static_cast<uint16_t>(6U + dst - begin));
+    *reinterpret_cast<uint16_t*>(lengt_pointer) = std::byteswap<uint16_t>(static_cast<uint16_t>(6U + dst - begin));
 
     MDNS_DEBUG_EXIT();
     return static_cast<uint32_t>(dst - destination);
@@ -438,13 +439,13 @@ uint32_t AddAnswerTxt(mdns::ServiceRecord const& service_record, uint8_t* destin
     dst += 4;
 
     if (service_record.text_content == nullptr) {
-        *reinterpret_cast<uint16_t*>(dst) = __builtin_bswap16(0x0001); // Data length
+        *reinterpret_cast<uint16_t*>(dst) = std::byteswap<uint16_t>(0x0001); // Data length
         dst += 2;
         *dst = 0; // Text length
         dst++;
     } else {
         const auto kSize = service_record.text_content_length;
-        *reinterpret_cast<uint16_t*>(dst) = __builtin_bswap16(static_cast<uint16_t>(1U + kSize)); // Data length
+        *reinterpret_cast<uint16_t*>(dst) = std::byteswap<uint16_t>(static_cast<uint16_t>(1U + kSize)); // Data length
         dst += 2;
         *dst = static_cast<uint8_t>(kSize); // Text length
         dst++;
@@ -473,7 +474,7 @@ uint32_t AddAnswerPtr(mdns::ServiceRecord const& service_record, uint8_t* destin
     CreateServiceDomain(domain, service_record, true);
     dst = PutDomainNameAsLabels(dst, domain);
 
-    *reinterpret_cast<uint16_t*>(lengt_pointer) = __builtin_bswap16(static_cast<uint16_t>(dst - begin));
+    *reinterpret_cast<uint16_t*>(lengt_pointer) = std::byteswap<uint16_t>(static_cast<uint16_t>(dst - begin));
 
     MDNS_DEBUG_EXIT();
     return static_cast<uint32_t>(dst - destination);
@@ -495,7 +496,7 @@ uint32_t AddAnswerDnsdPtr(mdns::ServiceRecord const& service_record, uint8_t* de
     CreateServiceDomain(domain, service_record, false);
     dst = PutDomainNameAsLabels(dst, domain);
 
-    *reinterpret_cast<uint16_t*>(lengt_pointer) = __builtin_bswap16(static_cast<uint16_t>(dst - begin));
+    *reinterpret_cast<uint16_t*>(lengt_pointer) = std::byteswap<uint16_t>(static_cast<uint16_t>(dst - begin));
 
     MDNS_DEBUG_EXIT();
     return static_cast<uint32_t>(dst - destination);
@@ -511,7 +512,7 @@ uint32_t AddAnswerA(uint8_t* destination, uint32_t ttl) {
 
     *reinterpret_cast<uint32_t*>(dst) = __builtin_bswap32(ttl);
     dst += 4;
-    *reinterpret_cast<uint16_t*>(dst) = __builtin_bswap16(4); // Data length
+    *reinterpret_cast<uint16_t*>(dst) = std::byteswap<uint16_t>(4); // Data length
     dst += 2;
     *reinterpret_cast<uint32_t*>(dst) = network::GetPrimaryIp();
     dst += 4;
@@ -538,7 +539,7 @@ static uint32_t AddAnswerHostv4Ptr(uint8_t* destination, uint32_t ttl) {
     CreateHostDomain(domain);
     dst = PutDomainNameAsLabels(dst, domain);
 
-    *reinterpret_cast<uint16_t*>(lengt_pointer) = __builtin_bswap16(static_cast<uint16_t>(dst - begin));
+    *reinterpret_cast<uint16_t*>(lengt_pointer) = std::byteswap<uint16_t>(static_cast<uint16_t>(dst - begin));
 
     MDNS_DEBUG_EXIT();
     return static_cast<uint32_t>(dst - destination);
@@ -660,11 +661,11 @@ void SendAnswerLocalIpAddress(uint16_t trans_action_id, uint32_t ttl) {
     header->flag1 = network::dns::Flag1::kResponse | network::dns::Flag1::kAuthorative;
     header->flag2 = 0;
 #ifdef CONFIG_MDNS_DOMAIN_REVERSE
-    header->query_count = __builtin_bswap16(static_cast<uint16_t>(s_is_legacy_query));
+    header->query_count = std::byteswap<uint16_t>(static_cast<uint16_t>(s_is_legacy_query));
 #else
     header->query_count = 0;
 #endif // CONFIG_MDNS_DOMAIN_REVERSE
-    header->answer_count = __builtin_bswap16(static_cast<uint16_t>(answers));
+    header->answer_count = std::byteswap<uint16_t>(static_cast<uint16_t>(answers));
     header->authority_count = 0;
     header->additional_count = 0;
 
@@ -708,9 +709,9 @@ void SendMessage(mdns::ServiceRecord const& record, uint16_t transaction_id, uin
     header->flag1 = network::dns::Flag1::kResponse | network::dns::Flag1::kAuthorative;
     header->flag2 = 0;
     header->query_count = 0;
-    header->answer_count = __builtin_bswap16(static_cast<uint16_t>(answers));
-    header->authority_count = __builtin_bswap16(0);
-    header->additional_count = __builtin_bswap16(1);
+    header->answer_count = std::byteswap<uint16_t>(static_cast<uint16_t>(answers));
+    header->authority_count = std::byteswap<uint16_t>(0);
+    header->additional_count = std::byteswap<uint16_t>(1);
 
     const auto kSize = static_cast<uint16_t>(dst - reinterpret_cast<uint8_t*>(header));
     Send(kSize);
@@ -742,10 +743,10 @@ void HandleQuestions(uint32_t questions) {
         resource_domain.length = static_cast<uint16_t>(result - &s_p_receive_buffer[offset]);
         offset += resource_domain.length;
 
-        const auto kType = static_cast<network::dns::RRType>(__builtin_bswap16(*reinterpret_cast<uint16_t*>(&s_p_receive_buffer[offset])));
+        const auto kType = static_cast<network::dns::RRType>(std::byteswap<uint16_t>(*reinterpret_cast<uint16_t*>(&s_p_receive_buffer[offset])));
         offset += 2;
 
-        const auto kClass = __builtin_bswap16(*reinterpret_cast<uint16_t*>(&s_p_receive_buffer[offset])) & 0x7F;
+        const auto kClass = std::byteswap<uint16_t>(*reinterpret_cast<uint16_t*>(&s_p_receive_buffer[offset])) & 0x7F;
         offset += 2;
 
 #ifndef NDEBUG
@@ -846,7 +847,7 @@ void Input(const uint8_t* buffer, uint32_t size, uint32_t from_ip, uint16_t from
         return;
     }
 
-    HandleQuestions(static_cast<uint32_t>(__builtin_bswap16(kHeader->query_count)));
+    HandleQuestions(static_cast<uint32_t>(std::byteswap<uint16_t>(kHeader->query_count)));
 }
 } // namespace
 
@@ -923,9 +924,9 @@ bool ServiceRecordAdd(const char* name, mdns::Services services, const char* tex
             record.services = services;
 
             if (port == 0) {
-                record.port = __builtin_bswap16(kServices[static_cast<uint32_t>(services)].kPortDefault);
+                record.port = std::byteswap<uint16_t>(kServices[static_cast<uint32_t>(services)].kPortDefault);
             } else {
-                record.port = __builtin_bswap16(port);
+                record.port = std::byteswap<uint16_t>(port);
             }
 
             if (text != nullptr) {
@@ -948,7 +949,7 @@ bool ServiceRecordAdd(const char* name, mdns::Services services, const char* tex
             CreateServiceDomain(domain, record, false);
             domain.Print();
 
-            printf(" %d %.*s\n", __builtin_bswap16(record.port), record.text_content_length, record.text_content == nullptr ? "" : record.text_content);
+            printf(" %d %.*s\n", std::byteswap<uint16_t>(record.port), record.text_content_length, record.text_content == nullptr ? "" : record.text_content);
             return true;
         }
     }

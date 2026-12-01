@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_MEMORY_H_
-#define NETWORK_MEMORY_H_
+#ifndef CORE_NETWORK_MEMORY_H_
+#define CORE_NETWORK_MEMORY_H_
 
 #include <cstdint>
 #include <cstring>
@@ -173,4 +173,4 @@ class Allocator {
 };
 } // namespace network::memory
 
-#endif // NETWORK_MEMORY_H_
+#endif // CORE_NETWORK_MEMORY_H_

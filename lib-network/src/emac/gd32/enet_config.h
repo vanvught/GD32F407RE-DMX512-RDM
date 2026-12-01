@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ENET_CONFIG_H_
-#define ENET_CONFIG_H_
+#ifndef EMAC_GD32_ENET_CONFIG_H_
+#define EMAC_GD32_ENET_CONFIG_H_
 
 #ifndef GD32_H_
 #error gd32.h should be included first
@@ -49,4 +49,4 @@
 #error PHY_TYPE is not set
 #endif // (PHY_TYPE == LAN8700)
 
-#endif // ENET_CONFIG_H_
+#endif // EMAC_GD32_ENET_CONFIG_H_

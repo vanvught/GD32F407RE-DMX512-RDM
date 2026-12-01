@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_TCP_DATASEGMENTQUEUE_H_
-#define NETWORK_TCP_DATASEGMENTQUEUE_H_
+#ifndef CORE_NETWORK_TCP_DATASEGMENTQUEUE_H_
+#define CORE_NETWORK_TCP_DATASEGMENTQUEUE_H_
 
 #include <cstdint>
 #include <cstring>
@@ -139,4 +139,4 @@ class Queue {
 };
 } // namespace network::tcp::datasegment
 
-#endif // NETWORK_TCP_DATASEGMENTQUEUE_H_
+#endif // CORE_NETWORK_TCP_DATASEGMENTQUEUE_H_

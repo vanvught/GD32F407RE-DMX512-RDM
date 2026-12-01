@@ -57,6 +57,7 @@
 #include <cstdint>
 #include <algorithm>
 #include <cstring>
+#include <bit>
 #include <cassert>
 
 #include "core/netif.h"
@@ -65,7 +66,6 @@
 #include "core/protocol/tcp.h"
 #include "network_private.h"
 #include "timing.h"
-#include "firmware/debug/debug_debug.h"
 #include "network_tcp.h"
 #include "core/protocol/ethernet.h"
 #include "core/ip4/arp.h"
@@ -75,6 +75,7 @@
 #include "common/utils/utils_print.h"
 
 #ifdef DEBUG_TCP
+#include "firmware/debug/debug_debug.h"
 #define TCP_DEBUG_ENTRY() DEBUG_ENTRY()
 #define TCP_DEBUG_EXIT() DEBUG_EXIT()
 #define TCP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -380,11 +381,11 @@ __attribute__((cold)) void Init() {
 
     // Ethernet
     std::memcpy(s_eth_frame.ether.src, netif::global::netif_default.hwaddr, ethernet::kAddressLength);
-    s_eth_frame.ether.type = __builtin_bswap16(network::ethernet::Type::kIPv4);
+    s_eth_frame.ether.type = std::byteswap<uint16_t>(network::ethernet::Type::kIPv4);
     // IPv4
     s_eth_frame.ip4.ver_ihl = 0x45;
     s_eth_frame.ip4.tos = 0;
-    s_eth_frame.ip4.flags_froff = __builtin_bswap16(network::ip4::Flags::kFlagDf);
+    s_eth_frame.ip4.flags_froff = std::byteswap<uint16_t>(network::ip4::Flags::kFlagDf);
     s_eth_frame.ip4.ttl = 64;
     s_eth_frame.ip4.proto = network::ip4::Proto::kTcp;
 
@@ -413,7 +414,7 @@ static uint16_t TcpChecksumPseudoHeader(struct Header* eth_frame, const struct T
     std::memcpy(pseu->dst_ip, kTcb->remote_ip, network::ip4::kAddressLength);
     pseu->zero = 0;
     pseu->proto = network::ip4::Proto::kTcp;
-    pseu->length = __builtin_bswap16(length);
+    pseu->length = std::byteswap<uint16_t>(length);
 
     const auto kSum = network::Chksum(pseu, length + kTcpPseudoLen);
 
@@ -457,7 +458,7 @@ static void SendSegment(Tcb* tcb, const SendInfo& send_info, bool track_rtx = tr
     std::memcpy(s_eth_frame.ether.dst, tcb->remote_eth_addr, ethernet::kAddressLength);
     // IPv4
     s_eth_frame.ip4.id = s_id++;
-    s_eth_frame.ip4.len = __builtin_bswap16(static_cast<uint16_t>(kTcpLength + sizeof(struct network::ip4::Ip4Header)));
+    s_eth_frame.ip4.len = std::byteswap<uint16_t>(static_cast<uint16_t>(kTcpLength + sizeof(struct network::ip4::Ip4Header)));
     std::memcpy(s_eth_frame.ip4.src, tcb->local_ip, network::ip4::kAddressLength);
     std::memcpy(s_eth_frame.ip4.dst, tcb->remote_ip, network::ip4::kAddressLength);
     s_eth_frame.ip4.chksum = 0;
@@ -481,7 +482,7 @@ static void SendSegment(Tcb* tcb, const SendInfo& send_info, bool track_rtx = tr
     if (send_info.CTL & Control::SYN) {
         *data++ = Option::kKindMss;
         *data++ = kOptionMssLength;
-        *(reinterpret_cast<uint16_t*>(data)) = __builtin_bswap16(kTcpDataMss);
+        *(reinterpret_cast<uint16_t*>(data)) = std::byteswap<uint16_t>(kTcpDataMss);
         data += 2;
     }
 
@@ -504,11 +505,11 @@ static void SendSegment(Tcb* tcb, const SendInfo& send_info, bool track_rtx = tr
         }
     }
 
-    s_eth_frame.tcp.srcpt = __builtin_bswap16(s_eth_frame.tcp.srcpt);
-    s_eth_frame.tcp.dstpt = __builtin_bswap16(s_eth_frame.tcp.dstpt);
+    s_eth_frame.tcp.srcpt = std::byteswap<uint16_t>(s_eth_frame.tcp.srcpt);
+    s_eth_frame.tcp.dstpt = std::byteswap<uint16_t>(s_eth_frame.tcp.dstpt);
     TcpSwap32AcknumSeqnum(&s_eth_frame);
-    s_eth_frame.tcp.window = __builtin_bswap16(s_eth_frame.tcp.window);
-    s_eth_frame.tcp.urgent = __builtin_bswap16(s_eth_frame.tcp.urgent);
+    s_eth_frame.tcp.window = std::byteswap<uint16_t>(s_eth_frame.tcp.window);
+    s_eth_frame.tcp.urgent = std::byteswap<uint16_t>(s_eth_frame.tcp.urgent);
 
     s_eth_frame.tcp.checksum = TcpChecksumPseudoHeader(&s_eth_frame, tcb, static_cast<uint16_t>(kTcpLength));
 
@@ -860,8 +861,8 @@ static void FreeTcb(Tcb* tcb) {
 // https://www.rfc-editor.org/rfc/rfc9293.html#name-segment-arrives
 __attribute__((hot)) void Input(struct Header* eth_frame) {
     // Convert ports to host endian early (as you already do).
-    eth_frame->tcp.srcpt = __builtin_bswap16(eth_frame->tcp.srcpt);
-    eth_frame->tcp.dstpt = __builtin_bswap16(eth_frame->tcp.dstpt);
+    eth_frame->tcp.srcpt = std::byteswap<uint16_t>(eth_frame->tcp.srcpt);
+    eth_frame->tcp.dstpt = std::byteswap<uint16_t>(eth_frame->tcp.dstpt);
 
     TCP_DEBUG_PRINTF(IPSTR ":%u[%u]", eth_frame->ip4.src[0], eth_frame->ip4.src[1], eth_frame->ip4.src[2], eth_frame->ip4.src[3], static_cast<unsigned>(eth_frame->tcp.dstpt), static_cast<unsigned>(eth_frame->tcp.srcpt));
 
@@ -930,12 +931,12 @@ __attribute__((hot)) void Input(struct Header* eth_frame) {
 
     // Now proceed with your existing logic:
 
-    const auto kTcplen = static_cast<uint16_t>(__builtin_bswap16(eth_frame->ip4.len) - sizeof(struct network::ip4::Ip4Header));
+    const auto kTcplen = static_cast<uint16_t>(std::byteswap<uint16_t>(eth_frame->ip4.len) - sizeof(struct network::ip4::Ip4Header));
     const auto kDataLength = static_cast<uint16_t>(kTcplen - kDataOffset);
 
     TcpSwap32AcknumSeqnum(eth_frame);
-    eth_frame->tcp.window = __builtin_bswap16(eth_frame->tcp.window);
-    eth_frame->tcp.urgent = __builtin_bswap16(eth_frame->tcp.urgent);
+    eth_frame->tcp.window = std::byteswap<uint16_t>(eth_frame->tcp.window);
+    eth_frame->tcp.urgent = std::byteswap<uint16_t>(eth_frame->tcp.urgent);
 
     const auto SEG_LEN = kDataLength;             // NOLINT
     const auto SEG_ACK = TcpGetAcknum(eth_frame); // NOLINT
@@ -1702,3 +1703,7 @@ int32_t Send(ConnHandle conn_handle, const uint8_t* buffer, uint32_t length) {
     return 1; // queued
 }
 } // namespace network::tcp
+
+#ifndef CONFIG_TCP_NO_OPTIMIZE
+#pragma GCC pop_options
+#endif // CONFIG_TCP_NO_OPTIMIZE

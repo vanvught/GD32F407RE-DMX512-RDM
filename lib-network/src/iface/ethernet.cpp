@@ -22,13 +22,14 @@
  * THE SOFTWARE.
  */
 
-#ifndef CONFIG_REMOTECONFIG_MINIMUM
+#ifndef CONFIG_ETHERNET_NO_OPTIMIZE
 #pragma GCC push_options
 #pragma GCC optimize("O3")
 #pragma GCC optimize("no-tree-loop-distribute-patterns")
-#endif // CONFIG_REMOTECONFIG_MINIMUM
+#endif // CONFIG_ETHERNET_NO_OPTIMIZE
 
 #include <cstdint>
+#include <bit>
 
 #include "../src/core/network_private.h"
 #include "../src/core/network_memcpy.h"
@@ -54,11 +55,11 @@ void EthernetInput(const uint8_t* buffer, [[maybe_unused]] uint32_t length) {
 
     switch (kEther->type) {
 #ifdef CONFIG_NET_ENABLE_PTP
-        case __builtin_bswap16(network::ethernet::Type::kPtp):
+        case std::byteswap<uint16_t>(network::ethernet::Type::kPtp):
             network::ptp::Input(const_cast<const uint8_t*>(buffer), length);
             break;
 #endif // CONFIG_NET_ENABLE_PTP
-        case __builtin_bswap16(network::ethernet::Type::kIPv4): {
+        case std::byteswap<uint16_t>(network::ethernet::Type::kIPv4): {
             const auto* const kIp4 = reinterpret_cast<const struct network::ip4::Header*>(buffer);
 
             NETWORK_IFACE_DEBUG_PRINTF(IPSTR " " IPSTR, kIp4->ip4.dst[0], kIp4->ip4.dst[1], kIp4->ip4.dst[2], kIp4->ip4.dst[3], kIp4->ip4.src[0], kIp4->ip4.src[1], kIp4->ip4.src[2], kIp4->ip4.src[3]);
@@ -92,11 +93,11 @@ void EthernetInput(const uint8_t* buffer, [[maybe_unused]] uint32_t length) {
                     break;
             }
         } break;
-        case __builtin_bswap16(network::ethernet::Type::kArp):
+        case std::byteswap<uint16_t>(network::ethernet::Type::kArp):
             network::arp::Input(reinterpret_cast<const struct network::arp::Header*>(buffer));
             break;
         default:
-            NETWORK_IFACE_DEBUG_PRINTF("type %04x is not implemented", __builtin_bswap16(kEther->type));
+            NETWORK_IFACE_DEBUG_PRINTF("type %04x is not implemented", std::byteswap<uint16_t>(kEther->type));
             break;
     }
 
@@ -105,8 +106,6 @@ void EthernetInput(const uint8_t* buffer, [[maybe_unused]] uint32_t length) {
 } // namespace iface
 } // namespace network
 
-#ifndef CONFIG_REMOTECONFIG_MINIMUM
+#ifndef CONFIG_ETHERNET_NO_OPTIMIZE
 #pragma GCC pop_options
-#endif // CONFIG_REMOTECONFIG_MINIMUM
-
-#undef NETWORK_IFACE_DEBUG_PRINTF
+#endif // CONFIG_ETHERNET_NO_OPTIMIZE

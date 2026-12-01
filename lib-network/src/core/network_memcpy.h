@@ -21,8 +21,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NET_MEMCPY_H_
-#define NET_MEMCPY_H_
+#ifndef CORE_NETWORK_MEMCPY_H_
+#define CORE_NETWORK_MEMCPY_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -43,7 +43,7 @@ inline void Memset(void* dest) {
         }
         return;
     }
-#endif
+#endif // __ARM_ARCH_7A__
 
     __builtin_memset(dest, V, L);
 }
@@ -60,7 +60,7 @@ inline void MemcpyIp(uint8_t* pip, uint32_t nip) {
         }
         return;
     }
-#endif
+#endif // __ARM_ARCH_7A__
 
     __builtin_memcpy(pip, &nip, sizeof(nip));
 }
@@ -80,7 +80,7 @@ inline uint32_t MemcpyIp(const uint8_t* ip) {
         }
         return nip;
     }
-#endif
+#endif // __ARM_ARCH_7A__
 
     __builtin_memcpy(&nip, ip, sizeof(nip));
     return nip;
@@ -97,9 +97,9 @@ inline void CopyMacAddress(uint8_t* dst, const uint8_t* src) {
     }
 #else
     __builtin_memcpy(dst, src, 6);
-#endif
+#endif // __ARM_ARCH_7A__
 }
 
 } // namespace network
 
-#endif // NET_MEMCPY_H_
+#endif // CORE_NETWORK_MEMCPY_H_

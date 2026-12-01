@@ -31,6 +31,7 @@
 
 #include <cstdint>
 #include <algorithm>
+#include <bit>
 #include <cassert>
 
 #include "core/protocol/ethernet.h"
@@ -101,7 +102,7 @@ void __attribute__((cold)) Shutdown() {
 }
 
 __attribute__((hot)) void Input(const struct Header* udp) {
-    const auto kDestinationPort = __builtin_bswap16(udp->udp.destination_port);
+    const auto kDestinationPort = std::byteswap<uint16_t>(udp->udp.destination_port);
 
     for (auto& s_port : s_ports) {
         const auto& info = s_port.info;
@@ -113,12 +114,12 @@ __attribute__((hot)) void Input(const struct Header* udp) {
                 UDP_DEBUG_PRINTF("%d[%x]", kDestinationPort, kDestinationPort);
             }
 
-            const auto kDataLength = __builtin_bswap16(udp->udp.len) - kHeaderSize;
+            const auto kDataLength = std::byteswap<uint16_t>(udp->udp.len) - kHeaderSize;
             const auto kSize = std::min(kDataSize, kDataLength);
 
             std::memcpy(data.data, udp->udp.data, kSize);
             data.from_ip = network::MemcpyIp(udp->ip4.src);
-            data.from_port = __builtin_bswap16(udp->udp.source_port);
+            data.from_port = std::byteswap<uint16_t>(udp->udp.source_port);
             data.size = kSize;
 
             emac::eth::FreePkt();
@@ -144,23 +145,23 @@ static void SendImplementation(int index, const uint8_t* data, uint32_t size, ui
 
     auto* out_buffer = reinterpret_cast<Header*>(emac::eth::SendGetDmaBuffer());
     network::CopyMacAddress(out_buffer->ether.src, netif::global::netif_default.hwaddr);
-    out_buffer->ether.type = __builtin_bswap16(network::ethernet::Type::kIPv4);
+    out_buffer->ether.type = std::byteswap<uint16_t>(network::ethernet::Type::kIPv4);
 
     // IPv4
     out_buffer->ip4.ver_ihl = 0x45;
     out_buffer->ip4.tos = 0;
-    out_buffer->ip4.flags_froff = __builtin_bswap16(network::ip4::Flags::kFlagDf);
+    out_buffer->ip4.flags_froff = std::byteswap<uint16_t>(network::ip4::Flags::kFlagDf);
     out_buffer->ip4.ttl = 64;
     out_buffer->ip4.proto = network::ip4::Proto::kUdp;
     out_buffer->ip4.id = ++s_id;
-    out_buffer->ip4.len = __builtin_bswap16(static_cast<uint16_t>(size + kIPv4UdpHeadersSize));
+    out_buffer->ip4.len = std::byteswap<uint16_t>(static_cast<uint16_t>(size + kIPv4UdpHeadersSize));
     out_buffer->ip4.chksum = 0;
     network::MemcpyIp(out_buffer->ip4.src, netif::global::netif_default.ip.addr);
 
     // UDP
-    out_buffer->udp.source_port = __builtin_bswap16(s_ports[index].info.port);
-    out_buffer->udp.destination_port = __builtin_bswap16(remote_port);
-    out_buffer->udp.len = __builtin_bswap16(static_cast<uint16_t>(size + kHeaderSize));
+    out_buffer->udp.source_port = std::byteswap<uint16_t>(s_ports[index].info.port);
+    out_buffer->udp.destination_port = std::byteswap<uint16_t>(remote_port);
+    out_buffer->udp.len = std::byteswap<uint16_t>(static_cast<uint16_t>(size + kHeaderSize));
     out_buffer->udp.checksum = 0;
 
     size = std::min(kDataSize, size);
