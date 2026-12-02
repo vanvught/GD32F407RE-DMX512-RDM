@@ -33,6 +33,36 @@
 #include "dmx/dmx_config.h"
 #include "dmxstatistics.h"
 
+namespace dmx {
+struct RdmReceiveResult {
+    std::span<const uint8_t> data;
+    uint32_t errors{0};
+    bool complete{false};
+
+    [[nodiscard]] bool HasError() const { return errors != 0; }
+};
+
+// Complete  Data size Errors    Meaning
+//  false        0        0      No completed reception available
+//  true         0        0      Finalized discovery window without activity
+//  true         24       0      Candidate discovery response
+//  true         17       0      Invalid discovery response length
+//  true         24    Non-zero  Reception with errors
+//  true         0     Non-zero  Error-only reception
+
+namespace rdm::rx {
+enum class Mode : uint8_t {
+    kNormal = 0, // Deliberately the zero value, preserving the existing behaviour for statically initialized storage.
+    kDiscovery,  //
+};
+
+enum class Action : uint8_t {
+    kPoll,     //
+    kFinalize, //
+};
+} // namespace rdm::rx
+} // namespace dmx
+
 struct Statistics {
     uint32_t slots_in_packet;
 };
@@ -92,15 +122,16 @@ class Dmx {
     uint32_t GetDmxUpdatesPerSecond(uint32_t port_index);
 
     // RDM Send
-    void RdmTransmit(uint32_t port_index, const uint8_t* data, uint32_t length);
+    void RdmTransmit(uint32_t port_index, const uint8_t* data, uint32_t length, dmx::rdm::rx::Mode mode = dmx::rdm::rx::Mode::kNormal);
     void RdmTransmitDiscoveryRespondMessage(uint32_t port_index, const uint8_t* data, uint32_t length);
 
     template <uint32_t kPortIndex>
     bool RdmTransmitDiscoveryRespondMessage(const uint8_t* data, uint32_t length);
 
     // RDM Receive
-    std::span<const uint8_t> RdmReceive(uint32_t port_index);
-    std::span<const uint8_t> RdmReceiveTimeOut(uint32_t port_index, uint16_t timeout_ms);
+    [[nodiscard]] dmx::RdmReceiveResult RdmReceive(uint32_t port_index, dmx::rdm::rx::Action action = dmx::rdm::rx::Action::kPoll);
+    [[nodiscard]] dmx::RdmReceiveResult RdmReceiveTimeOut(uint32_t port_index, uint16_t timeout_ms);
+    [[nodiscard]] bool RdmReceiveRelease(uint32_t port_index);
 
     bool IsReceiveOngoing(uint32_t port_index);
 
@@ -114,7 +145,7 @@ class Dmx {
     void SetSendDataInternal(const uint8_t* data, uint32_t length);
 
     template <uint32_t kPortIndex>
-    void RdmSendDataInternal(const uint8_t* data, uint32_t length);
+    void RdmSendDataInternal(const uint8_t* data, uint32_t length, dmx::rdm::rx::Mode mode);
 
     void StartSendStyleDirect(uint32_t port_index);
     void StartDmxOutput(uint32_t port_index);

@@ -96,25 +96,26 @@ class Responder final : DMXReceiver, public rdm::DeviceResponder {
 #endif // CONFIG_RDM_ENABLE_SUBDEVICES
 
         const auto kRdmDataIn = Rdm::Receive(0);
+        const auto kDataReceived = kRdmDataIn.data;
 
-        if (kRdmDataIn.empty()) [[likely]] {
+        if (kRdmDataIn.data.empty()) [[likely]] {
             return rdm::responder::kNoData;
         }
 
         if constexpr (kDebugRdmEnabled) {
-            rdm::message::Print(kRdmDataIn);
+            rdm::message::Print(kRdmDataIn.data);
         }
 
-        if (kRdmDataIn[0] == E120_SC_RDM) {
-            assert(kRdmDataIn.size() >= rdm::kMessageMinimumSize + rdm::kMessageChecksumSize);
+        if (kDataReceived[0] == E120_SC_RDM) {
+            assert(kRdmDataIn.data.size() >= rdm::kMessageMinimumSize + rdm::kMessageChecksumSize);
 
-            const auto* rdm_in = reinterpret_cast<const struct e120::Message*>(kRdmDataIn.data());
+            const auto* rdm_in = reinterpret_cast<const struct e120::Message*>(kRdmDataIn.data.data());
 
             switch (rdm_in->command_class) {
                 case E120_DISCOVERY_COMMAND:
                 case E120_GET_COMMAND:
                 case E120_SET_COMMAND:
-                    RDMHandler::Instance().HandleData(&kRdmDataIn[1], reinterpret_cast<uint8_t*>(&rdm_command), RDMHandler::Type::kTypeRdm);
+                    RDMHandler::Instance().HandleData(&kDataReceived[1], reinterpret_cast<uint8_t*>(&rdm_command), RDMHandler::Type::kTypeRdm);
                     return HandleResponse({reinterpret_cast<const uint8_t*>(&rdm_command), sizeof(rdm_command)});
                     break;
                 default:

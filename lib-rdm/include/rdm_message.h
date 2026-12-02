@@ -90,8 +90,8 @@ class Message final {
         message_.message_length = static_cast<uint8_t>(rdm::kMessageMinimumSize + param_data.size());
     }
 
-    void Transmit(uint32_t port_index) {
-        Rdm::Transmit(port_index, message_);
+    void Transmit(uint32_t port_index, dmx::rdm::rx::Mode mode = dmx::rdm::rx::Mode::kNormal) {
+        Rdm::Transmit(port_index, message_, mode);
         transmit_micros_ = timing::Micros();
     }
 

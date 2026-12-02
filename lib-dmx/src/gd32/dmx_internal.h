@@ -47,6 +47,24 @@
 #define USART_FLAG_IDLE USART_FLAG_IDLEF
 #endif // GD32F10X
 
+// Needed for older GD32F firmware
+#ifdef GD32F10X
+#define USART_FLAG_IDLE USART_FLAG_IDLEF
+#endif // GD32F10X
+
+namespace dmx::uart {
+constexpr uint32_t StatusRegisterOffset(uint32_t flag) {
+    return (flag & 0xFFFFU) >> 6U;
+}
+
+inline constexpr auto kStatusRegisterOffset = StatusRegisterOffset(USART_FLAG_FERR);
+
+static_assert(StatusRegisterOffset(USART_FLAG_IDLE) == kStatusRegisterOffset);
+static_assert(StatusRegisterOffset(USART_FLAG_RBNE) == kStatusRegisterOffset);
+static_assert(StatusRegisterOffset(USART_FLAG_NERR) == kStatusRegisterOffset);
+static_assert(StatusRegisterOffset(USART_FLAG_ORERR) == kStatusRegisterOffset);
+} // namespace dmx::uart
+
 // https://www.gd32-dmx.org/memory.html
 #if defined(GD32F20X) || defined(GD32F4XX) || defined(GD32H7XX)
 #define SECTION_DMA_BUFFER __attribute__((section(".dmx")))

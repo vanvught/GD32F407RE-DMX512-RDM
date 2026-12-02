@@ -158,14 +158,24 @@ bool StateMachine::Stop() {
 
     is_finished_ = false;
 
-    NEW_STATE(rdm::discovery::State::kIdle, true);
+    if (state_ == rdm::discovery::State::kLateResponse) {
+        saved_state_ = rdm::discovery::State::kIdle;
+    } else {
+        NEW_STATE(rdm::discovery::State::kIdle, true);
+    }
 
     RDM_DISCOVERY_DEBUG_EXIT();
     return true;
 }
 
 bool StateMachine::IsValidDiscoveryResponse(uint8_t* uid) {
-    if (response_.size() != sizeof(struct e120::DiscoveryMsg)) {
+    if (!response_.complete || response_.HasError()) {
+        return false;
+    }
+
+    const auto kData = response_.data;
+
+    if (kData.size() != sizeof(struct e120::DiscoveryMsg)) {
         return false;
     }
 
@@ -173,17 +183,18 @@ bool StateMachine::IsValidDiscoveryResponse(uint8_t* uid) {
     uint16_t rdm_checksum = 6 * 0xFF;
     auto is_valid = false;
 
-    if (response_[0] == 0xFE) {
-        uid[0] = response_[8] & response_[9];
-        uid[1] = response_[10] & response_[11];
+    if (kData[0] == 0xFE) {
+        uid[0] = kData[8] & kData[9];
+        uid[1] = kData[10] & kData[11];
 
-        uid[2] = response_[12] & response_[13];
-        uid[3] = response_[14] & response_[15];
-        uid[4] = response_[16] & response_[17];
-        uid[5] = response_[18] & response_[19];
+        uid[2] = kData[12] & kData[13];
+        uid[3] = kData[14] & kData[15];
 
-        checksum[0] = response_[22] & response_[23];
-        checksum[1] = response_[20] & response_[21];
+        uid[4] = kData[16] & kData[17];
+        uid[5] = kData[18] & kData[19];
+
+        checksum[0] = kData[22] & kData[23];
+        checksum[1] = kData[20] & kData[21];
 
         for (uint32_t i = 0; i < 6; i++) {
             rdm_checksum = static_cast<uint16_t>(rdm_checksum + uid[i]);
@@ -232,13 +243,31 @@ void StateMachine::NewState(rdm::discovery::State state, bool do_state_late_resp
 
 void StateMachine::Process() {
     switch (state_) {
-        case rdm::discovery::State::kLateResponse: ///< LATE_RESPONSE
-            Rdm::Receive(port_index_);
+        case rdm::discovery::State::kLateResponse:
+            //  Destination              Behaviour
+            //  Another discovery state  Existing 1000 µs late-response wait
+            //  kIdle                    Wait for transaction deadline and release reception
+            //  kFinished                Wait for transaction deadline and release reception
 
-            if ((timing::Micros() - late_response_.micros) > rdm::discovery::kLateResponseTimeOut) {
-                SAVED_STATE();
+            static_cast<void>(Rdm::Receive(port_index_));
+
+            if ((timing::Micros() - late_response_.micros) < rdm::discovery::kLateResponseTimeOut) {
+                return;
             }
 
+            if ((saved_state_ == rdm::discovery::State::kIdle) || (saved_state_ == rdm::discovery::State::kFinished)) {
+                if ((timing::Micros() - message_.TransmitMicros()) < rdm::discovery::kReceiveTimeOut) {
+                    return;
+                }
+
+                if (!Rdm::ReceiveRelease(port_index_)) {
+                    return;
+                }
+
+                response_ = {};
+            }
+
+            SAVED_STATE();
             return;
             break;
 
@@ -275,7 +304,7 @@ void StateMachine::Process() {
                 return;
             }
 
-            Rdm::Receive(port_index_);
+            static_cast<void>(Rdm::Receive(port_index_));
 
             if ((timing::Micros() - unmute_.micros) > rdm::discovery::kReceiveTimeOut) {
                 assert(unmute_.counter > 0);
@@ -330,7 +359,7 @@ void StateMachine::Process() {
 
             response_ = Rdm::Receive(port_index_);
 
-            if (!response_.empty()) {
+            if (!response_.data.empty()) {
                 assert(mute_.tod_entries > 0);
                 mute_.tod_entries--;
                 mute_.is_command_running = false;
@@ -349,20 +378,31 @@ void StateMachine::Process() {
 
         case rdm::discovery::State::kDiscovery: ///< DISCOVERY
             if (discovery_.is_command_running) {
-                response_ = Rdm::Receive(port_index_);
+                // Not finalized                                   Wait for driver
+                // Received bytes                                  Transition to kDub
+                // Reception errors, including error-only activity Transition to kDub
+                // Silence                                         Retry, or transition to kDub when retries are exhausted
 
-                if ((!response_.empty()) || (discovery_.counter == 0)) {
+                if ((timing::Micros() - discovery_.micros) < rdm::discovery::kReceiveTimeOut) {
+                    return;
+                }
+
+                response_ = Rdm::Receive(port_index_, dmx::rdm::rx::Action::kFinalize);
+
+                if (!response_.complete) {
+                    return;
+                }
+
+                if (!response_.data.empty() || response_.HasError() || (discovery_.counter == 0)) {
                     discovery_.is_command_running = false;
+
                     NEW_STATE(rdm::discovery::State::kDub, false);
                     return;
                 }
 
-                if ((timing::Micros() - discovery_.micros) > rdm::discovery::kReceiveTimeOut) {
-                    assert(discovery_.counter > 0);
-                    discovery_.counter--;
-                    message_.Transmit(port_index_);
-                    discovery_.micros = timing::Micros();
-                }
+                discovery_.counter--;
+                message_.Transmit(port_index_, dmx::rdm::rx::Mode::kDiscovery);
+                discovery_.micros = timing::Micros();
 
                 return;
             }
@@ -394,7 +434,7 @@ void StateMachine::Process() {
             message_.SetCc(E120_DISCOVERY_COMMAND);
             message_.SetPid(E120_DISC_UNIQUE_BRANCH);
             message_.SetPd({reinterpret_cast<const uint8_t*>(discovery_.pdl), 2 * rdm::kUidSize});
-            message_.Transmit(port_index_);
+            message_.Transmit(port_index_, dmx::rdm::rx::Mode::kDiscovery);
 
             discovery_.counter = rdm::discovery::kDiscoveryCounter;
             discovery_.micros = timing::Micros();
@@ -438,8 +478,8 @@ void StateMachine::Process() {
 
             response_ = Rdm::Receive(port_index_);
 
-            if (!response_.empty()) {
-                const auto* response = reinterpret_cast<const struct e120::Message*>(response_.data());
+            if (!response_.data.empty()) {
+                const auto* response = reinterpret_cast<const struct e120::Message*>(response_.data.data());
 
                 if ((response->command_class == E120_DISCOVERY_COMMAND_RESPONSE) && (memcmp(discovery_.uid, response->source_uid, rdm::kUidSize) == 0)) {
                     tod_->AddUid(discovery_.uid);
@@ -469,7 +509,7 @@ void StateMachine::Process() {
             break;
 
         case rdm::discovery::State::kDub: ///< DUB
-            if (response_.empty()) {
+            if (response_.data.empty() && !response_.HasError()) {
                 if constexpr (kDebugRdmDiscoveryEnabled) {
                     puts("No responses");
                 }
@@ -529,8 +569,8 @@ void StateMachine::Process() {
 
             response_ = Rdm::Receive(port_index_);
 
-            if ((!response_.empty())) {
-                const auto* response = reinterpret_cast<const struct e120::Message*>(response_.data());
+            if ((!response_.data.empty())) {
+                const auto* response = reinterpret_cast<const struct e120::Message*>(response_.data.data());
 
                 if ((response->command_class != E120_DISCOVERY_COMMAND_RESPONSE) || ((static_cast<uint16_t>((response->param_id[0] << 8) + response->param_id[1])) != E120_DISC_MUTE)) {
                     puts("QUICKFIND invalid response");
@@ -562,47 +602,59 @@ void StateMachine::Process() {
             return;
             break;
 
-        case rdm::discovery::State::kQuickfindDiscovery: ///< QUICKFIND_DISCOVERY
+        case rdm::discovery::State::kQuickfindDiscovery: // QUICKFIND_DISCOVERY
             if (quick_find_discovery_.counter == 0) {
                 quick_find_discovery_.counter = rdm::discovery::kQuikfindDiscoveryCounter;
+
                 quick_find_discovery_.is_command_running = false;
+
                 NEW_STATE(rdm::discovery::State::kDiscovery, true);
                 return;
             }
 
             if (!quick_find_discovery_.is_command_running) {
-                if ((timing::Micros() - message_.TransmitMicros()) < rdm::discovery::kReceiveTimeOut) return;
+                if ((timing::Micros() - message_.TransmitMicros()) < rdm::discovery::kReceiveTimeOut) {
+                    return;
+                }
 
                 message_.SetDstUid(rdm::kUidAll);
                 message_.SetCc(E120_DISCOVERY_COMMAND);
                 message_.SetPid(E120_DISC_UNIQUE_BRANCH);
                 message_.SetPd({reinterpret_cast<const uint8_t*>(discovery_.pdl), 2 * rdm::kUidSize});
-                message_.Transmit(port_index_);
+
+                message_.Transmit(port_index_, dmx::rdm::rx::Mode::kDiscovery);
 
                 quick_find_discovery_.micros = timing::Micros();
                 quick_find_discovery_.is_command_running = true;
-                return;
-            }
-
-            response_ = Rdm::Receive(port_index_);
-
-            if (!response_.empty()) {
-                quick_find_discovery_.counter = rdm::discovery::kQuikfindDiscoveryCounter;
-                quick_find_discovery_.is_command_running = false;
-
-                if (IsValidDiscoveryResponse(quick_find_.uid)) {
-                    NEW_STATE(rdm::discovery::State::kQuickfind, true);
-                } else {
-                    NEW_STATE(rdm::discovery::State::kDub, false);
-                }
 
                 return;
             }
 
-            if ((timing::Micros() - quick_find_discovery_.micros) > rdm::discovery::kReceiveTimeOut) {
+            if ((timing::Micros() - quick_find_discovery_.micros) < rdm::discovery::kReceiveTimeOut) {
+                return;
+            }
+
+            response_ = Rdm::Receive(port_index_, dmx::rdm::rx::Action::kFinalize);
+
+            if (!response_.complete) {
+                return;
+            }
+
+            quick_find_discovery_.is_command_running = false;
+
+            if (response_.data.empty() && !response_.HasError()) {
                 assert(quick_find_discovery_.counter > 0);
+
                 quick_find_discovery_.counter--;
-                quick_find_discovery_.is_command_running = false;
+                return;
+            }
+
+            quick_find_discovery_.counter = rdm::discovery::kQuikfindDiscoveryCounter;
+
+            if (IsValidDiscoveryResponse(quick_find_.uid)) {
+                NEW_STATE(rdm::discovery::State::kQuickfind, true);
+            } else {
+                NEW_STATE(rdm::discovery::State::kDub, false);
             }
 
             return;

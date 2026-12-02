@@ -32,6 +32,7 @@
 
 #include "dmx.h" // IWYU pragma: keep
 #include "e120.h"
+#include "rdm_e120.h"
 #include "rdmconst.h"
 #include "timing.h"
 #include "rdm_message_print.h"
@@ -39,12 +40,12 @@
 
 class Rdm {
    public:
-    static void TransmitRaw(uint32_t port_index, std::span<const uint8_t> rdm_data) {
+    static void TransmitRaw(uint32_t port_index, std::span<const uint8_t> rdm_data, dmx::rdm::rx::Mode mode = dmx::rdm::rx::Mode::kNormal) {
         assert(!rdm_data.empty());
-        Dmx::Get()->RdmTransmit(port_index, rdm_data.data(), rdm_data.size());
+        Dmx::Get()->RdmTransmit(port_index, rdm_data.data(), rdm_data.size(), mode);
     }
 
-    static void Transmit(uint32_t port_index, struct e120::Message& rdm_command) {
+    static void Transmit(uint32_t port_index, struct e120::Message& rdm_command, dmx::rdm::rx::Mode mode = dmx::rdm::rx::Mode::kNormal) {
         assert(port_index < dmx::config::max::kPorts);
 
         auto* data = reinterpret_cast<uint8_t*>(&rdm_command);
@@ -67,7 +68,7 @@ class Rdm {
             rdm::message::Print(kRdmData);
         }
 
-        TransmitRaw(port_index, kRdmData);
+        TransmitRaw(port_index, kRdmData, mode);
 
         s_transaction_number[port_index]++;
     }
@@ -91,8 +92,9 @@ class Rdm {
         Dmx::Get()->RdmTransmitDiscoveryRespondMessage(port_index, rdm_data.data(), rdm_data.size());
     }
 
-    static std::span<const uint8_t> Receive(uint32_t port_index) { return Dmx::Get()->RdmReceive(port_index); }
-    static std::span<const uint8_t> ReceiveTimeOut(uint32_t port_index, uint16_t time_out) { return Dmx::Get()->RdmReceiveTimeOut(port_index, time_out); }
+    [[nodiscard]] static dmx::RdmReceiveResult Receive(uint32_t port_index, dmx::rdm::rx::Action action = dmx::rdm::rx::Action::kPoll) { return Dmx::Get()->RdmReceive(port_index, action); }
+    [[nodiscard]] static dmx::RdmReceiveResult ReceiveTimeOut(uint32_t port_index, uint16_t time_out) { return Dmx::Get()->RdmReceiveTimeOut(port_index, time_out); }
+    [[nodiscard]] static bool ReceiveRelease(uint32_t port_index) { return Dmx::Get()->RdmReceiveRelease(port_index); }
 
    private:
     static uint8_t s_transaction_number[dmx::config::max::kPorts];

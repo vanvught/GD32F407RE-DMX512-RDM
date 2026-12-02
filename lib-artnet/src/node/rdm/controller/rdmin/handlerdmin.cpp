@@ -50,8 +50,10 @@ void ArtNetNode::HandleRdmIn() {
                 continue;
             }
 
-            const auto kRdmData = Rdm::Receive(port_index);
-            if (!kRdmData.empty()) {
+            const auto kResult = Rdm::Receive(port_index);
+            const auto kRdmData = kResult.data;
+            
+            if (kResult.complete && !kResult.HasError() && !kRdmData.empty()) {
                 if (rdm_controller_.RdmReceive(port_index, kRdmData.data())) {
                     art_rdm->op_code = static_cast<uint16_t>(artnet::OpCodes::kOpRdm);
                     art_rdm->rdm_version = 0x01;
@@ -75,8 +77,10 @@ void ArtNetNode::HandleRdmIn() {
             }
         } else if (node_.port[port_index].direction == dmxnode::Direction::kOutput) {
             if (output_port_[port_index].rdm_destination_ip != 0) {
-                const auto kRdmData = Rdm::Receive(port_index);
-                if (!kRdmData.empty()) {
+              const auto kResult = Rdm::Receive(port_index);
+              const auto kRdmData = kResult.data;
+
+              if (kResult.complete && !kResult.HasError() && !kRdmData.empty()) {
                     art_rdm->op_code = static_cast<uint16_t>(artnet::OpCodes::kOpRdm);
                     art_rdm->rdm_version = 0x01;
                     art_rdm->net = node_.port[port_index].net_switch;

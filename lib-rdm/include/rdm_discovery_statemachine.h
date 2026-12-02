@@ -28,10 +28,11 @@
 
 #include <cstdint>
 #include <algorithm>
-#include <span>
+
 
 #include "rdm_message.h"
 #include "rdm_tod.h"
+#include "dmx.h"
 
 namespace rdm::discovery {
 inline constexpr uint32_t kReceiveTimeOut = 5800;
@@ -100,7 +101,7 @@ class StateMachine {
     void NewState(rdm::discovery::State state, bool do_state_late_response, uint32_t line);
 
     rdm::Message message_;
-    std::span<const uint8_t> response_;
+    dmx::RdmReceiveResult response_{};
     uint8_t uid_[rdm::kUidSize];
     uint32_t port_index_{0};
     rdm::Tod* tod_{nullptr};
