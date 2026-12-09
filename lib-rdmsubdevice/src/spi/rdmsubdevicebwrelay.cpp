@@ -28,41 +28,39 @@
 #include "spi/rdmsubdevicebwrelay.h"
 #include "bwspirelay.h"
 #include "rdm_subdevice.h"
+#include "rdm_personality.h"
 
 namespace {
 constexpr uint32_t kDmxFootprint = 2;
+
+rdm::Personality personality("Relays", kDmxFootprint);
+std::array<rdm::Personality*, 1> personalities{&personality};
 } // namespace
 
-RDMSubDeviceBwRelay::RDMSubDeviceBwRelay(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz) :
-	rdm::SubDevice("bw_spi_relay", dmx_start_address), bw_spi_relay_(chip_select, device_address)
-{
-	SetDmxFootprint(kDmxFootprint);
-  
-  rdm::Personality personality(rdm::Personality("Relays", kDmxFootprint));
-  std::array<rdm::Personality*, 1> personalities{&personality};
-
-  SetPersonalities(personalities.data(), personalities.size());
-
+RDMSubDeviceBwRelay::RDMSubDeviceBwRelay(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz)
+    : rdm::SubDevice("bw_spi_relay", dmx_start_address), bw_spi_relay_(chip_select, device_address) {
+    SetDmxFootprint(kDmxFootprint);
+    SetPersonalities(personalities.data(), personalities.size());
 }
 
-void RDMSubDeviceBwRelay::Data(const uint8_t* pData, uint32_t nLength) {
-	uint8_t nData = 0;
-	const uint32_t dmx_start_address = GetDmxStartAddress();
+void RDMSubDeviceBwRelay::Data(const uint8_t* pData, uint32_t length) {
+    uint8_t nData = 0;
+    const uint32_t kDmxStartAddress = GetDmxStartAddress();
 
-	for (uint32_t i = (dmx_start_address - 1), j = 0; (i < nLength) && (j < kDmxFootprint); i++, j++) {
-		if ((pData[i] & 0x80) != 0) {	// 0-127 is off, 128-255 is on
-			nData = static_cast<uint8_t>(nData | (1U << j));
-		}
-	}
+    for (uint32_t i = (kDmxStartAddress - 1), j = 0; (i < length) && (j < kDmxFootprint); i++, j++) {
+        if ((pData[i] & 0x80) != 0) { // 0-127 is off, 128-255 is on
+            nData = static_cast<uint8_t>(nData | (1U << j));
+        }
+    }
 
-	if (data_ != nData) {
-		bw_spi_relay_.Output(nData);
-		data_ = nData;
-	}
+    if (data_ != nData) {
+        bw_spi_relay_.Output(nData);
+        data_ = nData;
+    }
 }
 
 void RDMSubDeviceBwRelay::UpdateEvent(rdm::SubDeviceUpdateEvent update_event) {
-	if (update_event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
-		Stop();
-	}
+    if (update_event == rdm::kRdmSubdeviceUpdateEventDmxStartaddress) {
+        Stop();
+    }
 }

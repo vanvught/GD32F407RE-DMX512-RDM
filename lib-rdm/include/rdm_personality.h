@@ -37,7 +37,7 @@ namespace personality {
 inline constexpr auto kDescriptionMaxLength = 32U;
 } // namespace personality
 
-class Personality  {
+class Personality {
    public:
     Personality(const char* description, DmxNodeOutputType* output_type) noexcept {
         assert(description != nullptr);
@@ -52,7 +52,7 @@ class Personality  {
         SetDescription(description);
     }
 
-    Personality(const char* description, uint16_t slots) : slots_(slots) {
+    Personality(const char* description, uint16_t slots) noexcept : slots_(slots) {
         DEBUG_ENTRY();
         assert(description != nullptr);
 
@@ -65,7 +65,7 @@ class Personality  {
 
     [[nodiscard]] DmxNodeOutputType* GetDmxNodeOutputType() const { return dmxnode_output_type_; }
 
-    void SetDescription(const char* description) {
+    void SetDescription(const char* description) noexcept {
         assert(description != nullptr);
 
         description_length_ = 0;
@@ -85,7 +85,7 @@ class Personality  {
 
     [[nodiscard]] uint8_t GetDescriptionLength() const { return static_cast<uint8_t>(description_length_); }
 
-    void DescriptionCopyTo(char* p, uint8_t& length) {
+    void DescriptionCopyTo(char* p, uint8_t& length) noexcept {
         assert(p != nullptr);
 
         const auto* src = description_;

@@ -28,18 +28,18 @@
 #include "spi/rdmsubdevicebwdimmer.h"
 #include "bwspidimmer.h"
 #include "rdm_subdevice.h"
+#include "rdm_personality.h"
 
 namespace {
 constexpr uint32_t kDmxFootprint = 1;
+
+rdm::Personality personality("Dimmer", kDmxFootprint);
+std::array<rdm::Personality*, 1> personalities{&personality};
 } // namespace
 
 RDMSubDeviceBwDimmer::RDMSubDeviceBwDimmer(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz)
     : rdm::SubDevice("bw_spi_dimmer", dmx_start_address), spi_dimmer_(chip_select, device_address) {
     SetDmxFootprint(kDmxFootprint);
-
-    rdm::Personality personality(rdm::Personality("Dimmer", kDmxFootprint));
-    std::array<rdm::Personality*, 1> personalities{&personality};
-
     SetPersonalities(personalities.data(), personalities.size());
 }
 

@@ -28,18 +28,17 @@
 #include "spi/rdmsubdevicebw7fets.h"
 #include "bwspi7fets.h"
 #include "rdm_subdevice.h"
+#include "rdm_personality.h"
 
 namespace {
 constexpr uint32_t kDmxFootprint = 7;
+rdm::Personality personality{"Digital output 7-lines", kDmxFootprint};
+std::array<rdm::Personality*, 1> personalities{&personality};
 } // namespace
 
 RDMSubDeviceBw7fets::RDMSubDeviceBw7fets(uint16_t dmx_start_address, char chip_select, uint8_t device_address, [[maybe_unused]] uint32_t spi_speed_hz)
     : rdm::SubDevice("bw_spi_7fets", dmx_start_address), spi7fets_(chip_select, device_address) {
     SetDmxFootprint(kDmxFootprint);
-
-    rdm::Personality personality(rdm::Personality("Digital output 7-lines", kDmxFootprint));
-    std::array<rdm::Personality*, 1> personalities{&personality};
-
     SetPersonalities(personalities.data(), personalities.size());
 }
 

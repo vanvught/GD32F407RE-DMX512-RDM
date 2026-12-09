@@ -57,7 +57,7 @@
 #include "network_udp.h"
 #include "network_iface.h"
 #include "network_config.h"
-#include "board.h"
+#include "panelled.h"
 #ifndef DISABLE_RTC
 #include "hwclock.h"
 #endif // DISABLE_RTC

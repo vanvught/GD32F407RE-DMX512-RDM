@@ -32,17 +32,17 @@
 
 #include "spi/rdmsubdevicemcp4902.h"
 #include "mcp49x2.h"
+#include "rdm_personality.h"
 
 namespace {
 constexpr uint32_t kDmxFootprint = 2;
+
+rdm::Personality personality("Analog output 2-lines", kDmxFootprint);
+std::array<rdm::Personality*, 1> personalities{&personality};
 } // namespace
 
 RDMSubDeviceMCP4902::RDMSubDeviceMCP4902(uint16_t dmx_start_address, char chip_select, [[maybe_unused]] uint8_t device_address, uint32_t spi_speed_hz) : rdm::SubDevice("mcp4902", dmx_start_address), mcp4902_(chip_select, spi_speed_hz) {
     SetDmxFootprint(kDmxFootprint);
-    
-    rdm::Personality personality(rdm::Personality("Analog output 2-lines", kDmxFootprint));
-    std::array<rdm::Personality*, 1> personalities{&personality};
-
     SetPersonalities(personalities.data(), personalities.size());
 }
 

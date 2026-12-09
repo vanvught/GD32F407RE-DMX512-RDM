@@ -27,19 +27,18 @@
 
 #include "spi/rdmsubdevicemcp23s17.h"
 #include "mcp23s17.h"
+#include "rdm_personality.h"
 
 namespace {
 constexpr uint32_t kDmxFootprint = 16;
+
+rdm::Personality personality("Digital output 16-lines", kDmxFootprint);
+std::array<rdm::Personality*, 1> personalities{&personality};
 } // namespace
 
 RDMSubDeviceMCP23S17::RDMSubDeviceMCP23S17(uint16_t dmx_start_address, char chip_select, uint8_t device_address, uint32_t spi_speed_hz) : rdm::SubDevice("mcp23s17", dmx_start_address), mcp23_s17_(chip_select, spi_speed_hz, device_address) {
     SetDmxFootprint(kDmxFootprint);
-    
-    rdm::Personality personality(rdm::Personality("Digital output 16-lines", kDmxFootprint));
-    std::array<rdm::Personality*, 1> personalities{&personality};
-
     SetPersonalities(personalities.data(), personalities.size());
-
 }
 
 void RDMSubDeviceMCP23S17::Data(const uint8_t* data, uint32_t length) {
@@ -48,7 +47,7 @@ void RDMSubDeviceMCP23S17::Data(const uint8_t* data, uint32_t length) {
 
     for (uint32_t i = (kDmxStartAddress - 1), j = 0; (i < length) && (j < kDmxFootprint); i++, j++) {
         if ((data[i] & 0x80) != 0) { // 0-127 is off, 128-255 is on
-            d = static_cast<uint8_t>(d | (1U << i));
+            d = static_cast<uint16_t>(d | (1U << j));
         }
     }
 

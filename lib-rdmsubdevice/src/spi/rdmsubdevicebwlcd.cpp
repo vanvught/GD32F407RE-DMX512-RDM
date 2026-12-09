@@ -30,23 +30,21 @@
 #include "bwspilcd.h"
 #include "common/utils/utils_hex.h"
 #include "rdm_subdevice.h"
+#include "rdm_personality.h"
 
 namespace {
 constexpr uint32_t kDmxFootprint = 4;
 constexpr char kLine[bw::lcd::max_characters + 1] = "--- --- --- --- ";
-} // namespace
 
-// static RdmPersonality* rdm_personalities[] = {new RdmPersonality("LCD 4-slots H", kDmxFootprint), new RdmPersonality("LCD 4-slots D", kDmxFootprint), new RdmPersonality("LCD 4-slots %%", kDmxFootprint)};
+rdm::Personality personality_h("LCD 4-slots H", kDmxFootprint);
+rdm::Personality personality_d("LCD 4-slots D", kDmxFootprint);
+rdm::Personality personality_p("LCD 4-slots %%", kDmxFootprint);
+
+std::array<rdm::Personality*, 3> personalities{&personality_h, &personality_d, &personality_p};
+} // namespace
 
 RDMSubDeviceBwLcd::RDMSubDeviceBwLcd(uint16_t start_address, char chip_select, uint8_t spi_address, [[maybe_unused]] uint32_t speed) : rdm::SubDevice("bw_spi_lcd", start_address), bw_spi_lcd_(chip_select, spi_address) {
     SetDmxFootprint(kDmxFootprint);
-
-    rdm::Personality personality_h(rdm::Personality("LCD 4-slots H", kDmxFootprint));
-    rdm::Personality personality_d(rdm::Personality("LCD 4-slots D", kDmxFootprint));
-    rdm::Personality personality_p(rdm::Personality("LCD 4-slots %%", kDmxFootprint));
-
-    std::array<rdm::Personality*, 3> personalities{&personality_h, &personality_d, &personality_p};
-
     SetPersonalities(personalities.data(), personalities.size());
 
     memset(text_, ' ', sizeof(text_));
@@ -197,7 +195,9 @@ void RDMSubDeviceBwLcd::DataPct(const uint8_t* data, uint32_t length) {
         unsigned offset = j * 4;
         text_[offset] = ' ';
         text_[offset + 1] = ' ';
-        const auto kPct = static_cast<uint16_t>((data[j] / 255) * 100);
+
+        const auto kPct = static_cast<uint16_t>((data[j] * 100U) / 255U);
+
         itoaBase10(kPct, &text_[offset]);
     }
 

@@ -149,11 +149,11 @@ using DmxNodeOutputType = DmxSend;
 #elifdef DMXNODE_OUTPUT_RDM_PIXEL
 #include "dmxnodeoutputrdmpixel.h"
 using DmxNodeOutputType = DmxNodeOutputRdmPixel;
-#elif defined(OUTPUT_DMX_ARTNET)
+#elifdef OUTPUT_DMX_ARTNET
 using DmxNodeOutputType = ArtNetOutput;
-#elif defined(OUTPUT_DMX_MONITOR)
+#elifdef OUTPUT_DMX_MONITOR
 using DmxNodeOutputType = DmxMonitor;
-#elif defined(OUTPUT_DMX_PIXEL)
+#elifdef OUTPUT_DMX_PIXEL
 using DmxNodeOutputType = PixelDmx;
 #elif defined(OUTPUT_DMX_PIXEL_MULTI)
 using DmxNodeOutputType = PixelDmxMulti;
