@@ -1,5 +1,5 @@
 /**
- * @file e131bridge.h
+ * @file e131node.h
  */
 /* Copyright (C) 2016-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131BRIDGE_H_
-#define E131BRIDGE_H_
+#ifndef E131NODE_H_
+#define E131NODE_H_
 
 #include <cstdint>
 
@@ -117,18 +117,18 @@ struct InputPort {
 };
 } // namespace e131bridge
 
-class E131Bridge
+class E131Node
 #ifdef NODE_RDMNET_LLRP_ONLY
     : LLRPDevice
 #endif // NODE_RDMNET_LLRP_ONLY
 {
    public:
-    E131Bridge();
-    E131Bridge(const E131Bridge&) = delete;
-    E131Bridge(E131Bridge&&) = delete;
-    E131Bridge& operator=(const E131Bridge&) = delete;
-    E131Bridge& operator=(E131Bridge&&) = delete;
-    ~E131Bridge() = default;
+    E131Node();
+    E131Node(const E131Node&) = delete;
+    E131Node(E131Node&&) = delete;
+    E131Node& operator=(const E131Node&) = delete;
+    E131Node& operator=(E131Node&&) = delete;
+    ~E131Node() = default;
 
     void SetOutput(DmxNodeOutputType* dmx_node_output_type);
     [[nodiscard]] DmxNodeOutputType* GetOutput() const;
@@ -208,7 +208,7 @@ class E131Bridge
 
     void static StaticCallbackFunctionUdp(const uint8_t* buffer, uint32_t size, uint32_t from_ip, uint16_t from_port) { s_this->InputUdp(buffer, size, from_ip, from_port); }
 
-    static E131Bridge* Get() { return s_this; }
+    static E131Node* Get() { return s_this; }
 
    private:
     void InputUdp(const uint8_t* buffer, uint32_t size, uint32_t from_ip, uint16_t from_port);
@@ -267,18 +267,18 @@ class E131Bridge
     TimerHandle_t timer_handle_send_discovery_packet_{-1};
 #endif // E131_HAVE_DMXIN
 
-    static inline E131Bridge* s_this;
+    static inline E131Node* s_this;
 };
 
-inline void E131Bridge::SetOutput(DmxNodeOutputType* dmx_node_output_type) {
+inline void E131Node::SetOutput(DmxNodeOutputType* dmx_node_output_type) {
     dmxnode_output_type_ = dmx_node_output_type;
 }
 
-inline DmxNodeOutputType* E131Bridge::GetOutput() const {
+inline DmxNodeOutputType* E131Node::GetOutput() const {
     return dmxnode_output_type_;
 }
 
-inline void E131Bridge::SetLongName(const char* long_name) {
+inline void E131Node::SetLongName(const char* long_name) {
     if (long_name == nullptr) {
         GetLongNameDefault(node_name_);
     } else {
@@ -288,32 +288,32 @@ inline void E131Bridge::SetLongName(const char* long_name) {
     node_name_[dmxnode::kNodeNameLength - 1] = '\0';
 }
 
-inline const char* E131Bridge::GetLongName() {
+inline const char* E131Node::GetLongName() {
     return node_name_;
 }
 
-inline void E131Bridge::SetShortName(uint32_t port_index, const char* name) {
+inline void E131Node::SetShortName(uint32_t port_index, const char* name) {
     DmxNode::Instance().SetShortName(port_index, name);
 }
 
-inline const char* E131Bridge::GetShortName(uint32_t port_index) const {
+inline const char* E131Node::GetShortName(uint32_t port_index) const {
     return DmxNode::Instance().GetPortName(port_index);
 }
 
-inline bool E131Bridge::GetDisableMergeTimeout() const {
+inline bool E131Node::GetDisableMergeTimeout() const {
     return state_.disable_merge_timeout;
 }
 
-inline dmxnode::FailSafe E131Bridge::GetFailSafe() const {
+inline dmxnode::FailSafe E131Node::GetFailSafe() const {
     return state_.failsafe;
 }
 
-inline uint16_t E131Bridge::GetUniverse(uint32_t port_index) const {
+inline uint16_t E131Node::GetUniverse(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return bridge_.port[port_index].universe;
 }
 
-inline bool E131Bridge::GetUniverse(uint32_t port_index, uint16_t& universe, dmxnode::Direction port_direction) const {
+inline bool E131Node::GetUniverse(uint32_t port_index, uint16_t& universe, dmxnode::Direction port_direction) const {
     assert(port_index < dmxnode::kMaxPorts);
     if (port_direction == dmxnode::Direction::kDisable) {
         return false;
@@ -322,32 +322,32 @@ inline bool E131Bridge::GetUniverse(uint32_t port_index, uint16_t& universe, dmx
     return bridge_.port[port_index].direction == port_direction;
 }
 
-inline dmxnode::Direction E131Bridge::GetDirection(uint32_t port_index) const {
+inline dmxnode::Direction E131Node::GetDirection(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return bridge_.port[port_index].direction;
 }
 
-inline void E131Bridge::SetUniverse(uint32_t port_index, dmxnode::Direction port_direction, uint16_t universe) {
+inline void E131Node::SetUniverse(uint32_t port_index, dmxnode::Direction port_direction, uint16_t universe) {
     SetUniverse(port_index, universe);
     SetDirection(port_index, port_direction);
 }
 
-inline void E131Bridge::SetMergeMode(uint32_t port_index, dmxnode::MergeMode merge_mode) {
+inline void E131Node::SetMergeMode(uint32_t port_index, dmxnode::MergeMode merge_mode) {
     assert(port_index < dmxnode::kMaxPorts);
     output_port_[port_index].merge_mode = merge_mode;
 }
 
-inline dmxnode::MergeMode E131Bridge::GetMergeMode(uint32_t port_index) const {
+inline dmxnode::MergeMode E131Node::GetMergeMode(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return output_port_[port_index].merge_mode;
 }
 
-inline dmxnode::Direction E131Bridge::PortDirection(uint32_t port_index) const {
+inline dmxnode::Direction E131Node::PortDirection(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return bridge_.port[port_index].direction;
 }
 
-inline bool E131Bridge::GetOutputPort(uint16_t universe, uint32_t& port_index) {
+inline bool E131Node::GetOutputPort(uint16_t universe, uint32_t& port_index) {
     for (port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
         if (bridge_.port[port_index].direction != dmxnode::Direction::kOutput) {
             continue;
@@ -360,7 +360,7 @@ inline bool E131Bridge::GetOutputPort(uint16_t universe, uint32_t& port_index) {
 }
 
 #ifdef OUTPUT_HAVE_STYLESWITCH
-inline void E131Bridge::SetOutputStyle(uint32_t port_index, dmxnode::OutputStyle output_style) {
+inline void E131Node::SetOutputStyle(uint32_t port_index, dmxnode::OutputStyle output_style) {
     assert(port_index < dmxnode::kMaxPorts);
 
     if (dmxnode_output_type_ != nullptr) {
@@ -371,43 +371,43 @@ inline void E131Bridge::SetOutputStyle(uint32_t port_index, dmxnode::OutputStyle
     output_port_[port_index].output_style = output_style;
 }
 
-inline dmxnode::OutputStyle E131Bridge::GetOutputStyle(uint32_t port_index) const {
+inline dmxnode::OutputStyle E131Node::GetOutputStyle(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return output_port_[port_index].output_style;
 }
 #endif // OUTPUT_HAVE_STYLESWITCH
 
-inline void E131Bridge::SetPriority(uint32_t port_index, uint8_t priority) {
+inline void E131Node::SetPriority(uint32_t port_index, uint8_t priority) {
     assert(port_index < dmxnode::kMaxPorts);
     if ((priority >= e131::priority::kLowest) && (priority <= e131::priority::kHighest)) {
         input_port_[port_index].priority = priority;
     }
 }
 
-inline uint8_t E131Bridge::GetPriority(uint32_t port_index) const {
+inline uint8_t E131Node::GetPriority(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return input_port_[port_index].priority;
 }
 
-inline uint32_t E131Bridge::GetActiveOutputPorts() const {
+inline uint32_t E131Node::GetActiveOutputPorts() const {
     return state_.enabled_output_ports;
 }
 
-inline uint32_t E131Bridge::GetActiveInputPorts() const {
+inline uint32_t E131Node::GetActiveInputPorts() const {
     return state_.enabled_input_ports;
 }
 
-inline bool E131Bridge::IsTransmitting(uint32_t port_index) const {
+inline bool E131Node::IsTransmitting(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return output_port_[port_index].is_transmitting;
 }
 
-inline bool E131Bridge::IsMerging(uint32_t port_index) const {
+inline bool E131Node::IsMerging(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
     return output_port_[port_index].is_merging;
 }
 
-inline bool E131Bridge::IsStatusChanged() {
+inline bool E131Node::IsStatusChanged() {
     if (state_.is_changed) {
         state_.is_changed = false;
         return true;
@@ -416,32 +416,32 @@ inline bool E131Bridge::IsStatusChanged() {
     return false;
 }
 
-inline void E131Bridge::SetEnableDataIndicator(bool enable) {
+inline void E131Node::SetEnableDataIndicator(bool enable) {
     enable_data_indicator_ = enable;
 }
 
-inline bool E131Bridge::GetEnableDataIndicator() const {
+inline bool E131Node::GetEnableDataIndicator() const {
     return enable_data_indicator_;
 }
 
-inline void E131Bridge::SetDisableSynchronize(bool disable_synchronize) {
+inline void E131Node::SetDisableSynchronize(bool disable_synchronize) {
     state_.disable_synchronize = disable_synchronize;
 }
 
-inline bool E131Bridge::GetDisableSynchronize() const {
+inline bool E131Node::GetDisableSynchronize() const {
     return state_.disable_synchronize;
 }
 
-inline void E131Bridge::SetInputDisabled(uint32_t port_index, bool disable) {
+inline void E131Node::SetInputDisabled(uint32_t port_index, bool disable) {
     assert(port_index < dmxnode::kMaxPorts);
     input_port_[port_index].is_disabled = disable;
 }
 
-inline bool E131Bridge::GetInputDisabled(uint32_t port_index) const {
+inline bool E131Node::GetInputDisabled(uint32_t port_index) const {
     return input_port_[port_index].is_disabled;
 }
 
-inline void E131Bridge::Clear(uint32_t port_index) {
+inline void E131Node::Clear(uint32_t port_index) {
     assert(port_index < dmxnode::kMaxPorts);
 
     dmxnode::Data::Clear(port_index);
@@ -456,23 +456,23 @@ inline void E131Bridge::Clear(uint32_t port_index) {
 }
 
 #if defined(E131_HAVE_DMXIN) || defined(NODE_SHOWFILE)
-inline void E131Bridge::SetSourceName(const char* source_name) {
+inline void E131Node::SetSourceName(const char* source_name) {
     assert(source_name != nullptr);
     strncpy(source_name_, source_name, e131::kSourceNameLength - 1);
     source_name_[e131::kSourceNameLength - 1] = '\0';
 }
 
-inline const char* E131Bridge::GetSourceName() const {
+inline const char* E131Node::GetSourceName() const {
     return source_name_;
 }
 
-inline const uint8_t* E131Bridge::GetCid() const {
+inline const uint8_t* E131Node::GetCid() const {
     return cid_;
 }
 #endif // defined(E131_HAVE_DMXIN) || defined(NODE_SHOWFILE)
 
 #if defined(NODE_SHOWFILE) && defined(CONFIG_SHOWFILE_PROTOCOL_NODE_E131)
-inline void E131Bridge::HandleShowFile(const e131::DataPacket* pE131DataPacket) {
+inline void E131Node::HandleShowFile(const e131::DataPacket* pE131DataPacket) {
     packet_millis_ = timing::Millis();
     ip_address_from_ = network::GetPrimaryIp();
     receive_buffer_ = reinterpret_cast<uint8_t*>(const_cast<e131::DataPacket*>(pE131DataPacket));
@@ -481,7 +481,7 @@ inline void E131Bridge::HandleShowFile(const e131::DataPacket* pE131DataPacket) 
 
 #endif // defined(NODE_SHOWFILE) && defined(CONFIG_SHOWFILE_PROTOCOL_NODE_E131)
 
-inline void E131Bridge::Run() {
+inline void E131Node::Run() {
 #ifdef E131_HAVE_DMXIN
     HandleDmxIn();
 #endif // E131_HAVE_DMXIN
@@ -511,4 +511,4 @@ inline void E131Bridge::Run() {
     }
 }
 
-#endif // E131BRIDGE_H_
+#endif // E131NODE_H_

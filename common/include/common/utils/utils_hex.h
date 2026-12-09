@@ -61,28 +61,28 @@ char* ToString(char (&string)[N + 1], uint32_t value) {
     return string;
 }
 
-template <size_t N>
-char* ToStringLower(char (&s)[N + 1], uint32_t v) {
-    return ToString<Case::kLower, N>(s, v);
+template <size_t kN>
+char* ToStringLower(char (&s)[kN + 1], uint32_t v) {
+    return ToString<Case::kLower, kN>(s, v);
 }
 
-template <size_t N>
-char* ToStringUpper(char (&s)[N + 1], uint32_t v) {
-    return ToString<Case::kUpper, N>(s, v);
+template <size_t kN>
+char* ToStringUpper(char (&s)[kN + 1], uint32_t v) {
+    return ToString<Case::kUpper, kN>(s, v);
 }
 
 constexpr uint8_t FromChar(char c) {
     return (c >= '0' && c <= '9') ? static_cast<uint8_t>(c - '0') : (c >= 'a' && c <= 'f') ? static_cast<uint8_t>(c - 'a' + 10) : (c >= 'A' && c <= 'F') ? static_cast<uint8_t>(c - 'A' + 10) : 0xFF; // Invalid
 }
 
-template <size_t N>
-constexpr uint32_t FromHex(const char (&string)[N]) {
-    static_assert(N > 1, "Hex string must not be empty (must include \\0)");
-    static_assert(N <= 9, "Too many hex digits for uint32_t");
-    assert(string[N - 1] == '\0');
+template <size_t kN>
+constexpr uint32_t FromHex(const char (&string)[kN]) {
+    static_assert(kN > 1, "Hex string must not be empty (must include \\0)");
+    static_assert(kN <= 9, "Too many hex digits for uint32_t");
+    assert(string[kN - 1] == '\0');
 
     uint32_t result = 0;
-    for (size_t i = 0; i < N - 1; ++i) {
+    for (size_t i = 0; i < kN - 1; ++i) {
         const uint8_t kNibble = FromChar(string[i]);
         if (kNibble == 0xFF) {
             assert(false && "Invalid hex digit");

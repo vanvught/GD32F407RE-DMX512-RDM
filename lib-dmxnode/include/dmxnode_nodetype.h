@@ -76,8 +76,8 @@ using DmxNodeNodeType = ArtNetNode;
 #if defined(NODE_E131) || defined(NODE_E131_MULTI)
 #define DMXNODE_TYPE_E131
 #define DMXNODE_NODETYPE_DEFINED
-#include "e131bridge.h"
-using DmxNodeNodeType = E131Bridge;
+#include "e131node.h"
+using DmxNodeNodeType = E131Node;
 #endif // defined(NODE_E131) || defined(NODE_E131_MULTI)
 
 #ifdef NODE_DDP_DISPLAY

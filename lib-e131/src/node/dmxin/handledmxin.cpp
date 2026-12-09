@@ -26,33 +26,33 @@
 #include <cstring>
 
 #include "e131.h"
-#include "e131bridge.h"
+#include "e131node.h"
 #include "e117.h"
 #include "dmx.h" // IWYU pragma: keep
 #include "network_udp.h"
 
-void E131Bridge::FillDataPacket() {
+void E131Node::FillDataPacket() {
     // Root Layer (See Section 5)
-    e131_data_packet_.root_layer.pre_amble_size = __builtin_bswap16(0x0010);
-    e131_data_packet_.root_layer.post_amble_size = __builtin_bswap16(0x0000);
+    e131_data_packet_.root_layer.pre_amble_size = std::byteswap<uint16_t>(0x0010);
+    e131_data_packet_.root_layer.post_amble_size = std::byteswap<uint16_t>(0x0000);
     memcpy(e131_data_packet_.root_layer.acn_packet_identifier, e117::kAcnPacketIdentifier, e117::kAcnPacketIdentifierLength);
-    e131_data_packet_.root_layer.vector = __builtin_bswap32(e131::vector::root::kData);
+    e131_data_packet_.root_layer.vector = std::byteswap<uint32_t>(e131::vector::root::kData);
     memcpy(e131_data_packet_.root_layer.cid, cid_, e117::kCidLength);
     // E1.31 Framing Layer (See Section 6)
-    e131_data_packet_.frame_layer.vector = __builtin_bswap32(e131::vector::data::kPacket);
+    e131_data_packet_.frame_layer.vector = std::byteswap<uint32_t>(e131::vector::data::kPacket);
     memcpy(e131_data_packet_.frame_layer.source_name, source_name_, e131::kSourceNameLength);
-    e131_data_packet_.frame_layer.synchronization_address = __builtin_bswap16(0); // Currently not supported
+    e131_data_packet_.frame_layer.synchronization_address = std::byteswap<uint16_t>(0); // Currently not supported
     e131_data_packet_.frame_layer.options = 0;
     // Data DMP Layer
     e131_data_packet_.dmp_layer.vector = e131::vector::dmp::kSetProperty;
     e131_data_packet_.dmp_layer.type = 0xa1;
-    e131_data_packet_.dmp_layer.first_address_property = __builtin_bswap16(0x0000);
-    e131_data_packet_.dmp_layer.address_increment = __builtin_bswap16(0x0001);
+    e131_data_packet_.dmp_layer.first_address_property = std::byteswap<uint16_t>(0x0000);
+    e131_data_packet_.dmp_layer.address_increment = std::byteswap<uint16_t>(0x0001);
 }
 
 static uint32_t s_receiving_mask = 0;
 
-void E131Bridge::HandleDmxIn() {
+void E131Node::HandleDmxIn() {
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
         if ((bridge_.port[port_index].direction == dmxnode::Direction::kInput) && (!input_port_[port_index].is_disabled)) {
             const auto* const kDataChanged = reinterpret_cast<const struct Data*>(Dmx::Get()->GetDmxChanged(port_index));
@@ -60,16 +60,16 @@ void E131Bridge::HandleDmxIn() {
             if (kDataChanged != nullptr) {
                 // Root Layer (See Section 5)
                 const auto kLength = (1U + kDataChanged->statistics.slots_in_packet); // Add 1 for SC
-                e131_data_packet_.root_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataRootLayerLength(kLength))));
+                e131_data_packet_.root_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataRootLayerLength(kLength))));
                 // E1.31 Framing Layer (See Section 6)
-                e131_data_packet_.frame_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataFrameLayerLength(kLength))));
+                e131_data_packet_.frame_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataFrameLayerLength(kLength))));
                 e131_data_packet_.frame_layer.priority = input_port_[port_index].priority;
                 e131_data_packet_.frame_layer.sequence_number = input_port_[port_index].sequence_number++;
-                e131_data_packet_.frame_layer.universe = __builtin_bswap16(bridge_.port[port_index].universe);
+                e131_data_packet_.frame_layer.universe = std::byteswap<uint16_t>(bridge_.port[port_index].universe);
                 // Data Layer
-                e131_data_packet_.dmp_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataLayerLength(kLength))));
+                e131_data_packet_.dmp_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataLayerLength(kLength))));
                 memcpy(e131_data_packet_.dmp_layer.property_values, kDataChanged, kLength);
-                e131_data_packet_.dmp_layer.property_value_count = __builtin_bswap16(static_cast<uint16_t>(kLength));
+                e131_data_packet_.dmp_layer.property_value_count = std::byteswap<uint16_t>(static_cast<uint16_t>(kLength));
 
                 network::udp::Send(handle_, reinterpret_cast<const uint8_t*>(&e131_data_packet_), e131::DataPacketSize(kLength), input_port_[port_index].multicast_ip, e131::kUdpPort);
 
@@ -112,16 +112,16 @@ void E131Bridge::HandleDmxIn() {
                     const auto* const kDataCurrent = reinterpret_cast<const struct Data*>(Dmx::Get()->GetDmxCurrentData(port_index));
                     // Root Layer (See Section 5)
                     const auto kLength = (1U + kDataCurrent->statistics.slots_in_packet); // Add 1 for SC
-                    e131_data_packet_.root_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataRootLayerLength(kLength))));
+                    e131_data_packet_.root_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataRootLayerLength(kLength))));
                     // E1.31 Framing Layer (See Section 6)
-                    e131_data_packet_.frame_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataFrameLayerLength(kLength))));
+                    e131_data_packet_.frame_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataFrameLayerLength(kLength))));
                     e131_data_packet_.frame_layer.priority = input_port_[port_index].priority;
                     e131_data_packet_.frame_layer.sequence_number = input_port_[port_index].sequence_number++;
-                    e131_data_packet_.frame_layer.universe = __builtin_bswap16(bridge_.port[port_index].universe);
+                    e131_data_packet_.frame_layer.universe = std::byteswap<uint16_t>(bridge_.port[port_index].universe);
                     // Data Layer
-                    e131_data_packet_.dmp_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataLayerLength(kLength))));
+                    e131_data_packet_.dmp_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataLayerLength(kLength))));
                     memcpy(e131_data_packet_.dmp_layer.property_values, kDataCurrent, kLength);
-                    e131_data_packet_.dmp_layer.property_value_count = __builtin_bswap16(static_cast<uint16_t>(kLength));
+                    e131_data_packet_.dmp_layer.property_value_count = std::byteswap<uint16_t>(static_cast<uint16_t>(kLength));
 
                     network::udp::Send(handle_, reinterpret_cast<const uint8_t*>(&e131_data_packet_), e131::DataPacketSize(kLength), input_port_[port_index].multicast_ip, e131::kUdpPort);
 

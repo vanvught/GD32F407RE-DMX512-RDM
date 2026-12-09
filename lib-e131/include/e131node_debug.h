@@ -1,5 +1,5 @@
 /**
- * @file e131bridge_debug.h
+ * @file e131node_debug.h
  *
  */
 /* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,40 +23,38 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131BRIDGE_DEBUG_H_
-#define E131BRIDGE_DEBUG_H_
+#ifndef E131NODE_DEBUG_H_
+#define E131NODE_DEBUG_H_
 
 namespace e131 {
 inline constexpr bool kDebugEnabled =
-#ifdef DEBUG_ARTNET
+#ifdef DEBUG_E131NODE
     true;
 #else
     false;
-#endif
+#endif // DEBUG_E131NODE
 } // namespace e131
 
 #include "firmware/debug/debug_debug.h" // IWYU pragma: keep
 
-#ifdef DEBUG_E131BRIDGE
-inline constexpr bool kDebugE131BridgeEnabled = true;
-#define E131BRIDGE_DEBUG_ENTRY() DEBUG_ENTRY()
-#define E131BRIDGE_DEBUG_EXIT() DEBUG_EXIT()
-#define E131BRIDGE_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define E131BRIDGE_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
+#ifdef DEBUG_E131NODE
+#define E131NODE_DEBUG_ENTRY() DEBUG_ENTRY()
+#define E131NODE_DEBUG_EXIT() DEBUG_EXIT()
+#define E131NODE_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
+#define E131NODE_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
-inline constexpr bool kDebugE131BridgeEnabled = false;
-#define E131BRIDGE_DEBUG_ENTRY() \
-    do {                         \
+#define E131NODE_DEBUG_ENTRY() \
+    do {                       \
     } while (false)
-#define E131BRIDGE_DEBUG_EXIT() \
-    do {                        \
+#define E131NODE_DEBUG_EXIT() \
+    do {                      \
     } while (false)
-#define E131BRIDGE_DEBUG_PRINTF(...) \
-    do {                             \
-    } while (false)
-#define E131BRIDGE_DEBUG_PUTS(...) \
+#define E131NODE_DEBUG_PRINTF(...) \
     do {                           \
     } while (false)
-#endif // DEBUG_E131BRIDGE
+#define E131NODE_DEBUG_PUTS(...) \
+    do {                         \
+    } while (false)
+#endif // DEBUG_E131NODE
 
-#endif // E131BRIDGE_DEBUG_H_
+#endif // E131NODE_DEBUG_H_

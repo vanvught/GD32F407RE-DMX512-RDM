@@ -26,41 +26,41 @@
 #include <cstdint>
 #include <cstring>
 
-#include "e131bridge.h"
+#include "e131node.h"
 #include "e131.h"
 #include "e117.h"
 #include "network_udp.h"
 
-void E131Bridge::FillDiscoveryPacket() {
+void E131Node::FillDiscoveryPacket() {
 	state_.discovery_packet_length = static_cast<uint16_t>(e131::DiscoveryPacketSize(state_.enabled_input_ports));
 
 	memset(&e131_discovery_packet_, 0, sizeof(struct e131::DiscoveryPacket));
 
 	// Root Layer (See Section 5)
-	e131_discovery_packet_.root_layer.pre_amble_size = __builtin_bswap16(0x10);
+	e131_discovery_packet_.root_layer.pre_amble_size = std::byteswap<uint16_t>(0x10);
 	memcpy(e131_discovery_packet_.root_layer.acn_packet_identifier, e117::kAcnPacketIdentifier, e117::kAcnPacketIdentifierLength);
-	e131_discovery_packet_.root_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryRootLayerLength(state_.enabled_input_ports))));
-	e131_discovery_packet_.root_layer.vector = __builtin_bswap32(e131::vector::root::kExtended);
+	e131_discovery_packet_.root_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryRootLayerLength(state_.enabled_input_ports))));
+	e131_discovery_packet_.root_layer.vector = std::byteswap<uint32_t>(e131::vector::root::kExtended);
 	memcpy(e131_discovery_packet_.root_layer.cid, cid_, e117::kCidLength);
 
 	// E1.31 Framing Layer (See Section 6)
-	e131_discovery_packet_.frame_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryFrameLayerLength(state_.enabled_input_ports))));
-	e131_discovery_packet_.frame_layer.vector = __builtin_bswap32(e131::vector::extended::kDiscovery);
+	e131_discovery_packet_.frame_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryFrameLayerLength(state_.enabled_input_ports))));
+	e131_discovery_packet_.frame_layer.vector = std::byteswap<uint32_t>(e131::vector::extended::kDiscovery);
 	memcpy(e131_discovery_packet_.frame_layer.source_name, source_name_, e131::kSourceNameLength);
 
 	// Universe Discovery Layer (See Section 8)
-	e131_discovery_packet_.universe_discovery_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | e131::DiscoveryLayerLength(state_.enabled_input_ports)));
-	e131_discovery_packet_.universe_discovery_layer.vector = __builtin_bswap32(e131::vector::universe::kDiscoveryUniverseList);
+	e131_discovery_packet_.universe_discovery_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | e131::DiscoveryLayerLength(state_.enabled_input_ports)));
+	e131_discovery_packet_.universe_discovery_layer.vector = std::byteswap<uint32_t>(e131::vector::universe::kDiscoveryUniverseList);
 }
 
-void E131Bridge::SendDiscoveryPacket() {
+void E131Node::SendDiscoveryPacket() {
 	uint32_t list_of_universes = 0;
 
 	if (state_.enabled_input_ports != 0) {
 		for (uint32_t i = 0; i < dmxnode::kMaxPorts; i++) {
 			uint16_t universe;
 			if (GetUniverse(i, universe, dmxnode::Direction::kInput)) {
-				e131_discovery_packet_.universe_discovery_layer.list_of_universes[list_of_universes++] = __builtin_bswap16(universe);
+				e131_discovery_packet_.universe_discovery_layer.list_of_universes[list_of_universes++] = std::byteswap<uint16_t>(universe);
 			}
 		}
 

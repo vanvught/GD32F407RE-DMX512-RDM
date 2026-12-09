@@ -40,23 +40,9 @@
 #include "network_iface.h"
 #include "artnet_debug.h"
 
-template <uint8_t N>
-static inline void Uitoa(uint32_t value, uint8_t* out) {
-    static_assert(N >= 1);
-    auto* o = out + (N - 1);
-    do {
-        *o-- = static_cast<uint8_t>('0' + (value % 10U));
-        value /= 10U;
-    } while ((o >= out) && (value > 0));
-
-    // If there are remaining digits, fill with zeros
-    while (o >= out) {
-        *o-- = '0';
-    }
-}
-
+namespace {
 // Table 3 – NodeReport Codes
-static const char* GetReportCodeString(artnet::ReportCode code) {
+const char* GetReportCodeString(artnet::ReportCode code) {
     switch (code) {
         case artnet::ReportCode::kRcdebug:
             return "Booted in debug mode (Only used in development)";
@@ -104,41 +90,41 @@ static const char* GetReportCodeString(artnet::ReportCode code) {
  * xxxx is a hex status code as defined in Table 3.
  * yyyy is a decimal counter that increments every time the Node sends an ArtPollResponse.
  */
-static void CreateNodeReport(uint8_t* node_report, artnet::ReportCode code, uint32_t counter) {
-    [[maybe_unused]] const auto* begin = node_report;
+void CreateNodeReport(uint8_t* node_report, artnet::ReportCode code, uint32_t counter) {
+    auto* ptr = reinterpret_cast<char*>(node_report);
 
-    *node_report++ = '#';
-    Uitoa<4>(static_cast<uint32_t>(code), node_report);
-    node_report += 4;
-    *node_report++ = ' ';
-    *node_report++ = '[';
-    Uitoa<4>(counter, node_report);
-    node_report += 4;
-    *node_report++ = ']';
-    *node_report++ = ' ';
+    *ptr++ = '#';
 
-    assert((artnet::kReportLength - (node_report - begin) - 1) == 50);
-    constexpr auto kRemainingSize = 50; // REPORT_LENGTH - (pNodeReport - pBegin) - 1;
-    const auto* preport_string = GetReportCodeString(code);
+    ptr = common::AppendHex4(ptr, static_cast<uint16_t>(code));
 
-    strncpy(reinterpret_cast<char*>(node_report), preport_string, kRemainingSize);
+    *ptr++ = ' ';
+    *ptr++ = '[';
+
+    ptr = common::Append4(ptr, counter % 10000U);
+
+    *ptr++ = ']';
+    *ptr++ = ' ';
+
+    constexpr auto kRemainingSize = artnet::kReportLength - 14U;
+
+    assert(ptr - reinterpret_cast<char*>(node_report) == 13);
+
+    const auto* report_string = GetReportCodeString(code);
+
+    std::strncpy(ptr, report_string, kRemainingSize);
+    ptr[kRemainingSize] = '\0';
 }
 
 union uip {
     uint32_t u32;
     uint8_t u8[4];
-} static ip_address;
+} ip_address;
+} // namespace
 
 void ArtNetNode::ProcessPollReply(uint32_t port_index) {
-    // preventing: src/node/artnetnodehandlepoll.cpp:157:36: error: array subscript 2 is above array bounds of 'artnetnode::OutputPort [2]'
-    // [-Werror=array-bounds=]
-    if (__builtin_expect(port_index >= dmxnode::kMaxPorts, 0)) {
-#ifndef NDEBUG
-        assert(0 && "port_index >= dmxnode::kMaxPorts");
+    if (port_index >= dmxnode::kMaxPorts) [[unlikely]] {
+        assert(false && "port_index >= dmxnode::kMaxPorts");
         return;
-#else
-        __builtin_unreachable();
-#endif // NDEBUG
     }
 
     if (node_.port[port_index].direction == dmxnode::Direction::kOutput) {
@@ -246,7 +232,7 @@ void ArtNetNode::HandlePoll() {
     state_.send_art_poll_reply_on_change = ((kArtPoll->flags & artnet::Flags::kSendArtpOnChange) == artnet::Flags::kSendArtpOnChange);
 
     // If any controller requests diagnostics, the node will send diagnostics. (ArtPoll->Flags->2).
-    if (kArtPoll->flags & artnet::Flags::kSendDiagMessages) {
+    if ((kArtPoll->flags & artnet::Flags::kSendDiagMessages) != 0) {
         state_.send_art_diag_data = true;
 
         if (state_.art.poll_ip == 0) {
@@ -278,9 +264,9 @@ void ArtNetNode::HandlePoll() {
     auto target_port_address_bottom = artnet::kPortAddressFirst;
     auto target_port_address_top = artnet::kPortAddressLast;
 
-    if (kArtPoll->flags & artnet::Flags::kUseTargetPortAddress) {
-        target_port_address_top = static_cast<uint16_t>((static_cast<uint16_t>(kArtPoll->target_port_address_top_hi) >> 8) | kArtPoll->target_port_address_top_lo);
-        target_port_address_bottom = static_cast<uint16_t>((static_cast<uint16_t>(kArtPoll->target_port_address_bottom_hi) >> 8) | kArtPoll->target_port_address_bottom_lo);
+    if ((kArtPoll->flags & artnet::Flags::kUseTargetPortAddress) != 0) {
+        target_port_address_top = static_cast<uint16_t>((static_cast<uint16_t>(kArtPoll->target_port_address_top_hi) << 8) | kArtPoll->target_port_address_top_lo);
+        target_port_address_bottom = static_cast<uint16_t>((static_cast<uint16_t>(kArtPoll->target_port_address_bottom_hi) << 8) | kArtPoll->target_port_address_bottom_lo);
     }
 
     PollReplyQueueAdd(target_port_address_bottom, target_port_address_top);

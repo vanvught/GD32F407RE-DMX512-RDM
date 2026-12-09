@@ -26,9 +26,9 @@
 #include <string_view>
 #include <cstdio>
 
-#include "e131bridge_debug.h"
+#include "e131node_debug.h"
 #include "json/json_parsehelper.h"
-#include "e131bridge.h"
+#include "e131node.h"
 #include "json/e131params.h"
 #include "json/e131paramsconst.h"
 #include "json/json_parser.h"
@@ -59,7 +59,7 @@ void E131Params::Store([[maybe_unused]] std::string_view buffer) {
 
 void E131Params::Set() {
     if constexpr (dmxnode::kConfigPortCount != 0) {
-        auto& e131bridge = *E131Bridge::Get();
+        auto& e131bridge = *E131Node::Get();
 
         for (uint32_t config_port_index = 0; config_port_index < dmxnode::kConfigPortCount; config_port_index++) {
             const auto kPortIndex = config_port_index + dmxnode::kDmxportOffset;
@@ -75,7 +75,7 @@ void E131Params::Set() {
 }
 
 void E131Params::Dump() {
-    if constexpr (kDebugE131BridgeEnabled) {
+    if constexpr (e131::kDebugEnabled) {
         if constexpr (dmxnode::kConfigPortCount != 0) {
             printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::E131ParamsConst::kFileName);
 #ifdef DMX_MAX_PORTS
@@ -85,7 +85,7 @@ void E131Params::Dump() {
 #endif // DMX_MAX_PORTS
         }
 
-        auto& e131bridge = *E131Bridge::Get();
+        auto& e131bridge = *E131Node::Get();
         e131bridge.Print();
     }
 }

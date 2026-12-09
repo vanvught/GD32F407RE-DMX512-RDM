@@ -28,7 +28,7 @@
 #include "artnetnode.h"
 #include "artnet.h"
 #if (ARTNET_VERSION >= 4) && defined(E131_HAVE_DMXIN)
-#include "e131bridge.h"
+#include "e131node.h"
 #endif // (ARTNET_VERSION >= 4) && defined(E131_HAVE_DMXIN)
 #include "firmware/debug/debug_debug.h"
 
@@ -71,7 +71,7 @@ void ArtNetNode::HandleInput() {
                 input_port_[kPortIndex].good_input &= static_cast<uint8_t>(~static_cast<uint8_t>(artnet::GoodInput::kDisabled));
             }
 #if (ARTNET_VERSION >= 4) && defined(E131_HAVE_DMXIN)
-            E131Bridge::SetInputDisabled(kPortIndex, kArtInput->input[0] & 0x01);
+            E131Node::SetInputDisabled(kPortIndex, kArtInput->input[0] & 0x01);
 #endif // (ARTNET_VERSION >= 4) && defined(E131_HAVE_DMXIN)
         }
     }

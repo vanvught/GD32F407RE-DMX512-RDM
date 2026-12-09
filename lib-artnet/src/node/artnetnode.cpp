@@ -231,7 +231,7 @@ void ArtNetNode::Start() {
 #endif // OUTPUT_HAVE_STYLESWITCH
 
 #if (ARTNET_VERSION >= 4)
-    E131Bridge::Start();
+    E131Node::Start();
 #endif // (ARTNET_VERSION >= 4)
 
     state_.status = artnet::Status::kOn;
@@ -244,7 +244,7 @@ void ArtNetNode::Stop() {
     ARTNET_DEBUG_ENTRY();
 
 #if (ARTNET_VERSION >= 4)
-    E131Bridge::Stop();
+    E131Node::Stop();
 #endif // (ARTNET_VERSION >= 4)
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
@@ -483,7 +483,7 @@ void ArtNetNode::SetMergeMode(uint32_t port_index, dmxnode::MergeMode merge_mode
     }
 
 #if (ARTNET_VERSION >= 4)
-    E131Bridge::SetMergeMode(port_index, merge_mode);
+    E131Node::SetMergeMode(port_index, merge_mode);
 #endif // (ARTNET_VERSION >= 4)
 
     if (state_.status == artnet::Status::kOn) {
@@ -537,7 +537,7 @@ void ArtNetNode::SetFailSafe(artnet::FailSafe fail_safe) {
     }
 
 #if (ARTNET_VERSION >= 4)
-    E131Bridge::SetFailSafe(static_cast<dmxnode::FailSafe>(static_cast<uint8_t>(fail_safe) & 0x3));
+    E131Node::SetFailSafe(static_cast<dmxnode::FailSafe>(static_cast<uint8_t>(fail_safe) & 0x3));
 #endif // (ARTNET_VERSION >= 4)
 
     if (state_.status == artnet::Status::kOn) {
@@ -754,7 +754,7 @@ void ArtNetNode::Print() {
         }
     }
 
-    E131Bridge::Print();
+    E131Node::Print();
 #endif // (ARTNET_VERSION >= 4)
 }
 
@@ -852,7 +852,7 @@ void ArtNetNode::SetUniverse4(uint32_t port_index) {
         return;
     }
 
-    E131Bridge::SetUniverse(port_index, universe);
+    E131Node::SetUniverse(port_index, universe);
 
     ARTNET_DEBUG_EXIT();
 }
@@ -865,7 +865,7 @@ void ArtNetNode::SetDirection4(uint32_t port_index) {
         return;
     }
 
-    E131Bridge::SetDirection(port_index, node_.port[port_index].direction);
+    E131Node::SetDirection(port_index, node_.port[port_index].direction);
 
     ARTNET_DEBUG_EXIT();
 }
@@ -888,13 +888,13 @@ void ArtNetNode::SetPortProtocol4(uint32_t port_index, artnet::PortProtocol port
         }
 
         SetUniverse4(port_index);
-        E131Bridge::SetDirection(port_index, node_.port[port_index].direction);
+        E131Node::SetDirection(port_index, node_.port[port_index].direction);
     } else {
         if (node_.port[port_index].direction == dmxnode::Direction::kOutput) {
             output_port_[port_index].good_output &= static_cast<uint8_t>(~artnet::GoodOutput::kOutputIsSacn);
         }
 
-        E131Bridge::SetDirection(port_index, dmxnode::Direction::kDisable);
+        E131Node::SetDirection(port_index, dmxnode::Direction::kDisable);
     }
 
     if (state_.status == artnet::Status::kOn) {
@@ -1125,7 +1125,7 @@ void ArtNetNode::HandleDmx() {
         const auto kIpB = output_port_[port_index].source_b.ip;
         const auto kMergeMode = ((output_port_[port_index].good_output & artnet::GoodOutput::kMergeModeLtp) == artnet::GoodOutput::kMergeModeLtp) ? dmxnode::MergeMode::kLtp : dmxnode::MergeMode::kHtp;
 
-        if (__builtin_expect((kIpA == 0 && kIpB == 0), 0)) { // Case 1.
+        if (kIpA == 0 && kIpB == 0) [[unlikely]] { // Case 1.
             output_port_[port_index].source_a.ip = ip_address_from_;
             output_port_[port_index].source_a.millis = current_millis_;
             output_port_[port_index].source_a.physical = kArtDmx->physical;
@@ -1195,7 +1195,9 @@ void ArtNetNode::HandleDmx() {
                 SendDiag(artnet::PriorityCodes::kDiagLow, "%u:%u 7. continue merge (Source B)", port_index, kArtDmx->physical);
             } else {
                 SendDiag(artnet::PriorityCodes::kDiagMed, "%u:%u 7. More than two sources, discarding data", port_index, kArtDmx->physical);
-                puts("WARN: 7. More than two sources, discarding data");
+                if constexpr (artnet::kDebugEnabled) {
+                    puts("WARN: 7. More than two sources, discarding data");
+                }
                 return;
             }
         } else if (kIpA == ip_address_from_ && kIpB == ip_address_from_) { // Case 8.
@@ -1211,22 +1213,22 @@ void ArtNetNode::HandleDmx() {
                 SendDiag(artnet::PriorityCodes::kDiagLow, "%u:%u 8. Source matches both ip, merging Physical (source_b)", port_index, kArtDmx->physical);
             } else {
                 SendDiag(artnet::PriorityCodes::kDiagLow, "%u:%u 8. Source matches both ip, more than two sources, discarding data", port_index, kArtDmx->physical);
-                puts("WARN: 8. Source matches both ip, discarding data");
+                if constexpr (artnet::kDebugEnabled) {
+                    puts("WARN: 8. Source matches both ip, discarding data");
+                }
                 return;
             }
-        }
-#ifndef NDEBUG
-        else if (kIpA != ip_address_from_ && kIpB != ip_address_from_) { // Case 9.
+        } else if (kIpA != ip_address_from_ && kIpB != ip_address_from_) { // Case 9.
             SendDiag(artnet::PriorityCodes::kDiagLow, "%u: 9. More than two sources, discarding data", port_index);
-            puts("WARN: 9. More than two sources, discarding data");
+            if constexpr (artnet::kDebugEnabled) {
+                puts("WARN: 9. More than two sources, discarding data");
+            }
             return;
-        }
-#endif                      // NDEBUG
-        else [[unlikely]] { // Case 0.
+        } else [[unlikely]] { // Case 0.
             SendDiag(artnet::PriorityCodes::kDiagHigh, "%u: 0. No cases matched, this shouldn't happen!", port_index);
-#ifndef NDEBUG
-            puts("ERROR: 0. No cases matched, this shouldn't happen!");
-#endif // NDEBUG
+            if constexpr (artnet::kDebugEnabled) {
+                puts("ERROR: 0. No cases matched, this shouldn't happen!");
+            }
             return;
         }
 

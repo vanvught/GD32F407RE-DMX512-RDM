@@ -1,5 +1,5 @@
 /**
- * @file e131bridge.cpp
+ * @file e131node.cpp
  *
  */
 /* Copyright (C) 2016-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -30,13 +30,13 @@
 #include <cassert>
 
 #include "e131.h"
-#include "e131bridge.h"
-#include "e131bridge_debug.h"
+#include "e131node.h"
+#include "e131node_debug.h"
 #include "e131const.h"
 #include "e117.h"
 #ifdef E131_HAVE_DMXIN
 #include "dmx.h" // IWYU pragma: keep
-#endif // E131_HAVE_DMXIN
+#endif           // E131_HAVE_DMXIN
 #include "dmxnode.h"
 #include "dmxnodedata.h"
 #include "dmxnode_data.h"
@@ -50,8 +50,8 @@
 #include "panelled.h"
 #include "board_statusled.h"
 
-E131Bridge::E131Bridge() {
-    E131BRIDGE_DEBUG_ENTRY();
+E131Node::E131Node() {
+    E131NODE_DEBUG_ENTRY();
 
     assert(s_this == nullptr);
     s_this = this;
@@ -81,15 +81,15 @@ E131Bridge::E131Bridge() {
     UuidCopy(cid_);
 #endif // defined(E131_HAVE_DMXIN) || defined(NODE_SHOWFILE)
 
-    handle_ = network::udp::Begin(e131::kUdpPort, E131Bridge::StaticCallbackFunctionUdp);
+    handle_ = network::udp::Begin(e131::kUdpPort, E131Node::StaticCallbackFunctionUdp);
     assert(handle_ != -1);
 
     SetLongName(nullptr); // Set default long name
 
-    E131BRIDGE_DEBUG_EXIT();
+    E131NODE_DEBUG_EXIT();
 }
 
-void E131Bridge::GetLongNameDefault(char* long_name) {
+void E131Node::GetLongNameDefault(char* long_name) {
 #ifndef E131_LONG_NAME
     uint8_t boardname_length;
     const auto* const kBoardName = board::BoardName(boardname_length);
@@ -105,7 +105,7 @@ void E131Bridge::GetLongNameDefault(char* long_name) {
 #endif // E131_LONG_NAME
 }
 
-void E131Bridge::Start() {
+void E131Node::Start() {
 #ifdef E131_HAVE_DMXIN
     const auto kIpMulticast = network::ConvertToUint(239, 255, 0, 0);
     discovery_ip_address_ = kIpMulticast | ((e131::universe::kDiscovery & static_cast<uint32_t>(0xFF)) << 24) | ((e131::universe::kDiscovery & 0xFF00) << 8);
@@ -139,7 +139,7 @@ void E131Bridge::Start() {
     board::statusled::SetMode(board::statusled::Mode::kNormal);
 }
 
-void E131Bridge::Stop() {
+void E131Node::Stop() {
     state_.is_network_data_loss = true;
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
@@ -163,12 +163,12 @@ void E131Bridge::Stop() {
     board::statusled::SetMode(board::statusled::Mode::kOffOff);
 }
 
-void E131Bridge::SetSynchronizationAddress(bool source_a, bool source_b, uint16_t synchronization_address) {
-    E131BRIDGE_DEBUG_ENTRY();
-    E131BRIDGE_DEBUG_PRINTF("source_a=%d, source_b=%d, synchronization_address=%d",
-                            static_cast<unsigned>(source_a),               //
-                            static_cast<unsigned>(source_b),               //
-                            static_cast<unsigned>(synchronization_address) //
+void E131Node::SetSynchronizationAddress(bool source_a, bool source_b, uint16_t synchronization_address) {
+    E131NODE_DEBUG_ENTRY();
+    E131NODE_DEBUG_PRINTF("source_a=%d, source_b=%d, synchronization_address=%d",
+                          static_cast<unsigned>(source_a),               //
+                          static_cast<unsigned>(source_b),               //
+                          static_cast<unsigned>(synchronization_address) //
     );
 
     assert(synchronization_address != 0);
@@ -180,86 +180,86 @@ void E131Bridge::SetSynchronizationAddress(bool source_a, bool source_b, uint16_
     } else if (source_b) {
         synchronization_address_source = &state_.synchronization_address_source_b;
     } else {
-        E131BRIDGE_DEBUG_EXIT();
+        E131NODE_DEBUG_EXIT();
         return; // Just make the compiler happy
     }
 
     if (*synchronization_address_source == 0) {
         *synchronization_address_source = synchronization_address;
-        E131BRIDGE_DEBUG_PUTS("synchronization_address_source == 0");
+        E131NODE_DEBUG_PUTS("synchronization_address_source == 0");
     } else if (*synchronization_address_source != synchronization_address) {
         // dmxnode::kMaxPorts forces to check all ports
         LeaveUniverse(dmxnode::kMaxPorts, *synchronization_address_source);
         *synchronization_address_source = synchronization_address;
-        E131BRIDGE_DEBUG_PUTS("synchronization_address_source != synchronization_address");
+        E131NODE_DEBUG_PUTS("synchronization_address_source != synchronization_address");
     } else {
-        E131BRIDGE_DEBUG_PUTS("Already received synchronization_address");
-        E131BRIDGE_DEBUG_EXIT();
+        E131NODE_DEBUG_PUTS("Already received synchronization_address");
+        E131NODE_DEBUG_EXIT();
         return;
     }
 
     network::igmp::JoinGroup(handle_, e131::UniverseToMulticastIp(synchronization_address));
 
-    E131BRIDGE_DEBUG_EXIT();
+    E131NODE_DEBUG_EXIT();
 }
 
-void E131Bridge::JoinUniverse(uint32_t port_index, uint16_t universe) {
-    E131BRIDGE_DEBUG_ENTRY();
-    E131BRIDGE_DEBUG_PRINTF("port_index=%d, universe=%d",
-                            static_cast<unsigned>(port_index), //
-                            static_cast<unsigned>(universe)    //
+void E131Node::JoinUniverse(uint32_t port_index, uint16_t universe) {
+    E131NODE_DEBUG_ENTRY();
+    E131NODE_DEBUG_PRINTF("port_index=%d, universe=%d",
+                          static_cast<unsigned>(port_index), //
+                          static_cast<unsigned>(universe)    //
     );
 
     for (uint32_t i = 0; i < dmxnode::kMaxPorts; i++) {
-        E131BRIDGE_DEBUG_PRINTF("\toutput_Port[%d].universe=%d", static_cast<unsigned>(i), static_cast<unsigned>(bridge_.port[i].universe));
+        E131NODE_DEBUG_PRINTF("\toutput_Port[%d].universe=%d", static_cast<unsigned>(i), static_cast<unsigned>(bridge_.port[i].universe));
 
         if (i == port_index) // Check for other ports only
         {
-            E131BRIDGE_DEBUG_PUTS("continue");
+            E131NODE_DEBUG_PUTS("continue");
             continue;
         }
 
         if (bridge_.port[i].universe == universe) {
-            E131BRIDGE_DEBUG_EXIT();
+            E131NODE_DEBUG_EXIT();
             return;
         }
     }
 
-    E131BRIDGE_DEBUG_PUTS("Join");
+    E131NODE_DEBUG_PUTS("Join");
     network::igmp::JoinGroup(handle_, e131::UniverseToMulticastIp(universe));
 
-    E131BRIDGE_DEBUG_EXIT();
+    E131NODE_DEBUG_EXIT();
 }
 
-void E131Bridge::LeaveUniverse(uint32_t port_index, uint16_t universe) {
-    E131BRIDGE_DEBUG_ENTRY();
-    E131BRIDGE_DEBUG_PRINTF("port_index=%u, universe=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(universe));
+void E131Node::LeaveUniverse(uint32_t port_index, uint16_t universe) {
+    E131NODE_DEBUG_ENTRY();
+    E131NODE_DEBUG_PRINTF("port_index=%u, universe=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(universe));
 
     for (uint32_t port = 0; port < dmxnode::kMaxPorts; port++) {
-        E131BRIDGE_DEBUG_PRINTF("\toutput_Port[%u].universe=%u",
-                                static_cast<unsigned>(i),                       //
-                                static_cast<unsigned>(bridge_.port[i].universe) //
+        E131NODE_DEBUG_PRINTF("\toutput_Port[%u].universe=%u",
+                              static_cast<unsigned>(port),                       //
+                              static_cast<unsigned>(bridge_.port[port].universe) //
         );
 
         if (port == port_index) { // Check for other ports only
-            E131BRIDGE_DEBUG_PUTS("continue");
+            E131NODE_DEBUG_PUTS("continue");
             continue;
         }
 
         if (bridge_.port[port].universe == universe) {
-            E131BRIDGE_DEBUG_EXIT();
+            E131NODE_DEBUG_EXIT();
             return;
         }
     }
 
-    E131BRIDGE_DEBUG_PUTS("Leave");
+    E131NODE_DEBUG_PUTS("Leave");
     network::igmp::LeaveGroup(handle_, e131::UniverseToMulticastIp(universe));
 
-    E131BRIDGE_DEBUG_EXIT();
+    E131NODE_DEBUG_EXIT();
 }
 
-void E131Bridge::SetLocalMerging() {
-    E131BRIDGE_DEBUG_ENTRY();
+void E131Node::SetLocalMerging() {
+    E131NODE_DEBUG_ENTRY();
 
     for (uint32_t input_port_index = 0; input_port_index < dmxnode::kMaxPorts; input_port_index++) {
         if ((bridge_.port[input_port_index].direction == dmxnode::Direction::kOutput) || (bridge_.port[input_port_index].universe == 0)) {
@@ -273,19 +273,19 @@ void E131Bridge::SetLocalMerging() {
                 continue;
             }
 
-            E131BRIDGE_DEBUG_PRINTF("input_port_index=%u %u, output_port_index=%u %u", static_cast<unsigned>(input_port_index), static_cast<unsigned>(bridge_.port[input_port_index].universe), static_cast<unsigned>(output_port_index),
-                                    static_cast<unsigned>(bridge_.port[output_port_index].universe));
+            E131NODE_DEBUG_PRINTF("input_port_index=%u %u, output_port_index=%u %u", static_cast<unsigned>(input_port_index), static_cast<unsigned>(bridge_.port[input_port_index].universe), static_cast<unsigned>(output_port_index),
+                                  static_cast<unsigned>(bridge_.port[output_port_index].universe));
 
             if (bridge_.port[input_port_index].universe == bridge_.port[output_port_index].universe) {
                 if (!bridge_.port[output_port_index].local_merge) {
                     output_port_[output_port_index].source_a.ip = network::kIpaddrLoopback;
-                    E131BRIDGE_DEBUG_PUTS("Local merge Source A");
+                    E131NODE_DEBUG_PUTS("Local merge Source A");
                 } else {
                     output_port_[output_port_index].source_b.ip = network::kIpaddrLoopback;
-                    E131BRIDGE_DEBUG_PUTS("Local merge Source B");
+                    E131NODE_DEBUG_PUTS("Local merge Source B");
                 }
 
-                E131BRIDGE_DEBUG_PUTS("");
+                E131NODE_DEBUG_PUTS("");
                 bridge_.port[input_port_index].local_merge = true;
                 bridge_.port[output_port_index].local_merge = true;
             }
@@ -293,24 +293,24 @@ void E131Bridge::SetLocalMerging() {
     }
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
-        E131BRIDGE_DEBUG_PRINTF("port_index=%u, local_merge=%c",
-                                static_cast<unsigned>(port_index),               //
-                                bridge_.port[port_index].local_merge ? 'Y' : 'N' //
+        E131NODE_DEBUG_PRINTF("port_index=%u, local_merge=%c",
+                              static_cast<unsigned>(port_index),               //
+                              bridge_.port[port_index].local_merge ? 'Y' : 'N' //
         );
     }
 
-    E131BRIDGE_DEBUG_EXIT();
+    E131NODE_DEBUG_EXIT();
 }
 
-void E131Bridge::SetUniverse(uint32_t port_index, uint16_t universe) {
-    E131BRIDGE_DEBUG_ENTRY();
-    E131BRIDGE_DEBUG_PRINTF("port_index=%u, universe=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(universe));
+void E131Node::SetUniverse(uint32_t port_index, uint16_t universe) {
+    E131NODE_DEBUG_ENTRY();
+    E131NODE_DEBUG_PRINTF("port_index=%u, universe=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(universe));
 
     assert(port_index < dmxnode::kMaxPorts);
     assert((universe >= e131::universe::kDefault) && (universe <= e131::universe::kMax));
 
     if (bridge_.port[port_index].universe == universe) {
-        E131BRIDGE_DEBUG_EXIT();
+        E131NODE_DEBUG_EXIT();
         return;
     }
 
@@ -328,18 +328,18 @@ void E131Bridge::SetUniverse(uint32_t port_index, uint16_t universe) {
     }
 #endif // E131_HAVE_DMXIN
 
-    E131BRIDGE_DEBUG_EXIT();
+    E131NODE_DEBUG_EXIT();
 }
 
-void E131Bridge::SetDirection(uint32_t port_index, dmxnode::Direction port_direction) {
-    E131BRIDGE_DEBUG_ENTRY();
-    E131BRIDGE_DEBUG_PRINTF("port_index=%u, port_direction=%s", static_cast<unsigned>(port_index), dmxnode::PortDirection(port_direction));
+void E131Node::SetDirection(uint32_t port_index, dmxnode::Direction port_direction) {
+    E131NODE_DEBUG_ENTRY();
+    E131NODE_DEBUG_PRINTF("port_index=%u, port_direction=%s", static_cast<unsigned>(port_index), dmxnode::PortDirection(port_direction));
 
     assert(port_index < dmxnode::kMaxPorts);
     assert(port_direction <= dmxnode::Direction::kDisable);
 
     if (bridge_.port[port_index].direction == port_direction) {
-        E131BRIDGE_DEBUG_EXIT();
+        E131NODE_DEBUG_EXIT();
         return;
     }
 
@@ -400,7 +400,7 @@ void E131Bridge::SetDirection(uint32_t port_index, dmxnode::Direction port_direc
 static constexpr auto kUuidStringLength = 36;
 #endif // E131_HAVE_DMXIN
 
-void E131Bridge::Print() {
+void E131Node::Print() {
 #ifdef E131_HAVE_DMXIN
     char uuid_str[kUuidStringLength + 1];
     uuid_str[kUuidStringLength] = '\0';
@@ -467,7 +467,7 @@ bool IsValidRoot(const uint8_t* buffer) {
         return false;
     }
 
-    if (kRaw->root_layer.vector != __builtin_bswap32(e131::vector::root::kData) && (kRaw->root_layer.vector != __builtin_bswap32(e131::vector::root::kExtended))) {
+    if (kRaw->root_layer.vector != std::byteswap<uint32_t>(e131::vector::root::kData) && (kRaw->root_layer.vector != std::byteswap<uint32_t>(e131::vector::root::kExtended))) {
         return false;
     }
 
@@ -488,12 +488,12 @@ bool IsValidDataPacket(const uint8_t* buffer) {
     }
     // Transmitters shall set the DMP Layer's First Property Address to 0x0000. Receivers shall discard the
     // packet if the received value is not 0x0000.
-    if (data.dmp_layer.first_address_property != __builtin_bswap16(0x0000)) {
+    if (data.dmp_layer.first_address_property != std::byteswap<uint16_t>(0x0000)) {
         return false;
     }
     // Transmitters shall set the DMP Layer's Address Increment to 0x0001. Receivers shall discard the packet if
     // the received value is not 0x0001.
-    if (data.dmp_layer.address_increment != __builtin_bswap16(0x0001)) {
+    if (data.dmp_layer.address_increment != std::byteswap<uint16_t>(0x0001)) {
         return false;
     }
 
@@ -501,7 +501,7 @@ bool IsValidDataPacket(const uint8_t* buffer) {
 }
 } // namespace
 
-void E131Bridge::HandleSynchronization() {
+void E131Node::HandleSynchronization() {
     // 6.3.3.1 Synchronization Address Usage in an E1.31 Synchronization Packet
     // Receivers may ignore Synchronization Packets sent to multicast addresses
     // which do not correspond to their Synchronization Address.
@@ -510,11 +510,11 @@ void E131Bridge::HandleSynchronization() {
     // We just check if synchronization_address is published by a Source
 
     const auto& synchronization_packet = *reinterpret_cast<const e131::SynchronizationPacket*>(receive_buffer_);
-    const auto kSynchronizationAddress = __builtin_bswap16(synchronization_packet.frame_layer.universe_number);
+    const auto kSynchronizationAddress = std::byteswap<uint16_t>(synchronization_packet.frame_layer.universe_number);
 
     if ((kSynchronizationAddress != state_.synchronization_address_source_a) && (kSynchronizationAddress != state_.synchronization_address_source_b)) {
         board::statusled::SetMode(board::statusled::Mode::kNormal);
-        E131BRIDGE_DEBUG_PUTS("");
+        E131NODE_DEBUG_PUTS("");
         return;
     }
 
@@ -543,7 +543,7 @@ void E131Bridge::HandleSynchronization() {
     }
 }
 
-void E131Bridge::InputUdp(const uint8_t* buffer, [[maybe_unused]] uint32_t size, [[maybe_unused]] uint32_t from_ip, [[maybe_unused]] uint16_t from_port) {
+void E131Node::InputUdp(const uint8_t* buffer, [[maybe_unused]] uint32_t size, [[maybe_unused]] uint32_t from_ip, [[maybe_unused]] uint16_t from_port) {
     if (!IsValidRoot(buffer)) [[unlikely]] {
         return;
     }
@@ -564,26 +564,26 @@ void E131Bridge::InputUdp(const uint8_t* buffer, [[maybe_unused]] uint32_t size,
         ip_address_from_ = from_ip;
 
         const auto* const kRaw = reinterpret_cast<const e131::RawPacket*>(buffer);
-        const auto kRootVector = __builtin_bswap32(kRaw->root_layer.vector);
+        const auto kRootVector = std::byteswap<uint32_t>(kRaw->root_layer.vector);
 
         if (kRootVector == e131::vector::root::kData) {
             if (IsValidDataPacket(buffer)) [[likely]] {
                 HandleDmx();
             }
         } else if (kRootVector == e131::vector::root::kExtended) {
-            const auto kFramingVector = __builtin_bswap32(kRaw->frame_layer.vector);
+            const auto kFramingVector = std::byteswap<uint32_t>(kRaw->frame_layer.vector);
             if (kFramingVector == e131::vector::extended::kSynchronization) {
                 HandleSynchronization();
             }
         } else {
-            E131BRIDGE_DEBUG_PRINTF("Not supported Root vector : 0x%x", static_cast<unsigned>(kRootVector));
+            E131NODE_DEBUG_PRINTF("Not supported Root vector : 0x%x", static_cast<unsigned>(kRootVector));
         }
     }
 
     panelled::On(panelled::kSacn);
 }
 
-void E131Bridge::UpdateMergeStatus(uint32_t port_index) {
+void E131Node::UpdateMergeStatus(uint32_t port_index) {
     if (!state_.is_merge_mode) {
         state_.is_merge_mode = true;
         state_.is_changed = true;
@@ -592,7 +592,7 @@ void E131Bridge::UpdateMergeStatus(uint32_t port_index) {
     output_port_[port_index].is_merging = true;
 }
 
-void E131Bridge::CheckMergeTimeouts(uint32_t port_index) {
+void E131Node::CheckMergeTimeouts(uint32_t port_index) {
     assert(port_index < dmxnode::kMaxPorts);
 
     const auto kTimeOutA = current_millis_ - output_port_[port_index].source_a.millis;
@@ -623,7 +623,7 @@ void E131Bridge::CheckMergeTimeouts(uint32_t port_index) {
     }
 }
 
-bool E131Bridge::IsPriorityTimeOut(uint32_t port_index) const {
+bool E131Node::IsPriorityTimeOut(uint32_t port_index) const {
     assert(port_index < dmxnode::kMaxPorts);
 
     const auto kTimeOutA = current_millis_ - output_port_[port_index].source_a.millis;
@@ -646,7 +646,7 @@ bool E131Bridge::IsPriorityTimeOut(uint32_t port_index) const {
     return false;
 }
 
-bool E131Bridge::IsIpCidMatch(const e131bridge::Source* const kSource) const {
+bool E131Node::IsIpCidMatch(const e131bridge::Source* const kSource) const {
     if (kSource->ip != ip_address_from_) {
         return false;
     }
@@ -656,10 +656,10 @@ bool E131Bridge::IsIpCidMatch(const e131bridge::Source* const kSource) const {
     return memcmp(kSource->cid, raw.root_layer.cid, e117::kCidLength) == 0;
 }
 
-void E131Bridge::HandleDmx() {
+void E131Node::HandleDmx() {
     const auto& data = *reinterpret_cast<const e131::DataPacket*>(receive_buffer_);
     const auto* const kDmxData = &data.dmp_layer.property_values[1];
-    const auto kDmxSlots = __builtin_bswap16(data.dmp_layer.property_value_count) - 1U;
+    const auto kDmxSlots = std::byteswap<uint16_t>(data.dmp_layer.property_value_count) - 1U;
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
         if (bridge_.port[port_index].direction != dmxnode::Direction::kOutput) {
@@ -669,7 +669,7 @@ void E131Bridge::HandleDmx() {
         // 8.2 Association of Multicast Addresses and Universe
         // Note: The identity of the universe shall be determined by the universe number in the
         // packet and not assumed from the multicast address.
-        if (data.frame_layer.universe != __builtin_bswap16(bridge_.port[port_index].universe)) {
+        if (data.frame_layer.universe != std::byteswap<uint16_t>(bridge_.port[port_index].universe)) {
             continue;
         }
 
@@ -779,20 +779,20 @@ void E131Bridge::HandleDmx() {
             UpdateMergeStatus(port_index);
             dmxnode::Data::MergeSourceB(port_index, kDmxData, kDmxSlots, output_port_[port_index].merge_mode);
         } else if (kIsSourceA && kIsSourceB) {
-            if constexpr (kDebugE131BridgeEnabled) {
+            if constexpr (e131::kDebugEnabled) {
                 puts("WARN: 8. Source matches both ip, discarding data");
-                return;
             }
+            return;
         } else if (!kIsSourceA && !kIsSourceB) {
-            if constexpr (kDebugE131BridgeEnabled) {
+            if constexpr (e131::kDebugEnabled) {
                 puts("WARN: 9. More than two sources, discarding data");
-                return;
             }
+            return;
         } else {
-            if constexpr (kDebugE131BridgeEnabled) {
+            if constexpr (e131::kDebugEnabled) {
                 puts("ERROR: 0. No cases matched, this shouldn't happen!");
-                return;
             }
+            return;
         }
         // This bit indicates whether to lock or revert to an unsynchronized state when synchronization is lost
         // (See Section 11 on Universe Synchronization and 11.1 for discussion on synchronization states).
@@ -814,9 +814,9 @@ void E131Bridge::HandleDmx() {
                 if (!state_.is_forced_synchronized) {
                     // Decide which source triggered the sync request
                     if (!(kIsSourceA || kIsSourceB)) {
-                        SetSynchronizationAddress((source_a.ip != 0), (source_b.ip != 0), __builtin_bswap16(data.frame_layer.synchronization_address));
+                        SetSynchronizationAddress((source_a.ip != 0), (source_b.ip != 0), std::byteswap<uint16_t>(data.frame_layer.synchronization_address));
                     } else {
-                        SetSynchronizationAddress(kIsSourceA, kIsSourceB, __builtin_bswap16(data.frame_layer.synchronization_address));
+                        SetSynchronizationAddress(kIsSourceA, kIsSourceB, std::byteswap<uint16_t>(data.frame_layer.synchronization_address));
                     }
                     state_.is_forced_synchronized = true;
                     state_.is_synchronized = true;
@@ -846,9 +846,9 @@ void E131Bridge::HandleDmx() {
     }
 }
 
-void E131Bridge::SetNetworkDataLossCondition(bool source_a, bool source_b) {
-    E131BRIDGE_DEBUG_ENTRY();
-    E131BRIDGE_DEBUG_PRINTF("%u %u", static_cast<unsigned>(source_a), static_cast<unsigned>(source_b));
+void E131Node::SetNetworkDataLossCondition(bool source_a, bool source_b) {
+    E131NODE_DEBUG_ENTRY();
+    E131NODE_DEBUG_PRINTF("%u %u", static_cast<unsigned>(source_a), static_cast<unsigned>(source_b));
 
     state_.is_changed = true;
     auto do_failsafe = false;
@@ -907,7 +907,7 @@ void E131Bridge::SetNetworkDataLossCondition(bool source_a, bool source_b) {
                 dmxnode_output_type_->FullOn();
                 break;
             default:
-                E131BRIDGE_DEBUG_PRINTF("state_.failsafe=%u", static_cast<unsigned>(state_.failsafe));
+                E131NODE_DEBUG_PRINTF("state_.failsafe=%u", static_cast<unsigned>(state_.failsafe));
                 assert(false && "Invalid state_.failsafe");
                 break;
         }
@@ -926,7 +926,7 @@ void E131Bridge::SetNetworkDataLossCondition(bool source_a, bool source_b) {
     SetLocalMerging();
 #endif // E131_HAVE_DMXIN
 
-    E131BRIDGE_DEBUG_EXIT();
+    E131NODE_DEBUG_EXIT();
 }
 
 #if defined(__GNUC__) && !defined(__clang__)

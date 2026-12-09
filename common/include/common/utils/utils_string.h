@@ -32,6 +32,8 @@
 #include <ctime>
 #include <string_view>
 
+#include "common/utils/utils_hex.h"
+
 namespace common {
 inline constexpr char kWarning[] = "Warning";
 inline constexpr char kError[] = "Error";
@@ -146,6 +148,17 @@ inline char* Append2(char* p, uint32_t value) noexcept {
 inline char* Append4(char* p, uint32_t value) noexcept {
     p = Append2(p, value / 100U);
     return Append2(p, value % 100U);
+}
+
+inline char* AppendHex4(char* p, uint16_t value) noexcept {
+    const auto kValue = static_cast<uint32_t>(value);
+
+    *p++ = hex::ToCharUppercase(kValue >> 12U);
+    *p++ = hex::ToCharUppercase(kValue >> 8U);
+    *p++ = hex::ToCharUppercase(kValue >> 4U);
+    *p++ = hex::ToCharUppercase(kValue);
+
+    return p;
 }
 
 inline char* AppendUnsigned(char* p, uint32_t value) noexcept {

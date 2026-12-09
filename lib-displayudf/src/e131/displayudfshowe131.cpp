@@ -26,7 +26,7 @@
 #include <cstdint>
 
 #include "displayudf.h"
-#include "e131bridge.h"
+#include "e131node.h"
 #include "dmxnode.h"
 #include "displayudf_debug.h"
 #include "dmxnode_outputtype.h"
@@ -37,7 +37,7 @@ void DisplayUdf::ShowE131Bridge() {
     DISPLAYUDF_DEBUG_PRINTF("dmxnode::kDmxportOffset=%u", dmxnode::kDmxportOffset);
 
     if constexpr (dmxnode::kConfigPortCount != 0) {
-        auto* e131 = E131Bridge::Get();
+        auto* e131 = E131Node::Get();
 
         Printf(labels_[static_cast<uint32_t>(displayudf::Labels::kAp)], "AP: %d", e131->GetActiveOutputPorts() + e131->GetActiveInputPorts());
 

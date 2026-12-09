@@ -56,7 +56,7 @@
 #include "network_udp.h"
 #endif // ARTNET_HAVE_TIMECODE
 #if (ARTNET_VERSION >= 4)
-#include "e131bridge.h"
+#include "e131node.h"
 #endif // (ARTNET_VERSION >= 4)
 #ifdef ARTNET_SHOWFILE
 #include "network_config.h"
@@ -209,7 +209,7 @@ inline dmxnode::FailSafe ConvertFailsafe(artnet::FailSafe failsafe) {
 } // namespace artnetnode
 
 #if (ARTNET_VERSION >= 4)
-class ArtNetNode : E131Bridge {
+class ArtNetNode : E131Node {
 #else
 class ArtNetNode {
 #endif // (ARTNET_VERSION >= 4)
@@ -350,8 +350,8 @@ class ArtNetNode {
     void SetPriority4(uint32_t port_index, uint8_t priority);
     [[nodiscard]] uint8_t GetPriority4(uint32_t port_index) const;
 
-    [[nodiscard]] uint32_t GetActiveOutputPorts4() const { return E131Bridge::GetActiveOutputPorts(); }
-    [[nodiscard]] uint32_t GetActiveInputPorts4() const { return E131Bridge::GetActiveInputPorts(); }
+    [[nodiscard]] uint32_t GetActiveOutputPorts4() const { return E131Node::GetActiveOutputPorts(); }
+    [[nodiscard]] uint32_t GetActiveInputPorts4() const { return E131Node::GetActiveInputPorts(); }
 #endif // (ARTNET_VERSION >= 4)
 
    private:
@@ -447,7 +447,7 @@ inline void ArtNetNode::SetPortAddress(uint32_t port_index) {
 inline void ArtNetNode::SetOutput(DmxNodeOutputType* dmx_node_output_type) {
     dmxnode_output_type_ = dmx_node_output_type;
 #if (ARTNET_VERSION >= 4)
-    E131Bridge::SetOutput(dmx_node_output_type);
+    E131Node::SetOutput(dmx_node_output_type);
 #endif // (ARTNET_VERSION >= 4)
 }
 
@@ -462,7 +462,7 @@ inline const char* ArtNetNode::GetLongName() const {
 inline void ArtNetNode::SetDisableMergeTimeout(bool disable) {
     state_.disable_merge_timeout = disable;
 #if (ARTNET_VERSION >= 4)
-    E131Bridge::SetDisableMergeTimeout(disable);
+    E131Node::SetDisableMergeTimeout(disable);
 #endif // (ARTNET_VERSION >= 4)
 }
 
@@ -477,7 +477,7 @@ inline uint16_t ArtNetNode::GetUniverse(uint32_t port_index) const {
     }
 #if (ARTNET_VERSION >= 4)
     if (node_.port[port_index].protocol == artnet::PortProtocol::kSacn) {
-        return E131Bridge::GetUniverse(port_index);
+        return E131Node::GetUniverse(port_index);
     }
 #endif // (ARTNET_VERSION >= 4)
 
@@ -495,7 +495,7 @@ inline bool ArtNetNode::GetUniverse(uint32_t port_index, uint16_t& universe, dmx
     }
 #if (ARTNET_VERSION >= 4)
     if (node_.port[port_index].protocol == artnet::PortProtocol::kSacn) {
-        return E131Bridge::GetUniverse(port_index, universe, port_direction);
+        return E131Node::GetUniverse(port_index, universe, port_direction);
     }
 #endif // (ARTNET_VERSION >= 4)
     return false;
@@ -574,7 +574,7 @@ inline void ArtNetNode::Run() {
 #endif // ARTNET_HAVE_DMXIN
 
 #if (ARTNET_VERSION >= 4)
-    E131Bridge::Run();
+    E131Node::Run();
 #endif // (ARTNET_VERSION >= 4)
 
     current_millis_ = timing::Millis();
@@ -648,33 +648,33 @@ inline artnet::PortProtocol ArtNetNode::GetPortProtocol4(uint32_t port_index) co
 }
 
 inline void ArtNetNode::SetPriority4(uint32_t port_index, uint8_t priority) {
-    E131Bridge::SetPriority(port_index, priority);
+    E131Node::SetPriority(port_index, priority);
 }
 
 inline void ArtNetNode::SetPriority4(uint32_t priority) {
     art_poll_reply_.acn_priority = static_cast<uint8_t>(priority);
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
-        E131Bridge::SetPriority(port_index, static_cast<uint8_t>(priority));
+        E131Node::SetPriority(port_index, static_cast<uint8_t>(priority));
     }
 }
 
 inline uint8_t ArtNetNode::GetPriority4(uint32_t port_index) const {
-    return E131Bridge::GetPriority(port_index);
+    return E131Node::GetPriority(port_index);
 }
 
 inline uint8_t ArtNetNode::GetGoodOutput4(uint32_t port_index) {
     assert(port_index < dmxnode::kMaxPorts);
 
     uint16_t universe;
-    const auto kIsActive = E131Bridge::GetUniverse(port_index, universe, dmxnode::Direction::kOutput);
+    const auto kIsActive = E131Node::GetUniverse(port_index, universe, dmxnode::Direction::kOutput);
 
-    ARTNET_DEBUG_PRINTF("Port %u, Active %c, Universe %d, %s", static_cast<unsigned>(port_index), kIsActive ? 'Y' : 'N', static_cast<unsigned>(universe), dmxnode::GetMergeMode(E131Bridge::GetMergeMode(port_index), true));
+    ARTNET_DEBUG_PRINTF("Port %u, Active %c, Universe %d, %s", static_cast<unsigned>(port_index), kIsActive ? 'Y' : 'N', static_cast<unsigned>(universe), dmxnode::GetMergeMode(E131Node::GetMergeMode(port_index), true));
 
     if (kIsActive) {
         uint8_t status = artnet::GoodOutput::kOutputIsSacn;
-        status = status | (E131Bridge::IsTransmitting(port_index) ? artnet::GoodOutput::kDataIsBeingTransmitted : artnet::GoodOutput::kOutputNone);
-        status = status | (E131Bridge::IsMerging(port_index) ? artnet::GoodOutput::kOutputIsMerging : artnet::GoodOutput::kOutputNone);
+        status = status | (E131Node::IsTransmitting(port_index) ? artnet::GoodOutput::kDataIsBeingTransmitted : artnet::GoodOutput::kOutputNone);
+        status = status | (E131Node::IsMerging(port_index) ? artnet::GoodOutput::kOutputIsMerging : artnet::GoodOutput::kOutputNone);
         return status;
     }
 
@@ -689,10 +689,10 @@ inline void ArtNetNode::SetLedBlinkMode4(board::statusled::Mode mode) {
         ARTNET_DEBUG_PRINTF("mode=%u", static_cast<unsigned>(mode));
     }
 
-    E131Bridge::SetEnableDataIndicator(mode == board::statusled::Mode::kNormal);
+    E131Node::SetEnableDataIndicator(mode == board::statusled::Mode::kNormal);
 
     for (uint32_t port_index = 0; port_index < dmxnode::kMaxPorts; port_index++) {
-        if (E131Bridge::IsTransmitting(port_index)) {
+        if (E131Node::IsTransmitting(port_index)) {
             return;
         }
     }

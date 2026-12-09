@@ -27,7 +27,7 @@
 #include <cstdint>
 #include <string_view>
 
-#include "e131bridge.h"
+#include "e131node.h"
 #include "json/e131params.h"
 #include "json/e131paramsconst.h"
 #include "json/json_helpers.h"
@@ -48,7 +48,7 @@ uint32_t GetE131([[maybe_unused]] char* buffer, [[maybe_unused]] uint32_t length
                 if (kPortIndex >= dmxnode::kMaxPorts) {
                     break;
                 }
-                doc[json::E131ParamsConst::kPriorityPort[config_port_index].name] = static_cast<uint32_t>(E131Bridge::Get()->GetPriority(kPortIndex));
+                doc[json::E131ParamsConst::kPriorityPort[config_port_index].name] = static_cast<uint32_t>(E131Node::Get()->GetPriority(kPortIndex));
             }
         }
     });

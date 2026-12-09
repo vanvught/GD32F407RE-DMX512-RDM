@@ -155,7 +155,7 @@ void ArtNetNode::HandleAddress() {
             board::statusled::SetModeWithLock(board::statusled::Mode::kNormal, false);
             art_poll_reply_.status1 = static_cast<uint8_t>((art_poll_reply_.status1 & ~artnet::Status1::kIndicatorMask) | artnet::Status1::kIndicatorNormalMode);
 #if (ARTNET_VERSION >= 4)
-            E131Bridge::SetEnableDataIndicator(true);
+            E131Node::SetEnableDataIndicator(true);
 #endif // (ARTNET_VERSION >= 4)
             break;
 
@@ -163,7 +163,7 @@ void ArtNetNode::HandleAddress() {
             board::statusled::SetModeWithLock(board::statusled::Mode::kOffOff, true);
             art_poll_reply_.status1 = static_cast<uint8_t>((art_poll_reply_.status1 & ~artnet::Status1::kIndicatorMask) | artnet::Status1::kIndicatorMuteMode);
 #if (ARTNET_VERSION >= 4)
-            E131Bridge::SetEnableDataIndicator(false);
+            E131Node::SetEnableDataIndicator(false);
 #endif // (ARTNET_VERSION >= 4)
             break;
 
@@ -171,7 +171,7 @@ void ArtNetNode::HandleAddress() {
             board::statusled::SetModeWithLock(board::statusled::Mode::kFast, true);
             art_poll_reply_.status1 = static_cast<uint8_t>((art_poll_reply_.status1 & ~artnet::Status1::kIndicatorMask) | artnet::Status1::kIndicatorLocateMode);
 #if (ARTNET_VERSION >= 4)
-            E131Bridge::SetEnableDataIndicator(false);
+            E131Node::SetEnableDataIndicator(false);
 #endif // (ARTNET_VERSION >= 4)
             break;
 
@@ -260,7 +260,7 @@ void ArtNetNode::HandleAddress() {
             }
 #if (ARTNET_VERSION >= 4)
             if (node_.port[kPortIndex].protocol == artnet::PortProtocol::kSacn) {
-                E131Bridge::Clear(kPortIndex);
+                E131Node::Clear(kPortIndex);
             }
 #endif // (ARTNET_VERSION >= 4)
             break;

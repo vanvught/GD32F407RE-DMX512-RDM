@@ -29,7 +29,7 @@
 #include <cstdint>
 #include <cstring>
 
-#include "e131bridge.h"
+#include "e131node.h"
 #include "e131.h"
 #include "e117.h"
 #include "uuid.h"
@@ -47,7 +47,7 @@ class ShowFileProtocol {
         UuidCopy(e131_data_packet_.root_layer.cid);
         // E1.31 Framing Layer (See Section 6)
         e131_data_packet_.frame_layer.vector = __builtin_bswap32(e131::vector::data::kPacket);
-        memcpy(e131_data_packet_.frame_layer.source_name, E131Bridge::Get()->GetSourceName(), e131::kSourceNameLength);
+        memcpy(e131_data_packet_.frame_layer.source_name, E131Node::Get()->GetSourceName(), e131::kSourceNameLength);
         e131_data_packet_.frame_layer.synchronization_address = __builtin_bswap16(0);
         e131_data_packet_.frame_layer.priority = e131::priority::kDefault;
         e131_data_packet_.frame_layer.options = 0;
@@ -94,7 +94,7 @@ class ShowFileProtocol {
         memcpy(e131_data_packet_.dmp_layer.property_values, &dmx_data[1], length - 1);
         e131_data_packet_.dmp_layer.property_value_count = __builtin_bswap16(static_cast<uint16_t>(length));
 
-        E131Bridge::Get()->HandleShowFile(&e131_data_packet_);
+        E131Node::Get()->HandleShowFile(&e131_data_packet_);
     }
 
     void DmxSync() {}

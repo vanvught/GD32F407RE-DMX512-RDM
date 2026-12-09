@@ -135,24 +135,24 @@ void E131Controller::Stop() {
 
 void E131Controller::FillDataPacket() {
     // Root Layer (See Section 5)
-    data_packet_->root_layer.pre_amble_size = __builtin_bswap16(0x0010);
-    data_packet_->root_layer.post_amble_size = __builtin_bswap16(0x0000);
+    data_packet_->root_layer.pre_amble_size = std::byteswap<uint16_t>(0x0010);
+    data_packet_->root_layer.post_amble_size = std::byteswap<uint16_t>(0x0000);
     memcpy(data_packet_->root_layer.acn_packet_identifier, e117::kAcnPacketIdentifier, e117::kAcnPacketIdentifierLength);
-    data_packet_->root_layer.vector = __builtin_bswap32(vector::root::kData);
+    data_packet_->root_layer.vector = std::byteswap<uint32_t>(vector::root::kData);
     memcpy(data_packet_->root_layer.cid, cid_, e117::kCidLength);
 
     // E1.31 Framing Layer (See Section 6)
-    data_packet_->frame_layer.vector = __builtin_bswap32(vector::data::kPacket);
+    data_packet_->frame_layer.vector = std::byteswap<uint32_t>(vector::data::kPacket);
     memcpy(data_packet_->frame_layer.source_name, source_name_, e131::kSourceNameLength);
     data_packet_->frame_layer.priority = state_.priority;
-    data_packet_->frame_layer.synchronization_address = __builtin_bswap16(state_.synchronization_packet.universe);
+    data_packet_->frame_layer.synchronization_address = std::byteswap<uint16_t>(state_.synchronization_packet.universe);
     data_packet_->frame_layer.options = 0;
 
     // Data Layer
     data_packet_->dmp_layer.vector = e131::vector::dmp::kSetProperty;
     data_packet_->dmp_layer.type = 0xa1;
-    data_packet_->dmp_layer.first_address_property = __builtin_bswap16(0x0000);
-    data_packet_->dmp_layer.address_increment = __builtin_bswap16(0x0001);
+    data_packet_->dmp_layer.first_address_property = std::byteswap<uint16_t>(0x0000);
+    data_packet_->dmp_layer.address_increment = std::byteswap<uint16_t>(0x0001);
     data_packet_->dmp_layer.property_values[0] = 0;
 }
 
@@ -160,48 +160,48 @@ void E131Controller::FillDiscoveryPacket() {
     memset(discovery_packet_, 0, sizeof(struct e131::DiscoveryPacket));
 
     // Root Layer (See Section 5)
-    discovery_packet_->root_layer.pre_amble_size = __builtin_bswap16(0x10);
+    discovery_packet_->root_layer.pre_amble_size = std::byteswap<uint16_t>(0x10);
     memcpy(discovery_packet_->root_layer.acn_packet_identifier, e117::kAcnPacketIdentifier, e117::kAcnPacketIdentifierLength);
-    discovery_packet_->root_layer.vector = __builtin_bswap32(vector::root::kExtended);
+    discovery_packet_->root_layer.vector = std::byteswap<uint32_t>(vector::root::kExtended);
     memcpy(discovery_packet_->root_layer.cid, cid_, e117::kCidLength);
 
     // E1.31 Framing Layer (See Section 6)
-    discovery_packet_->frame_layer.vector = __builtin_bswap32(vector::extended::kDiscovery);
+    discovery_packet_->frame_layer.vector = std::byteswap<uint32_t>(vector::extended::kDiscovery);
     memcpy(discovery_packet_->frame_layer.source_name, source_name_, e131::kSourceNameLength);
 
     // Universe Discovery Layer (See Section 8)
-    discovery_packet_->universe_discovery_layer.vector = __builtin_bswap32(vector::universe::kDiscoveryUniverseList);
+    discovery_packet_->universe_discovery_layer.vector = std::byteswap<uint32_t>(vector::universe::kDiscoveryUniverseList);
 }
 
 void E131Controller::FillSynchronizationPacket() {
     memset(synchronization_packet_, 0, sizeof(struct e131::SynchronizationPacket));
 
     // Root Layer (See Section 4.2)
-    synchronization_packet_->root_layer.pre_amble_size = __builtin_bswap16(0x10);
+    synchronization_packet_->root_layer.pre_amble_size = std::byteswap<uint16_t>(0x10);
     memcpy(synchronization_packet_->root_layer.acn_packet_identifier, e117::kAcnPacketIdentifier, e117::kAcnPacketIdentifierLength);
-    synchronization_packet_->root_layer.flags_length = __builtin_bswap16((0x07 << 12) | (e131::kSynchronizationRootLayerSize));
-    synchronization_packet_->root_layer.vector = __builtin_bswap32(vector::root::kExtended);
+    synchronization_packet_->root_layer.flags_length = std::byteswap<uint16_t>((0x07 << 12) | (e131::kSynchronizationRootLayerSize));
+    synchronization_packet_->root_layer.vector = std::byteswap<uint32_t>(vector::root::kExtended);
     memcpy(synchronization_packet_->root_layer.cid, cid_, e117::kCidLength);
 
     // E1.31 Framing Layer (See Section 6)
-    synchronization_packet_->frame_layer.flags_length = __builtin_bswap16((0x07 << 12) | (e131::kSynchronizationFrameLayerSize));
-    synchronization_packet_->frame_layer.vector = __builtin_bswap32(vector::extended::kSynchronization);
-    synchronization_packet_->frame_layer.universe_number = __builtin_bswap16(state_.synchronization_packet.universe);
+    synchronization_packet_->frame_layer.flags_length = std::byteswap<uint16_t>((0x07 << 12) | (e131::kSynchronizationFrameLayerSize));
+    synchronization_packet_->frame_layer.vector = std::byteswap<uint32_t>(vector::extended::kSynchronization);
+    synchronization_packet_->frame_layer.universe_number = std::byteswap<uint16_t>(state_.synchronization_packet.universe);
 }
 
 void E131Controller::HandleDmxOut(uint16_t nUniverse, const uint8_t* pDmxData, uint32_t nLength) {
     uint32_t ip;
 
     // Root Layer (See Section 5)
-    data_packet_->root_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataRootLayerLength(1U + nLength))));
+    data_packet_->root_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataRootLayerLength(1U + nLength))));
 
     // E1.31 Framing Layer (See Section 6)
-    data_packet_->frame_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataFrameLayerLength(1U + nLength))));
+    data_packet_->frame_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataFrameLayerLength(1U + nLength))));
     data_packet_->frame_layer.sequence_number = GetSequenceNumber(nUniverse, ip);
-    data_packet_->frame_layer.universe = __builtin_bswap16(nUniverse);
+    data_packet_->frame_layer.universe = std::byteswap<uint16_t>(nUniverse);
 
     // Data Layer
-    data_packet_->dmp_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DataLayerLength(1U + nLength))));
+    data_packet_->dmp_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DataLayerLength(1U + nLength))));
 
     if (__builtin_expect((master_ == dmxnode::kDmxMaxValue), 1)) {
         memcpy(&data_packet_->dmp_layer.property_values[1], pDmxData, nLength);
@@ -213,7 +213,7 @@ void E131Controller::HandleDmxOut(uint16_t nUniverse, const uint8_t* pDmxData, u
         }
     }
 
-    data_packet_->dmp_layer.property_value_count = __builtin_bswap16(static_cast<uint16_t>(1 + nLength));
+    data_packet_->dmp_layer.property_value_count = std::byteswap<uint16_t>(static_cast<uint16_t>(1 + nLength));
 
     network::udp::Send(handle_, reinterpret_cast<const uint8_t*>(data_packet_), static_cast<uint16_t>(e131::DataPacketSize(1U + nLength)), ip, e131::kUdpPort);
 }
@@ -227,14 +227,14 @@ void E131Controller::HandleSync() {
 
 void E131Controller::HandleBlackout() {
     // Root Layer (See Section 5)
-    data_packet_->root_layer.flags_length = __builtin_bswap16((0x07 << 12) | (e131::DataRootLayerLength(513)));
+    data_packet_->root_layer.flags_length = std::byteswap<uint16_t>((0x07 << 12) | (e131::DataRootLayerLength(513)));
 
     // E1.31 Framing Layer (See Section 6)
-    data_packet_->frame_layer.flags_length = __builtin_bswap16((0x07 << 12) | (e131::DataFrameLayerLength(513)));
+    data_packet_->frame_layer.flags_length = std::byteswap<uint16_t>((0x07 << 12) | (e131::DataFrameLayerLength(513)));
 
     // Data Layer
-    data_packet_->dmp_layer.flags_length = __builtin_bswap16((0x07 << 12) | (e131::DataLayerLength(513)));
-    data_packet_->dmp_layer.property_value_count = __builtin_bswap16(513);
+    data_packet_->dmp_layer.flags_length = std::byteswap<uint16_t>((0x07 << 12) | (e131::DataLayerLength(513)));
+    data_packet_->dmp_layer.property_value_count = std::byteswap<uint16_t>(513);
     memset(&data_packet_->dmp_layer.property_values[1], 0, 512);
 
     for (uint32_t nIndex = 0; nIndex < state_.active_universes; nIndex++) {
@@ -242,7 +242,7 @@ void E131Controller::HandleBlackout() {
         uint16_t nUniverse = s_sequence_numbers[nIndex].universe;
 
         data_packet_->frame_layer.sequence_number = GetSequenceNumber(nUniverse, ip);
-        data_packet_->frame_layer.universe = __builtin_bswap16(nUniverse);
+        data_packet_->frame_layer.universe = std::byteswap<uint16_t>(nUniverse);
 
         network::udp::Send(handle_, reinterpret_cast<const uint8_t*>(data_packet_), e131::DataPacketSize(513), ip, e131::kUdpPort);
     }
@@ -269,12 +269,12 @@ void E131Controller::SetPriority(uint8_t priority) { // TODO (a) SetPriority
 void E131Controller::SendDiscoveryPacket() {
     assert(discovery_ip_address_ != 0);
 
-    discovery_packet_->root_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryRootLayerLength(state_.active_universes))));
-    discovery_packet_->frame_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryFrameLayerLength(state_.active_universes))));
-    discovery_packet_->universe_discovery_layer.flags_length = __builtin_bswap16(static_cast<uint16_t>((0x07 << 12) | e131::DiscoveryLayerLength(state_.active_universes)));
+    discovery_packet_->root_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryRootLayerLength(state_.active_universes))));
+    discovery_packet_->frame_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | (e131::DiscoveryFrameLayerLength(state_.active_universes))));
+    discovery_packet_->universe_discovery_layer.flags_length = std::byteswap<uint16_t>(static_cast<uint16_t>((0x07 << 12) | e131::DiscoveryLayerLength(state_.active_universes)));
 
     for (uint32_t i = 0; i < state_.active_universes; i++) {
-        discovery_packet_->universe_discovery_layer.list_of_universes[i] = __builtin_bswap16(s_sequence_numbers[i].universe);
+        discovery_packet_->universe_discovery_layer.list_of_universes[i] = std::byteswap<uint16_t>(s_sequence_numbers[i].universe);
     }
 
     network::udp::Send(handle_, reinterpret_cast<const uint8_t*>(discovery_packet_), static_cast<uint16_t>(e131::DiscoveryPacketSize(state_.active_universes)), discovery_ip_address_, e131::kUdpPort);
