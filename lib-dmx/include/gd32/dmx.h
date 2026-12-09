@@ -34,6 +34,13 @@
 #include "dmxstatistics.h"
 
 namespace dmx {
+// complete  data      HasError()  Meaning
+// --------  --------  ----------  -----------------------------
+// false     Empty     false       Result not available
+// true      Empty     false       Silence
+// true      Empty     true        Error-only reception
+// true      Non-empty true        Reception with detected errors
+// true      Non-empty false       Candidate discovery response
 struct RdmReceiveResult {
     std::span<const uint8_t> data;
     uint32_t errors{0};
@@ -42,23 +49,19 @@ struct RdmReceiveResult {
     [[nodiscard]] bool HasError() const { return errors != 0; }
 };
 
-// Complete  Data size Errors    Meaning
-//  false        0        0      No completed reception available
-//  true         0        0      Finalized discovery window without activity
-//  true         24       0      Candidate discovery response
-//  true         17       0      Invalid discovery response length
-//  true         24    Non-zero  Reception with errors
-//  true         0     Non-zero  Error-only reception
-
 namespace rdm::rx {
 enum class Mode : uint8_t {
-    kNormal = 0, // Deliberately the zero value, preserving the existing behaviour for statically initialized storage.
-    kDiscovery,  //
+    kNormal = 0, // Conventional RDM reception.
+    kDiscovery,  // Discovery response collection within an explicit reception window
 };
 
 enum class Action : uint8_t {
-    kPoll,     //
-    kFinalize, //
+    kPoll,     // Retrieve a completed conventional RDM reception.
+               // non-blocking retrieval of an available result.
+               // It does not force an ongoing reception to complete.
+    kFinalize, // Close the discovery reception window and retrieve the result.
+               // explicitly closes the discovery reception window,
+               // preserves the reception result and transfers buffer ownership to the consumer upon successful finalization.
 };
 } // namespace rdm::rx
 } // namespace dmx

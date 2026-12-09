@@ -241,6 +241,13 @@ dmx::RdmTxData s_RdmTxBuffer[dmx::config::max::kPorts] ALIGNED SECTION_DMA_BUFFE
 // RDM RX
 volatile uint32_t gsv_rdm_data_receive_end[dmx::config::max::kPorts];
 
+// UART event                    Conventional idle reception  Discovery waiting
+// ---------------------------   ---------------------------  ------------------------
+// Framing error                 Potential BREAK              Preserve discovery error
+// Received byte without BREAK   Legacy raw reception path    Discovery activity
+// Noise error                   Conventional processing      Preserve discovery error
+// IDLE without activity         Remain idle                  Continue waiting
+
 template <uint32_t kUsartPeripheral>
 void IrqHandlerDmxRdmInput() {
     constexpr auto kPortIndex = GetPortByUart(kUsartPeripheral);
@@ -1676,7 +1683,7 @@ void Dmx::DataEnable(uint32_t port_index) {
         auto& rx_buffer = sv_rx_buffer[port_index];
 
         if (rx_buffer.rdm.mode == dmx::rdm::rx::Mode::kDiscovery) {
-            rx_buffer.rdm.index = 0;
+            rx_buffer.rdm.index = 0; // Discard previous reception length and completion metadata
             rx_buffer.rdm.errors = 0;
             rx_buffer.state = dmx::TxRxState::kRdmDiscoveryWait;
         } else {
@@ -2515,8 +2522,8 @@ bool Dmx::RdmReceiveRelease(uint32_t port_index) {
 
     __DMB();
 
-    rx_buffer.rdm.index = 0;
-    rx_buffer.rdm.errors = 0;
+    rx_buffer.rdm.index = 0;  // Discard previous reception length and completion metadata
+    rx_buffer.rdm.errors = 0; // Clear errors belonging to the previous transaction
     rx_buffer.rdm.mode = dmx::rdm::rx::Mode::kNormal;
 
     __DMB();

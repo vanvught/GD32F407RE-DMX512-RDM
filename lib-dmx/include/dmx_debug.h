@@ -26,9 +26,37 @@
 #ifndef DMX_DEBUG_H_
 #define DMX_DEBUG_H_
 
+namespace dmx {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_DMX
+    true;
+#else
+    false;
+#endif
+} // namespace dmx
+
+namespace dmxsend {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_DMXSEND
+    true;
+#else
+    false;
+#endif
+} // namespace dmxsend
+
+namespace dmxconfigudp {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_DMXCONFIGUDP
+    true;
+#else
+    false;
+#endif
+} // namespace dmxconfigudp
+
+#include "firmware/debug/debug_debug.h" // IWYU pragma: keep
+
 #ifdef DEBUG_DMX
 inline constexpr bool kDebugDmxEnabled = true;
-#include "firmware/debug/debug_debug.h"
 #define DMX_DEBUG_ENTRY() DEBUG_ENTRY()
 #define DMX_DEBUG_EXIT() DEBUG_EXIT()
 #define DMX_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -51,7 +79,6 @@ inline constexpr bool kDebugDmxEnabled = false;
 
 #ifdef DEBUG_DMXSEND
 inline constexpr bool kDebugDmxSendEnabled = true;
-#include "firmware/debug/debug_debug.h"
 #define DMXSEND_DEBUG_ENTRY() DEBUG_ENTRY()
 #define DMXSEND_DEBUG_EXIT() DEBUG_EXIT()
 #define DMXSEND_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -59,22 +86,21 @@ inline constexpr bool kDebugDmxSendEnabled = true;
 #else
 inline constexpr bool kDebugDmxSendEnabled = false;
 #define DMXSEND_DEBUG_ENTRY() \
-    do {                  \
-    } while (false)
-#define DMXSEND_DEBUG_EXIT() \
-    do {                 \
-    } while (false)
-#define DMXSEND_DEBUG_PRINTF(...) \
     do {                      \
     } while (false)
+#define DMXSEND_DEBUG_EXIT() \
+    do {                     \
+    } while (false)
+#define DMXSEND_DEBUG_PRINTF(...) \
+    do {                          \
+    } while (false)
 #define DMXSEND_DEBUG_PUTS(...) \
-    do {                    \
+    do {                        \
     } while (false)
 #endif // DEBUG_DMXSEND
 
 #ifdef DEBUG_DMXCONFIGUDP
 inline constexpr bool kDebugDmxConfigUdpEnabled = true;
-#include "firmware/debug/debug_debug.h"
 #define DMXCONFIGUDP_DEBUG_ENTRY() DEBUG_ENTRY()
 #define DMXCONFIGUDP_DEBUG_EXIT() DEBUG_EXIT()
 #define DMXCONFIGUDP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -82,16 +108,16 @@ inline constexpr bool kDebugDmxConfigUdpEnabled = true;
 #else
 inline constexpr bool kDebugDmxConfigUdpEnabled = false;
 #define DMXCONFIGUDP_DEBUG_ENTRY() \
-    do {                  \
+    do {                           \
     } while (false)
 #define DMXCONFIGUDP_DEBUG_EXIT() \
-    do {                 \
+    do {                          \
     } while (false)
 #define DMXCONFIGUDP_DEBUG_PRINTF(...) \
-    do {                      \
+    do {                               \
     } while (false)
 #define DMXCONFIGUDP_DEBUG_PUTS(...) \
-    do {                    \
+    do {                             \
     } while (false)
 #endif // DEBUG_DMXCONFIGUDP
 
