@@ -27,7 +27,6 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdarg>
-#include <type_traits>
 #include <utility>
 #include <algorithm>
 #ifndef DISABLE_RTC

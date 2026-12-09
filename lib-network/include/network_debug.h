@@ -26,7 +26,52 @@
 #ifndef NETWORK_DEBUG_H_
 #define NETWORK_DEBUG_H_
 
-#include "firmware/debug/debug_debug.h"
+namespace network {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_NETWORK
+    true;
+#else
+    false;
+#endif
+namespace core {
+namespace tcp {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_NETWORK_TCP
+    true;
+#else
+    false;
+#endif
+} // namespace tcp
+namespace udp {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_NETWORK_UDP
+    true;
+#else
+    false;
+#endif
+} // namespace udp
+namespace ip4 {
+namespace acd {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_NETWORK_IP4_ACD
+    true;
+#else
+    false;
+#endif
+} // namespace acd
+namespace arp {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_NETWORK_IP4_ARP
+    true;
+#else
+    false;
+#endif
+} // namespace udp
+} // namespace ip4
+} // namespace core
+} // namespace network
+
+#include "firmware/debug/debug_debug.h" // IWYU pragma: keep
 
 #ifdef DEBUG_NETWORK
 #define NETWORK_DEBUG_ENTRY() DEBUG_ENTRY()

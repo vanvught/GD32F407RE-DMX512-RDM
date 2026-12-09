@@ -32,13 +32,6 @@
 #error ARTNET_VERSION is not defined
 #endif // ARTNET_VERSION
 
-inline constexpr auto kArtNetVersion4 =
-#if (ARTNET_VERSION >= 4)
-    true;
-#else
-    false;
-#endif
-
 #if (ARTNET_VERSION >= 4) && defined(ARTNET_HAVE_DMXIN)
 #ifndef E131_HAVE_DMXIN
 #define E131_HAVE_DMXIN
@@ -78,6 +71,50 @@ inline constexpr auto kArtNetVersion4 =
 #endif // ALIGNED
 
 namespace artnetnode {
+inline constexpr auto kVersion4 =
+#if (ARTNET_VERSION >= 4)
+    true;
+#else
+    false;
+#endif
+
+inline constexpr auto kController =
+#ifdef RDM_CONTROLLER
+    true;
+#else
+    false;
+#endif
+
+inline constexpr auto kResponder =
+#ifdef RDM_RESPONDER
+    true;
+#else
+    false;
+#endif
+
+static_assert(!(kController && kResponder), "kController and kResponder cannot both be true");
+
+inline constexpr auto kHaveDmxIn =
+#ifdef ARTNET_HAVE_DMXIN
+    true;
+#else
+    false;
+#endif
+
+inline constexpr auto kHaveTimecode =
+#ifdef ARTNET_HAVE_TIMECODE
+    true;
+#else
+    false;
+#endif
+
+inline constexpr auto kHaveShowfile =
+#ifdef ARTNET_SHOWFILE
+    true;
+#else
+    false;
+#endif
+
 inline constexpr uint32_t kPollReplyQueueSize = 4;
 inline constexpr uint32_t kTodRequestListSize = 4;
 

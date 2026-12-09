@@ -82,12 +82,44 @@ struct ManufacturerPid {
     static_assert(kCode >= __builtin_bswap16(0x8000) && kCode <= __builtin_bswap16(0xFFDF), "The manufacturer specific PID must be in range 0x8000 to 0xFFDF");
 };
 
-template <typename T, size_t N>
+template <typename T, size_t kN>
 struct Description {
-    static constexpr auto kSize = N - 1U;
+    static constexpr auto kSize = kN - 1U;
     static_assert(kSize <= kDeviceDescriptionMaxLength, "Description is too long");
     static constexpr char const* kValue = T::kDescription;
 };
+
+inline constexpr auto kController =
+#ifdef RDM_CONTROLLER
+    true;
+#else
+    false;
+#endif
+
+inline constexpr auto kResponder =
+#ifdef RDM_RESPONDER
+    true;
+#else
+    false;
+#endif
+
+static_assert(!(kController && kResponder), "kController and kResponder cannot both be true");
+
+namespace enable {
+inline constexpr auto kQueudMessages =
+#ifdef ENABLE_RDM_QUEUED_MSG
+    true;
+#else
+    false;
+#endif
+
+inline constexpr auto kManufacturerPids =
+#ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
+    true;
+#else
+    false;
+#endif
+} // namespace enable
 } // namespace rdmhandler
 
 class RDMHandler {

@@ -46,7 +46,7 @@ class Base {
     }
 
     void Print() {
-        puts("RDM Device Base");
+        puts("RDM Device");
         const auto kLength = static_cast<int>(std::min(static_cast<size_t>(rdm::device::kManufacturerLabelMaxLength), strlen(rdm::Manufacturer::kName)));
         printf(" Manufacturer Name : %.*s\n", kLength, const_cast<char*>(&rdm::Manufacturer::kName[0]));
         printf(" Manufacturer ID   : %.2X%.2X\n", uid_[0], uid_[1]);

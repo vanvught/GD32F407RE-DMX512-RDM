@@ -34,7 +34,7 @@
 
 #include "artnetnode.h"
 #include "artnet.h"
-#include "dmx.h"
+#include "dmx.h" // IWYU pragma: keep
 #include "network_udp.h"
 #include "ip4/ip4_address.h"
 #include "timing.h"

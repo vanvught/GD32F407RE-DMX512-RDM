@@ -26,6 +26,15 @@
 #ifndef E131BRIDGE_DEBUG_H_
 #define E131BRIDGE_DEBUG_H_
 
+namespace e131 {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_ARTNET
+    true;
+#else
+    false;
+#endif
+} // namespace e131
+
 #include "firmware/debug/debug_debug.h" // IWYU pragma: keep
 
 #ifdef DEBUG_E131BRIDGE

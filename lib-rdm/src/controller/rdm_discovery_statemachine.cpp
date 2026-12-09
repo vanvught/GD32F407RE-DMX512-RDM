@@ -175,7 +175,7 @@ bool StateMachine::IsValidDiscoveryResponse(uint8_t* uid) {
 
     const auto kData = response_.data;
 
-    if (kData.size() != sizeof(struct e120::DiscoveryMsg)) {
+    if (kData.size() != sizeof(struct e120::discovery::Message)) {
         return false;
     }
 

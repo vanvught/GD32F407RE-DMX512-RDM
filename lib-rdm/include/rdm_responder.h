@@ -164,7 +164,7 @@ class Responder final : DMXReceiver, public rdm::DeviceResponder {
                     }
                 }
             } else if (response[0] == 0xFE) {
-                constexpr auto kLength = sizeof(struct e120::DiscoveryMsg);
+                constexpr auto kLength = sizeof(struct e120::discovery::Message);
 
                 if (response.size() >= kLength) {
                     response_data = response.first(kLength);

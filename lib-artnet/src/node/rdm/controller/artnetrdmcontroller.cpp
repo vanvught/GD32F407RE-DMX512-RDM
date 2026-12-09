@@ -112,15 +112,15 @@ bool ArtNetRdmController::RdmReceive(uint32_t port_index, const uint8_t* data) {
         if (kParamId == E120_DISC_UNIQUE_BRANCH) {
             if (!rdmdiscovery.TodIsMuted(port_index)) {
                 if ((memcmp(rdm_message->param_data, uid, rdm::kUidSize) <= 0) && (memcmp(uid, rdm_message->param_data + 6, rdm::kUidSize) <= 0)) {
-                    auto* response = reinterpret_cast<struct e120::DiscoveryMsg*>(const_cast<uint8_t*>(data));
+                    auto* response = reinterpret_cast<struct e120::discovery::Message*>(const_cast<uint8_t*>(data));
 
                     uint16_t checksum = 6 * 0xFF;
 
                     for (uint32_t i = 0; i < 7; i++) {
-                        response->header_FE[i] = 0xFE;
+                        response->header_fe[i] = 0xFE;
                     }
 
-                    response->header_AA = 0xAA;
+                    response->header_aa = 0xAA;
 
                     for (uint32_t i = 0; i < 6; i++) {
                         response->masked_device_id[i + i] = uid[i] | 0xAA;
@@ -133,7 +133,7 @@ bool ArtNetRdmController::RdmReceive(uint32_t port_index, const uint8_t* data) {
                     response->checksum[2] = static_cast<uint8_t>((checksum & 0xFF) | 0xAA);
                     response->checksum[3] = static_cast<uint8_t>((checksum & 0xFF) | 0x55);
 
-                    Rdm::TransmitDiscoveryRespondMessage(port_index, {reinterpret_cast<const uint8_t*>(response), sizeof(struct e120::DiscoveryMsg)});
+                    Rdm::TransmitDiscoveryRespondMessage(port_index, {reinterpret_cast<const uint8_t*>(response), sizeof(struct e120::discovery::Message)});
                     return false;
                 }
             }

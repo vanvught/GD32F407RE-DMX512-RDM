@@ -26,7 +26,56 @@
 #ifndef RDM_DEBUG_H_
 #define RDM_DEBUG_H_
 
-#include "firmware/debug/debug_debug.h"
+namespace rdm {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_RDM
+    true;
+#else
+    false;
+#endif
+namespace device {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_RDM_DEVICE
+    true;
+#else
+    false;
+#endif
+} // namespace device
+namespace discovery {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_RDM_DISCOVERY
+    true;
+#else
+    false;
+#endif
+} // namespace discovery
+namespace llrp {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_RDM_LLRP
+    true;
+#else
+    false;
+#endif
+} // namespace llrp
+} // namespace rdm
+
+namespace llrp::device {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_LLRP_DEVICE
+    true;
+#else
+    false;
+#endif
+} // namespace llrp::device
+
+namespace rdmnet {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_RDMNET
+    true;
+#else
+    false;
+#endif
+} // namespace rdmnet
 
 inline constexpr bool kShowRdmMessageEnabled =
 #ifdef DEBUG_RDM_SHOW_MESSAGE
@@ -34,6 +83,8 @@ inline constexpr bool kShowRdmMessageEnabled =
 #else
     false;
 #endif // DEBUG_RDM_SHOW_MESSAGE
+
+#include "firmware/debug/debug_debug.h" // IWYU pragma: keep
 
 #ifdef DEBUG_RDM
 inline constexpr bool kDebugRdmEnabled = true;

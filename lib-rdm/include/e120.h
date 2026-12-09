@@ -27,7 +27,6 @@
 #define E120_H_
 
 #include <cstdint>
-#include <cstddef>
 
 #include "rdmconst.h"
 
@@ -79,12 +78,18 @@ struct MessageNoSc {
     uint8_t checksum_filler[2];
 } PACKED;
 
-struct DiscoveryMsg {
-    uint8_t header_FE[7];         ///<
-    uint8_t header_AA;            ///<
-    uint8_t masked_device_id[12]; ///<
-    uint8_t checksum[4];          ///<
+namespace discovery {
+inline constexpr uint32_t kResponsePreambleSize = 7;
+
+struct Message {
+    uint8_t header_fe[kResponsePreambleSize]; ///< 0xFE Response Preamble bytes.
+    uint8_t header_aa;                        ///< 0xAA Preamble separator byte.
+    uint8_t masked_device_id[12];             ///< Encoded UID (EUID). Encoding by bit-wise OR with 0xAA and 0x55
+    uint8_t checksum[4];                      ///< Checksum is the sum of the previous 12 EUID slots.
 } PACKED;
+
+static_assert(sizeof(Message) == 24);
+} // namespace discovery
 } // namespace e120
 
 #endif // E120_H_

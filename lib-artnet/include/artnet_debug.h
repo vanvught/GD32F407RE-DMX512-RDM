@@ -26,7 +26,40 @@
 #ifndef ARTNET_DEBUG_H_
 #define ARTNET_DEBUG_H_
 
-#include "firmware/debug/debug_debug.h"
+namespace artnet {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_ARTNET
+    true;
+#else
+    false;
+#endif
+namespace poll {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_ARTNET_POLL
+    true;
+#else
+    false;
+#endif
+} // namespace poll
+namespace rdm {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_ARTNET_RDM
+    true;
+#else
+    false;
+#endif
+} // namespace rdm
+namespace ipprog {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_ARTNET_IPPROG
+    true;
+#else
+    false;
+#endif
+} // namespace ipprog
+} // namespace artnet
+
+#include "firmware/debug/debug_debug.h" // IWYU pragma: keep
 
 #ifdef DEBUG_ARTNET
 #define ARTNET_DEBUG_ENTRY() DEBUG_ENTRY()
@@ -35,16 +68,16 @@
 #define ARTNET_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
 #define ARTNET_DEBUG_ENTRY() \
-    do {                         \
+    do {                     \
     } while (false)
 #define ARTNET_DEBUG_EXIT() \
-    do {                        \
+    do {                    \
     } while (false)
 #define ARTNET_DEBUG_PRINTF(...) \
-    do {                             \
+    do {                         \
     } while (false)
 #define ARTNET_DEBUG_PUTS(...) \
-    do {                      \
+    do {                       \
     } while (false)
 #endif // DEBUG_ARTNET
 
@@ -64,7 +97,7 @@
     do {                             \
     } while (false)
 #define ARTNET_RDM_DEBUG_PUTS(...) \
-    do {                      \
+    do {                           \
     } while (false)
 #endif // DEBUG_ARTNET_RDM
 
@@ -75,16 +108,16 @@
 #define ARTNET_IPPROG_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
 #define ARTNET_IPPROG_DEBUG_ENTRY() \
-    do {                         \
+    do {                            \
     } while (false)
 #define ARTNET_IPPROG_DEBUG_EXIT() \
-    do {                        \
+    do {                           \
     } while (false)
 #define ARTNET_IPPROG_DEBUG_PRINTF(...) \
-    do {                             \
+    do {                                \
     } while (false)
 #define ARTNET_IPPROG_DEBUG_PUTS(...) \
-    do {                      \
+    do {                              \
     } while (false)
 #endif // DEBUG_ARTNET_IPPROG
 
@@ -95,16 +128,16 @@
 #define ARTNET_POLL_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
 #define ARTNET_POLL_DEBUG_ENTRY() \
-    do {                         \
+    do {                          \
     } while (false)
 #define ARTNET_POLL_DEBUG_EXIT() \
-    do {                        \
+    do {                         \
     } while (false)
 #define ARTNET_POLL_DEBUG_PRINTF(...) \
-    do {                             \
+    do {                              \
     } while (false)
 #define ARTNET_POLL_DEBUG_PUTS(...) \
-    do {                      \
+    do {                            \
     } while (false)
 #endif // DEBUG_ARTNET_POLL
 
