@@ -34,6 +34,12 @@
 #endif            // defined(CONFIG_USART0_ENABLE_TX_DMA) || defined(CONFIG_USART0_ENABLE_RX_DMA)
 #include "gd32.h" // IWYU pragma: keep
 
+#if defined(GD32F20X) || defined(GD32F4XX)
+#define SECTION_RAM [[gnu::section(".sram1"), gnu::aligned(4), gnu::used]]
+#else
+#define SECTION_RAM
+#endif // defined(GD32F20X) || defined(GD32F4XX)
+
 namespace uart0 {
 namespace {
 constexpr uint32_t kPrintfBufferSize =
@@ -43,7 +49,7 @@ constexpr uint32_t kPrintfBufferSize =
     CONFIG_USART0_PRINTF_BUFFER_SIZE;
 #endif
 
-char s_printf_buffer[kPrintfBufferSize];
+SECTION_RAM char s_printf_buffer[kPrintfBufferSize];
 } // namespace
 
 #ifdef CONFIG_USART0_ENABLE_TX_DMA
@@ -55,10 +61,9 @@ constexpr uint32_t kTxDmaBufferSize =
     CONFIG_USART0_TX_DMA_BUFFER_SIZE;
 #endif
 
-uint8_t s_tx_buffer[kTxDmaBufferSize]{};
-uint8_t dma_buffer_tx[kTxDmaBufferSize]{};
-
-uint32_t s_tx_count{0};
+SECTION_RAM uint8_t s_tx_buffer[kTxDmaBufferSize]{};
+SECTION_RAM uint8_t dma_buffer_tx[kTxDmaBufferSize]{};
+SECTION_RAM uint32_t s_tx_count{0};
 } // namespace
 #endif // CONFIG_USART0_ENABLE_TX_DMA
 
@@ -71,16 +76,15 @@ constexpr uint32_t kRxDmaBufferSize =
     CONFIG_USART0_RX_DMA_BUFFER_SIZE;
 #endif
 
-char s_rx_buffer[kRxDmaBufferSize];
+SECTION_RAM char s_rx_buffer[kRxDmaBufferSize];
 
 struct RxCount {
     uint16_t rx;
     uint16_t tx;
 };
 
-volatile RxCount sv_rx_count;
-
-volatile uint32_t sv_receive_flag;
+SECTION_RAM volatile RxCount sv_rx_count;
+SECTION_RAM volatile uint32_t sv_receive_flag;
 constexpr uint32_t kSizeRxBuffer = sizeof(s_rx_buffer);
 } // namespace
 
