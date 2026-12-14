@@ -148,13 +148,18 @@ SECTIONS
     *(.sram1)
     *(.sram1*)
 	. = ALIGN(4);
-    _sdmx = .;
-    *(.dmx)
-	. = ALIGN(4);
-    _edmx = .;
-	. = ALIGN(4);
   } >RAM1 
-  
+
+  .dmx (NOLOAD) :
+  {
+    . = ALIGN(4);
+    _sdmx = .;
+    KEEP(*(.dmx))
+    KEEP(*(.dmx.*))
+    . = ALIGN(4);
+    _edmx = .;
+  } > RAM1
+
   .pixel (NOLOAD) :
   {
     . = ALIGN(4);
