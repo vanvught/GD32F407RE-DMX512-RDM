@@ -31,7 +31,7 @@
 #include "gd32_uart.h"
 #if defined(CONFIG_USART0_ENABLE_TX_DMA) || defined(CONFIG_USART0_ENABLE_RX_DMA)
 #include "gd32_dma.h"
-#endif            // defined(CONFIG_USART0_ENABLE_TX_DMA) || defined(CONFIG_USART0_ENABLE_RX_DMA)
+#endif // defined(CONFIG_USART0_ENABLE_TX_DMA) || defined(CONFIG_USART0_ENABLE_RX_DMA)
 #include "gd32.h" // IWYU pragma: keep
 
 #if defined(GD32F20X) || defined(GD32F4XX)
@@ -47,7 +47,7 @@ constexpr uint32_t kPrintfBufferSize =
     128;
 #else
     CONFIG_USART0_PRINTF_BUFFER_SIZE;
-#endif
+#endif // CONFIG_USART0_PRINTF_BUFFER_SIZE
 
 SECTION_RAM char s_printf_buffer[kPrintfBufferSize];
 } // namespace
@@ -59,7 +59,7 @@ constexpr uint32_t kTxDmaBufferSize =
     256;
 #else
     CONFIG_USART0_TX_DMA_BUFFER_SIZE;
-#endif
+#endif // CONFIG_USART0_TX_DMA_BUFFER_SIZE
 
 SECTION_RAM uint8_t s_tx_buffer[kTxDmaBufferSize]{};
 SECTION_RAM uint8_t dma_buffer_tx[kTxDmaBufferSize]{};
@@ -74,7 +74,7 @@ constexpr uint32_t kRxDmaBufferSize =
     128;
 #else
     CONFIG_USART0_RX_DMA_BUFFER_SIZE;
-#endif
+#endif // CONFIG_USART0_RX_DMA_BUFFER_SIZE
 
 SECTION_RAM char s_rx_buffer[kRxDmaBufferSize];
 
@@ -188,7 +188,7 @@ void Init() {
 
 #ifdef CONFIG_USART0_ENABLE_TX_DMA
     s_tx_count = 0;
-#endif
+#endif // CONFIG_USART0_ENABLE_TX_DMA
 #endif // defined(CONFIG_USART0_ENABLE_TX_DMA) || defined(CONFIG_USART0_ENABLE_RX_DMA)
 }
 
@@ -271,7 +271,7 @@ void PutChar(int character) {
     while (!gd32::UartFlagGet<USART_FLAG_TBE>(USART0)) {
     }
     USART_TDATA(USART0) = static_cast<uint16_t>(USART_TDATA_TDATA & static_cast<uint8_t>(character));
-#endif
+#endif // CONFIG_USART0_ENABLE_TX_DMA
 }
 
 int Printf(const char* fmt, ...) {
@@ -299,6 +299,17 @@ void Puts(const char* string) {
     }
 
     PutChar('\n');
+}
+
+// Main context only. Wait until all characters have been transmitted.
+void Flush() {
+#ifdef CONFIG_USART0_ENABLE_TX_DMA
+    TxBufferDrain();
+    WaitDma();
+#endif // CONFIG_USART0_ENABLE_TX_DMA
+
+    while (!gd32::UartFlagGet<USART_FLAG_TC>(USART0)) {
+    }
 }
 
 #ifdef CONFIG_USART0_ENABLE_RX_DMA

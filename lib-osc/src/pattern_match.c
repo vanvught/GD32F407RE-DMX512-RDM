@@ -93,14 +93,14 @@
 
 #ifndef NEGATE
 #define NEGATE  '!'
-#endif
+#endif // NEGATE
 
 #ifndef true
 #define true 1
-#endif
+#endif // true
 #ifndef false
 #define false 0
-#endif
+#endif // false
 
 int lo_pattern_match(const char *str, const char *p)
 {

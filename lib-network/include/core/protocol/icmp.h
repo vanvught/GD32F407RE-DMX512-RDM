@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_ICMP_H_
-#define CORE_PROTOCOL_ICMP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ICMP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ICMP_H_
 
 #include <cstdint>
 
@@ -63,4 +63,4 @@ struct Header {
 inline constexpr uint32_t kIPv4IcmpHeadersSize = (sizeof(struct Header) - sizeof(struct network::ethernet::Header));
 } // namespace network::icmp
 
-#endif // CORE_PROTOCOL_ICMP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ICMP_H_

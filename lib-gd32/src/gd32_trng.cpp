@@ -29,7 +29,7 @@
 
 #include "gd32_trng.h"
 #include "gd32.h" // IWYU pragma: keep
-#include "gd32_debug.h"
+#include "debug.h"
 
 namespace gd32::trng {
 namespace {

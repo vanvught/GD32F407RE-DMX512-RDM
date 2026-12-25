@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BWSPIDIO_H_
-#define BWSPIDIO_H_
+#ifndef LIB_DEVICE_INCLUDE_BWSPIDIO_H_
+#define LIB_DEVICE_INCLUDE_BWSPIDIO_H_
 
 #include <cstdint>
 
@@ -57,4 +57,4 @@ class BwSpiDio : BwSpi {
     bool IsConnected() { return connected_; }
 };
 
-#endif // BWSPIDIO_H_
+#endif // LIB_DEVICE_INCLUDE_BWSPIDIO_H_

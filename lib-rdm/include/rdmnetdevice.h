@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMNETDEVICE_H_
-#define RDMNETDEVICE_H_
+#ifndef LIB_RDM_INCLUDE_RDMNETDEVICE_H_
+#define LIB_RDM_INCLUDE_RDMNETDEVICE_H_
 
 #include <cstdint>
 
@@ -32,21 +32,11 @@
 #include "llrp/llrpdevice.h"
 #include "uuid.h"
 #include "rdm_device.h"
-#include "rdm_debug.h"
 
 class RdmNetDevice final : public LLRPDevice {
    public:
-    RdmNetDevice() {
-        RDMNET_DEBUG_ENTRY();
-
-        RDMNET_DEBUG_EXIT();
-    }
-
-    ~RdmNetDevice() {
-        RDMNET_DEBUG_ENTRY();
-
-        RDMNET_DEBUG_EXIT();
-    };
+    RdmNetDevice() = default;
+    ~RdmNetDevice() = default;
 
     void Print() {
         rdm::Device::Instance().Print();
@@ -66,4 +56,4 @@ class RdmNetDevice final : public LLRPDevice {
     }
 };
 
-#endif // RDMNETDEVICE_H_
+#endif // LIB_RDM_INCLUDE_RDMNETDEVICE_H_

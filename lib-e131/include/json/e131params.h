@@ -22,8 +22,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef JSON_E131PARAMS_H_
-#define JSON_E131PARAMS_H_
+#ifndef LIB_E131_INCLUDE_JSON_E131PARAMS_H_
+#define LIB_E131_INCLUDE_JSON_E131PARAMS_H_
 
 #include "configurationstore.h"
 #include "json/e131paramsconst.h"
@@ -77,4 +77,4 @@ class E131Params : public JsonParamsBase<E131Params> {
 };
 } // namespace json
 
-#endif // JSON_E131PARAMS_H_
+#endif // LIB_E131_INCLUDE_JSON_E131PARAMS_H_

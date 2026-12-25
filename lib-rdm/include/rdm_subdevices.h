@@ -23,13 +23,14 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SUBDEVICES_H_
-#define RDM_SUBDEVICES_H_
+#ifndef LIB_RDM_INCLUDE_RDM_SUBDEVICES_H_
+#define LIB_RDM_INCLUDE_RDM_SUBDEVICES_H_
 
 #include <cstdint>
 #include <cassert>
 
 #include "rdm_subdevice.h"
+#include "rdm_device_info.h"
 #ifndef NDEBUG
 #include "subdevice/rdmsubdevicedummy.h"
 #endif // NDEBUG
@@ -226,4 +227,4 @@ class SubDevices {
     static inline SubDevices* s_this;
 };
 } // namespace rdm
-#endif // RDM_SUBDEVICES_H_
+#endif // LIB_RDM_INCLUDE_RDM_SUBDEVICES_H_

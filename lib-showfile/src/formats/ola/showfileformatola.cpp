@@ -25,118 +25,113 @@
 #include <cstdio>
 #include <cctype>
 #include <cstdint>
-#include <cassert>
 
 #include "formats/showfileformatola.h"
 #include "showfile.h"
-
 #include "timing.h"
 
- #include "firmware/debug/debug_debug.h"
-
-ShowFileFormat *ShowFileFormat::s_this;
+ShowFileFormat* ShowFileFormat::s_this;
 
 void ShowFileFormat::Run() {
-	if (m_OlaState != OlaState::TIME_WAITING) {
-		m_OlaParseCode = GetNextLine();
+    if (m_OlaState != OlaState::TIME_WAITING) {
+        m_OlaParseCode = GetNextLine();
 
-		if (m_OlaParseCode == OlaParseCode::DMX) {
-			if (m_nDmxDataLength != 0) {
-				ShowFileProtocol::DmxOut(universe_, dmx_data_, m_nDmxDataLength);
-			}
-		} else if (m_OlaParseCode == OlaParseCode::TIME) {
-			if (m_nDelayMillis != 0) {
-				if (m_nDmxDataLength != 0) {
-					ShowFileProtocol::DmxSync();
-				}
-			}
-			m_OlaState = OlaState::TIME_WAITING;
-		} else if (m_OlaParseCode == OlaParseCode::EOFILE) {
-			if (m_bDoLoop) {
-				fseek(m_pShowFile, 0L, SEEK_SET);
-			} else {
-				ShowFile::Instance().SetStatus(showfile::Status::kEnded);
-			}
-		}
-	}
+        if (m_OlaParseCode == OlaParseCode::DMX) {
+            if (m_nDmxDataLength != 0) {
+                ShowFileProtocol::DmxOut(universe_, dmx_data_, m_nDmxDataLength);
+            }
+        } else if (m_OlaParseCode == OlaParseCode::TIME) {
+            if (m_nDelayMillis != 0) {
+                if (m_nDmxDataLength != 0) {
+                    ShowFileProtocol::DmxSync();
+                }
+            }
+            m_OlaState = OlaState::TIME_WAITING;
+        } else if (m_OlaParseCode == OlaParseCode::EOFILE) {
+            if (m_bDoLoop) {
+                fseek(m_pShowFile, 0L, SEEK_SET);
+            } else {
+                ShowFile::Instance().SetStatus(showfile::Status::kEnded);
+            }
+        }
+    }
 
-	const auto millis = timing::Millis();
+    const auto millis = timing::Millis();
 
-	if ((millis - m_nLastMillis) >= m_nDelayMillis) {
-		m_nLastMillis = millis;
-		m_OlaState = OlaState::PARSING_DMX;
-	}
+    if ((millis - m_nLastMillis) >= m_nDelayMillis) {
+        m_nLastMillis = millis;
+        m_OlaState = OlaState::PARSING_DMX;
+    }
 }
 
-ShowFileFormat::OlaParseCode ShowFileFormat::ParseDmxData(const char *pLine) {
-	char *p = const_cast<char *>(pLine);
-	int64_t k = 0;
-	uint32_t nLength = 0;
+ShowFileFormat::OlaParseCode ShowFileFormat::ParseDmxData(const char* pLine) {
+    char* p = const_cast<char*>(pLine);
+    int64_t k = 0;
+    uint32_t nLength = 0;
 
-	while (isdigit(*p) == 1) {
-		k = k * 10 + *p - '0';
+    while (isdigit(*p) == 1) {
+        k = k * 10 + *p - '0';
 
-		if (k > 255) {
-			DEBUG_EXIT();
-			return OlaParseCode::FAILED;
-		}
+        if (k > 255) {
+            DEBUG_EXIT();
+            return OlaParseCode::FAILED;
+        }
 
-		p++;
+        p++;
 
-		if (*p == ',' || (isdigit(*p) == 0)) {
+        if (*p == ',' || (isdigit(*p) == 0)) {
+            if (nLength > 512) {
+                DEBUG_EXIT();
+                return OlaParseCode::FAILED;
+            }
 
-			if (nLength > 512) {
-				DEBUG_EXIT();
-				return OlaParseCode::FAILED;
-			}
+            dmx_data_[nLength] = static_cast<uint8_t>(k);
 
-			dmx_data_[nLength] = static_cast<uint8_t>(k);
+            k = 0;
+            nLength++;
+            p++;
+        }
+    }
 
-			k = 0;
-			nLength++;
-			p++;
-		}
-	}
+    m_nDmxDataLength = nLength;
 
-	m_nDmxDataLength  = nLength;
-
-	return OlaParseCode::DMX;
+    return OlaParseCode::DMX;
 }
 
-ShowFileFormat::OlaParseCode ShowFileFormat::ParseLine(const char *pLine) {
-	char *p = const_cast<char*>(pLine);
-	int32_t k = 0;
+ShowFileFormat::OlaParseCode ShowFileFormat::ParseLine(const char* pLine) {
+    char* p = const_cast<char*>(pLine);
+    int32_t k = 0;
 
-	while (isdigit(*p) == 1) {
-		k = k * 10 + *p - '0';
-		p++;
-	}
+    while (isdigit(*p) == 1) {
+        k = (k * 10) + *p - '0';
+        p++;
+    }
 
-	if (k > static_cast<int32_t>((static_cast<uint16_t>(~0)))) {
-		return OlaParseCode::FAILED;
-	}
+    if (k > static_cast<int32_t>((static_cast<uint16_t>(~0)))) {
+        return OlaParseCode::FAILED;
+    }
 
-	if (*p++ == ' ') {
-		m_nDelayMillis = 0;
-		universe_ = static_cast<uint16_t>(k);
-		return ParseDmxData(p);
-	}
+    if (*p++ == ' ') {
+        m_nDelayMillis = 0;
+        universe_ = static_cast<uint16_t>(k);
+        return ParseDmxData(p);
+    }
 
-	m_nDelayMillis = static_cast<uint32_t>(k);
+    m_nDelayMillis = static_cast<uint32_t>(k);
 
-	return OlaParseCode::TIME;
+    return OlaParseCode::TIME;
 }
 
 ShowFileFormat::OlaParseCode ShowFileFormat::GetNextLine() {
-	if (m_pShowFile != nullptr) {
-		if (fgets(m_buffer, (sizeof(m_buffer) - 1), m_pShowFile) != m_buffer) {
-			return OlaParseCode::EOFILE;
-		}
+    if (m_pShowFile != nullptr) {
+        if (fgets(m_buffer, (sizeof(m_buffer) - 1), m_pShowFile) != m_buffer) {
+            return OlaParseCode::EOFILE;
+        }
 
-		if (isdigit(m_buffer[0])) {
-			return ParseLine(m_buffer);
-		}
-	}
+        if (isdigit(m_buffer[0]) != 0) {
+            return ParseLine(m_buffer);
+        }
+    }
 
-	return OlaParseCode::FAILED;
+    return OlaParseCode::FAILED;
 }

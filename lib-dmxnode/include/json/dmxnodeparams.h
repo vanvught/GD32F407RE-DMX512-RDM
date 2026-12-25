@@ -22,8 +22,8 @@
   * THE SOFTWARE.
   */
 
-#ifndef JSON_DMXNODEPARAMS_H_
-#define JSON_DMXNODEPARAMS_H_
+#ifndef LIB_DMXNODE_INCLUDE_JSON_DMXNODEPARAMS_H_
+#define LIB_DMXNODE_INCLUDE_JSON_DMXNODEPARAMS_H_
 
 #include <cstdint>
 
@@ -108,4 +108,4 @@ class DmxNodeParams : public JsonParamsBase<DmxNodeParams> {
 };
 } // namespace json
 
-#endif // JSON_DMXNODEPARAMS_H_
+#endif // LIB_DMXNODE_INCLUDE_JSON_DMXNODEPARAMS_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_ACD_H_
-#define CORE_PROTOCOL_ACD_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ACD_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ACD_H_
 
 #include <cstdint>
 
@@ -50,4 +50,4 @@ enum class Callback {
 };
 } // namespace network::acd
 
-#endif // CORE_PROTOCOL_ACD_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ACD_H_

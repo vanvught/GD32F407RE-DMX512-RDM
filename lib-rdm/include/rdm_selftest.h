@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SELFTEST_H_
-#define RDM_SELFTEST_H_
+#ifndef LIB_RDM_INCLUDE_RDM_SELFTEST_H_
+#define LIB_RDM_INCLUDE_RDM_SELFTEST_H_
 
 #include <cstdint>
 
@@ -34,4 +34,4 @@ bool Set(uint8_t self_test);
 const char* GetDescription(uint8_t self_test, uint32_t& length);
 } // namespace rdm::selftest
 
-#endif // RDM_SELFTEST_H_
+#endif // LIB_RDM_INCLUDE_RDM_SELFTEST_H_

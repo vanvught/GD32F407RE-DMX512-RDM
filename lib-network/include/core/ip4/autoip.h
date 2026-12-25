@@ -30,8 +30,8 @@
  * Dynamic Configuration of IPv4 Link-Local Addresses
  */
 
-#ifndef CORE_IP4_AUTOIP_H_
-#define CORE_IP4_AUTOIP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_IP4_AUTOIP_H_
+#define LIB_NETWORK_INCLUDE_CORE_IP4_AUTOIP_H_
 
 #include <cstdint>
 
@@ -55,4 +55,4 @@ void NetworkChangedLinkUp();
 void NetworkChangedLinkDown();
 } // namespace network::autoip
 
-#endif // CORE_IP4_AUTOIP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_IP4_AUTOIP_H_

@@ -26,7 +26,6 @@
 #include <string_view>
 #include <cstdio>
 
-#include "e131node_debug.h"
 #include "json/json_parsehelper.h"
 #include "e131node.h"
 #include "json/e131params.h"
@@ -38,6 +37,7 @@
 #ifdef DMXNODE_OUTPUT_DMX
 #include "dmx.h"
 #endif // DMXNODE_OUTPUT_DMX
+#include "e131node_debug.h"
 
 namespace json {
 E131Params::E131Params() {
@@ -75,7 +75,7 @@ void E131Params::Set() {
 }
 
 void E131Params::Dump() {
-    if constexpr (e131::kDebugEnabled) {
+    if constexpr (e131node::kDebugEnabled) {
         if constexpr (dmxnode::kConfigPortCount != 0) {
             printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::E131ParamsConst::kFileName);
 #ifdef DMX_MAX_PORTS

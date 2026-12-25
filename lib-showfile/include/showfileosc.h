@@ -23,12 +23,12 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILEOSC_H_
-#define SHOWFILEOSC_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILEOSC_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILEOSC_H_
 
-#if !defined(CONFIG_SHOWFILE_ENABLE_OSC)
+#ifndef CONFIG_SHOWFILE_ENABLE_OSC
 #error This file should not be included
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
 
 #include <cstdint>
 #include <cstring>
@@ -137,4 +137,4 @@ class ShowFileOSC {
     static inline ShowFileOSC* s_this;
 };
 
-#endif // SHOWFILEOSC_H_
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILEOSC_H_

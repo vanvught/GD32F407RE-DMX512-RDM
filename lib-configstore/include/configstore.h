@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CONFIGSTORE_H_
-#define CONFIGSTORE_H_
+#ifndef LIB_CONFIGSTORE_INCLUDE_CONFIGSTORE_H_
+#define LIB_CONFIGSTORE_INCLUDE_CONFIGSTORE_H_
 
 #include <cstdint>
 #include <cstring>
@@ -656,4 +656,4 @@ inline void ConfigstoreCommit() {
     }
 }
 
-#endif // CONFIGSTORE_H_
+#endif // LIB_CONFIGSTORE_INCLUDE_CONFIGSTORE_H_

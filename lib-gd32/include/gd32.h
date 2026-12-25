@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_H_
-#define GD32_H_
+#ifndef LIB_GD32_INCLUDE_GD32_H_
+#define LIB_GD32_INCLUDE_GD32_H_
 
 #include "gd32xxxx.h" // IWYU pragma: keep
 
@@ -51,4 +51,4 @@ uint16_t bkp_data_read(bkp_data_register_enum register_number);
 
 #include "gd32_board.h" // IWYU pragma: keep
 
-#endif // GD32_H_
+#endif // LIB_GD32_INCLUDE_GD32_H_

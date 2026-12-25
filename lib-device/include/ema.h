@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef EMA_H_
-#define EMA_H_
+#ifndef LIB_DEVICE_INCLUDE_EMA_H_
+#define LIB_DEVICE_INCLUDE_EMA_H_
 
 #include <cstdint>
 
@@ -71,4 +71,4 @@ template <uint8_t K> class EMA {
     uint16_t state_;
 };
 
-#endif // EMA_H_
+#endif // LIB_DEVICE_INCLUDE_EMA_H_

@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXSLOTINFO_H_
-#define DMXSLOTINFO_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXSLOTINFO_H_
+#define LIB_DMXNODE_INCLUDE_DMXSLOTINFO_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -214,4 +214,4 @@ class DmxSlotInfo {
     char* to_string_{nullptr};
 };
 
-#endif // DMXSLOTINFO_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXSLOTINFO_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_I2C_H_
-#define GD32_I2C_H_
+#ifndef LIB_GD32_INCLUDE_GD32_I2C_H_
+#define LIB_GD32_INCLUDE_GD32_I2C_H_
 
 #include <cstdint>
 
@@ -64,4 +64,4 @@ void Gd32I2c1WriteReg(uint8_t address, uint8_t reg, uint8_t value);
 void Gd32I2c1ReadReg(uint8_t reg, uint8_t& value);
 #endif // CONFIG_ENABLE_I2C1
 
-#endif // GD32_I2C_H_
+#endif // LIB_GD32_INCLUDE_GD32_I2C_H_

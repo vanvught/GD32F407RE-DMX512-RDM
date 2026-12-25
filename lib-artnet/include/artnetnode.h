@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETNODE_H_
-#define ARTNETNODE_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETNODE_H_
+#define LIB_ARTNET_INCLUDE_ARTNETNODE_H_
 
 #include <cstdint>
 
@@ -60,11 +60,12 @@
 #endif // (ARTNET_VERSION >= 4)
 #ifdef ARTNET_SHOWFILE
 #include "network_config.h"
-#endif
+#endif // ARTNET_SHOWFILE
 #include "timing.h"
 #include "dmxnode.h"
 #include "dmxnode_outputtype.h"
 #include "board_statusled.h"
+#include "ip4/address.h"
 
 #ifndef ALIGNED
 #define ALIGNED __attribute__((aligned(4)))
@@ -76,21 +77,21 @@ inline constexpr auto kVersion4 =
     true;
 #else
     false;
-#endif
+#endif // (ARTNET_VERSION >= 4)
 
 inline constexpr auto kController =
 #ifdef RDM_CONTROLLER
     true;
 #else
     false;
-#endif
+#endif // RDM_CONTROLLER
 
 inline constexpr auto kResponder =
 #ifdef RDM_RESPONDER
     true;
 #else
     false;
-#endif
+#endif // RDM_RESPONDER
 
 static_assert(!(kController && kResponder), "kController and kResponder cannot both be true");
 
@@ -99,21 +100,21 @@ inline constexpr auto kHaveDmxIn =
     true;
 #else
     false;
-#endif
+#endif // ARTNET_HAVE_DMXIN
 
 inline constexpr auto kHaveTimecode =
 #ifdef ARTNET_HAVE_TIMECODE
     true;
 #else
     false;
-#endif
+#endif // ARTNET_HAVE_TIMECODE
 
 inline constexpr auto kHaveShowfile =
 #ifdef ARTNET_SHOWFILE
     true;
 #else
     false;
-#endif
+#endif // ARTNET_SHOWFILE
 
 inline constexpr uint32_t kPollReplyQueueSize = 4;
 inline constexpr uint32_t kTodRequestListSize = 4;
@@ -701,4 +702,4 @@ inline void ArtNetNode::SetLedBlinkMode4(board::statusled::Mode mode) {
 }
 #endif // (ARTNET_VERSION >= 4)
 
-#endif // ARTNETNODE_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETNODE_H_

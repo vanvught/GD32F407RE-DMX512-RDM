@@ -30,13 +30,15 @@
 #include "artnetcontroller.h"
 #include "artnet.h"
 #include "artnetconst.h"
+#include "network_config.h"
+#include "network_iface.h"
+#include "network_udp.h"
 #if (ARTNET_VERSION >= 4)
 #include "e131.h"
 #endif // (ARTNET_VERSION >= 4)
 #include "board.h"
 #include "timing.h"
 #include "board.h"
-#include "network.h"
 #include "firmware/debug/debug_debug.h"
 
 using namespace artnet;
@@ -398,7 +400,7 @@ void ArtNetController::HandlePoll(const uint8_t* buffer, uint32_t from_ip) {
     DEBUG_ENTRY();
     DEBUG_PRINTF(IPSTR, IP2STR(from_ip));
 
-    auto art_poll_reply = reinterpret_cast<artnet::ArtPollReply*>(const_cast<uint8_t*>(buffer));
+    auto *art_poll_reply = reinterpret_cast<artnet::ArtPollReply*>(const_cast<uint8_t*>(buffer));
 
     snprintf(reinterpret_cast<char*>(art_poll_reply->node_report), artnet::kReportLength, "#%04x [%u]", static_cast<int>(state_.reportcode), static_cast<unsigned>(state_.art.poll_reply_count++));
 

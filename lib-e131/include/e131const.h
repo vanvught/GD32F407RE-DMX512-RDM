@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131CONST_H_
-#define E131CONST_H_
+#ifndef LIB_E131_INCLUDE_E131CONST_H_
+#define LIB_E131_INCLUDE_E131CONST_H_
 
 #include <cstdint>
 
@@ -32,4 +32,4 @@ struct E131Const {
     static const uint8_t kVersion[];
 };
 
-#endif // E131CONST_H_
+#endif // LIB_E131_INCLUDE_E131CONST_H_

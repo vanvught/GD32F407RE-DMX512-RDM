@@ -23,8 +23,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef JSON_DISPLAYUDFPARAMS_H_
-#define JSON_DISPLAYUDFPARAMS_H_
+#ifndef LIB_DISPLAYUDF_INCLUDE_JSON_DISPLAYUDFPARAMS_H_
+#define LIB_DISPLAYUDF_INCLUDE_JSON_DISPLAYUDFPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/displayudfparamsconst.h"
@@ -79,16 +79,16 @@ class DisplayUdfParams : public JsonParamsBase<DisplayUdfParams> {
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[9]), //
 #ifdef DMXNODE_TYPE_ARTNET
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[10]), //
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 1)
 #if (DMX_MAX_PORTS == 2)
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[9]),  //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[10]), //
 #ifdef DMXNODE_TYPE_ARTNET
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[11]), //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[12]), //
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 2)
 #if (DMX_MAX_PORTS == 3)
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[9]),  //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[10]), //
@@ -97,8 +97,8 @@ class DisplayUdfParams : public JsonParamsBase<DisplayUdfParams> {
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[12]), //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[13]), //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[14]), //
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 3)
 #if (DMX_MAX_PORTS == 4)
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[9]),  //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[10]), //
@@ -109,9 +109,9 @@ class DisplayUdfParams : public JsonParamsBase<DisplayUdfParams> {
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[14]), //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[15]), //
         MakeKey(SetLabel, DisplayUdfParamsConst::kLabels[16]), //
-#endif
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 4)
+#endif // DMX_MAX_PORTS
     };
 
     static_assert((common::ArraySize(kDisplayUdfKeys) - 3) == static_cast<size_t>(displayudf::Labels::kUnknown), "Mismatch between enum and kArray");
@@ -122,4 +122,4 @@ class DisplayUdfParams : public JsonParamsBase<DisplayUdfParams> {
 };
 } // namespace json
 
-#endif // JSON_DISPLAYUDFPARAMS_H_
+#endif // LIB_DISPLAYUDF_INCLUDE_JSON_DISPLAYUDFPARAMS_H_

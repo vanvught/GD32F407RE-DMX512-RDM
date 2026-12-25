@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef HTU21D_H_
-#define HTU21D_H_
+#ifndef LIB_DEVICE_INCLUDE_HTU21D_H_
+#define LIB_DEVICE_INCLUDE_HTU21D_H_
 
 #include <cstdint>
 
@@ -97,4 +97,4 @@ class HTU21D: I2c {
 };
 } // namespace sensor
 
-#endif // HTU21D_H_
+#endif // LIB_DEVICE_INCLUDE_HTU21D_H_

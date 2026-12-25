@@ -72,7 +72,7 @@ StateMachine::StateMachine(const uint8_t* uid) {
     memcpy(uid_, uid, rdm::kUidSize);
     message_.SetSrcUid(uid);
 
-    if constexpr (kDebugRdmDiscoveryEnabled) {
+    if constexpr (rdm::discovery::kDebugEnabled) {
         printf("Uid : ");
         rdm::PrintUid(uid_);
         putchar('\n');
@@ -204,7 +204,7 @@ bool StateMachine::IsValidDiscoveryResponse(uint8_t* uid) {
             is_valid = true;
         }
 
-        if constexpr (kDebugRdmDiscoveryEnabled) {
+        if constexpr (rdm::discovery::kDebugEnabled) {
             rdm::PrintUid(uid);
             printf(", checksum %.2x%.2x -> %.4x {%c}\n", checksum[1], checksum[0], rdm_checksum, is_valid ? 'Y' : 'N');
         }
@@ -326,7 +326,7 @@ void StateMachine::Process() {
                 mute_.counter = rdm::discovery::kMuteCounter;
                 mute_.is_command_running = false;
 
-                if constexpr (kDebugRdmDiscoveryEnabled) {
+                if constexpr (rdm::discovery::kDebugEnabled) {
                     printf("Device is gone ");
                     rdm::PrintUid(mute_.uid);
                     putchar('\n');
@@ -422,7 +422,7 @@ void StateMachine::Process() {
             memcpy(discovery_.pdl[0], rdm::discovery::ConvertUid(discovery_.lower_bound), rdm::kUidSize);
             memcpy(discovery_.pdl[1], rdm::discovery::ConvertUid(discovery_.upper_bound), rdm::kUidSize);
 
-            if constexpr (kDebugRdmDiscoveryEnabled) {
+            if constexpr (rdm::discovery::kDebugEnabled) {
                 printf("DISC_UNIQUE_BRANCH -> ");
                 rdm::PrintUid(discovery_.pdl[0]);
                 putchar(' ');
@@ -484,7 +484,7 @@ void StateMachine::Process() {
                 if ((response->command_class == E120_DISCOVERY_COMMAND_RESPONSE) && (memcmp(discovery_.uid, response->source_uid, rdm::kUidSize) == 0)) {
                     tod_->AddUid(discovery_.uid);
 
-                    if constexpr (kDebugRdmDiscoveryEnabled) {
+                    if constexpr (rdm::discovery::kDebugEnabled) {
                         printf("AddUid : ");
                         rdm::PrintUid(discovery_.uid);
                         putchar('\n');
@@ -510,7 +510,7 @@ void StateMachine::Process() {
 
         case rdm::discovery::State::kDub: ///< DUB
             if (response_.data.empty() && !response_.HasError()) {
-                if constexpr (kDebugRdmDiscoveryEnabled) {
+                if constexpr (rdm::discovery::kDebugEnabled) {
                     puts("No responses");
                 }
 
@@ -544,7 +544,7 @@ void StateMachine::Process() {
                     return;
                 }
 
-                if constexpr (kDebugRdmDiscoveryEnabled) {
+                if constexpr (rdm::discovery::kDebugEnabled) {
                     printf("QuickFind : ");
                     rdm::PrintUid(quick_find_.uid);
                     putchar('\n');
@@ -580,7 +580,7 @@ void StateMachine::Process() {
                 if ((response->command_class == E120_DISCOVERY_COMMAND_RESPONSE) && (memcmp(quick_find_.uid, response->source_uid, rdm::kUidSize) == 0)) {
                     tod_->AddUid(quick_find_.uid);
 
-                    if constexpr (kDebugRdmDiscoveryEnabled) {
+                    if constexpr (rdm::discovery::kDebugEnabled) {
                         printf("AddUid : ");
                         rdm::PrintUid(quick_find_.uid);
                         putchar('\n');

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETOUTPUT_H_
-#define ARTNETOUTPUT_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETOUTPUT_H_
+#define LIB_ARTNET_INCLUDE_ARTNETOUTPUT_H_
 
 #include <cstdint>
 #include <utility>
@@ -68,4 +68,4 @@ class ArtNetOutput {
     uint16_t universe_[DMXNODE_PORTS];
 };
 
-#endif // ARTNETOUTPUT_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETOUTPUT_H_

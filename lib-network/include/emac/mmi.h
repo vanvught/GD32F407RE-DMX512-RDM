@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef EMAC_MMI_H_
-#define EMAC_MMI_H_
+#ifndef LIB_NETWORK_INCLUDE_EMAC_MMI_H_
+#define LIB_NETWORK_INCLUDE_EMAC_MMI_H_
 
 #include <cstdint>
 
@@ -95,4 +95,4 @@ inline constexpr uint16_t LPA_NPAGE = 0x8000;           /* Next page bit        
 
 } // namespace emac::mmi
 
-#endif // EMAC_MMI_H_
+#endif // LIB_NETWORK_INCLUDE_EMAC_MMI_H_

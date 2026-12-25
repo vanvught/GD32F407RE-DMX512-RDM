@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCSERVER_H_
-#define OSCSERVER_H_
+#ifndef LIB_OSC_INCLUDE_OSCSERVER_H_
+#define LIB_OSC_INCLUDE_OSCSERVER_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -186,4 +186,4 @@ class OscServer {
     static inline OscServer* s_this;
 };
 
-#endif // OSCSERVER_H_
+#endif // LIB_OSC_INCLUDE_OSCSERVER_H_

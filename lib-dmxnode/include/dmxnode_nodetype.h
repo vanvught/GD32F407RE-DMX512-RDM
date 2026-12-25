@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODE_NODETYPE_H_
-#define DMXNODE_NODETYPE_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODE_NODETYPE_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODE_NODETYPE_H_
 
 #include <cstdint>
 #include "common/utils/utils_string.h"
@@ -148,4 +148,4 @@ inline constexpr auto kNodeType = NodeType::kUndefined;
 #endif // DMXNODE_TYPE_LTC
 } // namespace dmxnode
 
-#endif // DMXNODE_NODETYPE_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODE_NODETYPE_H_

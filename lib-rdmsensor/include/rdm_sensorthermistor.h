@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSORTHERMISTOR_H_
-#define RDM_SENSORTHERMISTOR_H_
+#ifndef LIB_RDMSENSOR_INCLUDE_RDM_SENSORTHERMISTOR_H_
+#define LIB_RDMSENSOR_INCLUDE_RDM_SENSORTHERMISTOR_H_
 
 #include <cstdint>
 
@@ -131,4 +131,4 @@ class SensorThermistor final : public rdm::Sensor, MCP3424 {
 };
 } // namespace rdm
 
-#endif // RDM_SENSORTHERMISTOR_H_
+#endif // LIB_RDMSENSOR_INCLUDE_RDM_SENSORTHERMISTOR_H_

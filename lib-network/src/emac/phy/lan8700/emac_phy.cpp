@@ -34,7 +34,7 @@
 #include <cstdint>
 
 #include "emac/emac_phy.h"
-#include "emac/emac_debug.h"
+#include "../../debug.h"
 
 #ifndef BIT
 #define BIT(x) static_cast<uint16_t>(1U << (x))

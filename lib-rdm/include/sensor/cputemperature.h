@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SENSOR_CPUTEMPERATURE_H_
-#define SENSOR_CPUTEMPERATURE_H_
+#ifndef LIB_RDM_INCLUDE_SENSOR_CPUTEMPERATURE_H_
+#define LIB_RDM_INCLUDE_SENSOR_CPUTEMPERATURE_H_
 
 #include <cstdint>
 
@@ -64,4 +64,4 @@ class CpuTemperature final : public rdm::Sensor {
     }
 };
 
-#endif // SENSOR_CPUTEMPERATURE_H_
+#endif // LIB_RDM_INCLUDE_SENSOR_CPUTEMPERATURE_H_

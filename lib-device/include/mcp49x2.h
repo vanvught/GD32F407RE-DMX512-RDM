@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP49X2_H_
-#define MCP49X2_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP49X2_H_
+#define LIB_DEVICE_INCLUDE_MCP49X2_H_
 
 #include <cstdint>
 
@@ -93,4 +93,4 @@ class MCP4902 : Spi {
 };
 } // namespace dac
 
-#endif // MCP49X2_H_
+#endif // LIB_DEVICE_INCLUDE_MCP49X2_H_

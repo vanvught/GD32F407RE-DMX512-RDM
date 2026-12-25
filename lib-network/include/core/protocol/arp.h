@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_ARP_H_
-#define CORE_PROTOCOL_ARP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ARP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ARP_H_
 
 #include <cstdint>
 #include "core/protocol/ethernet.h"
@@ -65,4 +65,4 @@ struct Header {
 } PACKED;
 } // namespace network::arp
 
-#endif // CORE_PROTOCOL_ARP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ARP_H_

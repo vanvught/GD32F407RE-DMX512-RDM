@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMX_H_
-#define DMX_H_
+#ifndef LIB_DMX_INCLUDE_DMX_H_
+#define LIB_DMX_INCLUDE_DMX_H_
 
 #ifdef OUTPUT_DMX_SEND_MULTI
 #ifdef H3
@@ -46,4 +46,4 @@
 #endif // H3
 #endif // OUTPUT_DMX_SEND_MULTI
 
-#endif // DMX_H_
+#endif // LIB_DMX_INCLUDE_DMX_H_

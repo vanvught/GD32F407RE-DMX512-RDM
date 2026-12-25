@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETSTORE_H_
-#define ARTNETSTORE_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETSTORE_H_
+#define LIB_ARTNET_INCLUDE_ARTNETSTORE_H_
 
 #include <cstdint>
 
@@ -273,4 +273,4 @@ inline void SaveFailSafe(uint8_t fail_safe) {
 }
 } // namespace artnet::store
 
-#endif // ARTNETSTORE_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETSTORE_H_

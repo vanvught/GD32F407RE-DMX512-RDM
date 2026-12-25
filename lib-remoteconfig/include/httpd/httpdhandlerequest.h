@@ -23,15 +23,15 @@
  * THE SOFTWARE.
  */
 
-#ifndef HTTPD_HTTPDHANDLEREQUEST_H_
-#define HTTPD_HTTPDHANDLEREQUEST_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_HTTPD_HTTPDHANDLEREQUEST_H_
+#define LIB_REMOTECONFIG_INCLUDE_HTTPD_HTTPDHANDLEREQUEST_H_
 
 #include <cstdint>
 
 #include "http/http.h"
 #include "core/protocol/tcp.h" // IWYU pragma: keep
 #include "network_tcp.h"
-#include "httpd/httpd_debug.h"
+#include "../src/httpd/debug.h"
 
 namespace httpd {
 static constexpr uint32_t kBufsize =
@@ -90,4 +90,4 @@ class HttpDeamonHandleRequest {
     char dynamic_content_[httpd::kBufsize];
 };
 
-#endif // HTTPD_HTTPDHANDLEREQUEST_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_HTTPD_HTTPDHANDLEREQUEST_H_

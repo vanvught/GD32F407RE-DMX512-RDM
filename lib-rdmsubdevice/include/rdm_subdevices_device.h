@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SUBDEVICES_DEVICE_H_
-#define RDM_SUBDEVICES_DEVICE_H_
+#ifndef LIB_RDMSUBDEVICE_INCLUDE_RDM_SUBDEVICES_DEVICE_H_
+#define LIB_RDMSUBDEVICE_INCLUDE_RDM_SUBDEVICES_DEVICE_H_
 
 #include <cstdint>
 #include <strings.h>
@@ -77,4 +77,4 @@ inline Types GetTypeString(const char* string) {
 }
 } // namespace rdm::subdevices::device
 
-#endif // RDM_SUBDEVICES_DEVICE_H_
+#endif // LIB_RDMSUBDEVICE_INCLUDE_RDM_SUBDEVICES_DEVICE_H_

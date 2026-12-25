@@ -23,10 +23,10 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_IP4_ARP_H_
-#define CORE_IP4_ARP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_IP4_ARP_H_
+#define LIB_NETWORK_INCLUDE_CORE_IP4_ARP_H_
 
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 #include "core/protocol/arp.h"
 
 namespace network::arp {
@@ -42,4 +42,4 @@ void AcdProbe(ip4_addr_t ipaddr);
 void AcdSendAnnouncement(ip4_addr_t ipaddr);
 } // namespace network::arp
 
-#endif // CORE_IP4_ARP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_IP4_ARP_H_

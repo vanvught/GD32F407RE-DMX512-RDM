@@ -23,18 +23,18 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_DISPLAYUDFPARAMSCONST_H_
-#define JSON_DISPLAYUDFPARAMSCONST_H_
+#ifndef LIB_DISPLAYUDF_INCLUDE_JSON_DISPLAYUDFPARAMSCONST_H_
+#define LIB_DISPLAYUDF_INCLUDE_JSON_DISPLAYUDFPARAMSCONST_H_
 
 #include "json/json_key.h"
 #include "dmxnode_outputtype.h" // IWYU pragma: keep
 #include "dmxnode_nodetype.h"
 #ifdef DMXNODE_TYPE_ARTNET
 #include "json/artnetparamsconst.h"
-#endif
+#endif // DMXNODE_TYPE_ARTNET
 #if defined(DMXNODE_PORTS) && (DMXNODE_PORTS > 0)
 #include "json/dmxnodeparamsconst.h"
-#endif
+#endif // defined(DMXNODE_PORTS) && (DMXNODE_PORTS > 0)
 
 namespace json {
 struct DisplayUdfParamsConst {
@@ -67,16 +67,16 @@ struct DisplayUdfParamsConst {
                                                       DmxNodeParamsConst::kUniversePortA,
 #ifdef DMXNODE_TYPE_ARTNET
                                                       ArtNetParamsConst::kDestinationIpPortA
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 1)
 #if (DMX_MAX_PORTS == 2)
                                                       DmxNodeParamsConst::kUniversePortA,
                                                       DmxNodeParamsConst::kUniversePortB,
 #ifdef DMXNODE_TYPE_ARTNET
                                                       ArtNetParamsConst::kDestinationIpPortA,
                                                       ArtNetParamsConst::kDestinationIpPortB
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 2)
 #if (DMX_MAX_PORTS == 3)
                                                       DmxNodeParamsConst::kUniversePortA,
                                                       DmxNodeParamsConst::kUniversePortB,
@@ -85,8 +85,8 @@ struct DisplayUdfParamsConst {
                                                       ArtNetParamsConst::kDestinationIpPortA,
                                                       ArtNetParamsConst::kDestinationIpPortB,
                                                       ArtNetParamsConst::kDestinationIpPortC
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 3)
 #if (DMX_MAX_PORTS == 4)
                                                       DmxNodeParamsConst::kUniversePortA,
                                                       DmxNodeParamsConst::kUniversePortB,
@@ -97,11 +97,11 @@ struct DisplayUdfParamsConst {
                                                       ArtNetParamsConst::kDestinationIpPortB,
                                                       ArtNetParamsConst::kDestinationIpPortC,
                                                       ArtNetParamsConst::kDestinationIpPortD
-#endif
-#endif
-#endif
+#endif // DMXNODE_TYPE_ARTNET
+#endif // (DMX_MAX_PORTS == 4)
+#endif // DMX_MAX_PORTS
     };
 };
 } // namespace json
 
-#endif // JSON_DISPLAYUDFPARAMSCONST_H_
+#endif // LIB_DISPLAYUDF_INCLUDE_JSON_DISPLAYUDFPARAMSCONST_H_

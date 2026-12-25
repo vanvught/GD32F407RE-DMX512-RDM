@@ -24,7 +24,7 @@
  */
 
 #include "artnetnode.h"
-#include "artnet_debug.h"
+#include "../../../debug.h"
 
 void ArtNetNode::HandleRdmSub() {
     ARTNET_RDM_DEBUG_ENTRY();

@@ -27,8 +27,6 @@
 #define FIRMWARE_DEBUG_DEBUG_DEBUG_H_
 
 #include <cstdio>
-#include <source_location>
-
 #include "firmware/debug/debug_config.h"
 
 #define DEBUG_ENTRY()                                               \

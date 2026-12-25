@@ -23,17 +23,17 @@
  * THE SOFTWARE.
  */
 
-#ifndef SUPERLOOP_SOFTWARETIMERS_H_
-#define SUPERLOOP_SOFTWARETIMERS_H_
+#ifndef LIB_SUPERLOOP_INCLUDE_SUPERLOOP_SOFTWARETIMERS_H_
+#define LIB_SUPERLOOP_INCLUDE_SUPERLOOP_SOFTWARETIMERS_H_
 
 #include <cstdint>
 
 static constexpr uint32_t kSoftwareTimersMax =
-#if defined(CONFIG_HAL_TIMERS_COUNT)
+#ifdef CONFIG_HAL_TIMERS_COUNT
     CONFIG_HAL_TIMERS_COUNT;
 #else
     12;
-#endif
+#endif // CONFIG_HAL_TIMERS_COUNT
 
 using TimerHandle_t = int32_t;
 using TimerCallbackFunction_t = void (*)(TimerHandle_t);
@@ -46,4 +46,4 @@ bool SoftwareTimerChange(TimerHandle_t handle, uint32_t interval_millis);
 
 void SoftwareTimerRun();
 
-#endif  // SUPERLOOP_SOFTWARETIMERS_H_
+#endif // LIB_SUPERLOOP_INCLUDE_SUPERLOOP_SOFTWARETIMERS_H_

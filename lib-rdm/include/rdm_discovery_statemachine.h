@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_DISCOVERY_STATEMACHINE_H_
-#define RDM_DISCOVERY_STATEMACHINE_H_
+#ifndef LIB_RDM_INCLUDE_RDM_DISCOVERY_STATEMACHINE_H_
+#define LIB_RDM_INCLUDE_RDM_DISCOVERY_STATEMACHINE_H_
 
 #include <cstdint>
 #include <algorithm>
@@ -32,7 +32,6 @@
 
 #include "rdm_message.h"
 #include "rdm_tod.h"
-#include "dmx.h"
 
 namespace rdm::discovery {
 inline constexpr uint32_t kReceiveTimeOut = 5800;
@@ -198,4 +197,4 @@ class StateMachine {
     } quick_find_discovery_;
 };
 } // namespace rdm::discovery
-#endif // RDM_DISCOVERY_STATEMACHINE_H_
+#endif // LIB_RDM_INCLUDE_RDM_DISCOVERY_STATEMACHINE_H_

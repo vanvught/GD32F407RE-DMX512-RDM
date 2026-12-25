@@ -26,7 +26,7 @@
 #include <cstdint>
 
 #include "artnetnode.h"
-#include "artnet_debug.h"
+#include "../../debug.h"
 
 // Node Output Gateway -> Reply with ArtTodData.
 //

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SC16IS740_H_
-#define SC16IS740_H_
+#ifndef LIB_DEVICE_INCLUDE_SC16IS740_H_
+#define LIB_DEVICE_INCLUDE_SC16IS740_H_
 
 #include <cstdint>
 
@@ -124,4 +124,4 @@ class SC16IS740 : I2c {
     bool is_connected_{false};
 };
 
-#endif // SC16IS740_H_
+#endif // LIB_DEVICE_INCLUDE_SC16IS740_H_

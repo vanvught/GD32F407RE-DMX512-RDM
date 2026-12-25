@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_CONFIG_H_
-#define NETWORK_CONFIG_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_CONFIG_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_CONFIG_H_
 
 #include <cstdint>
 
@@ -70,4 +70,4 @@ void Shutdown();
 
 } // namespace network
 
-#endif // NETWORK_CONFIG_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_CONFIG_H_

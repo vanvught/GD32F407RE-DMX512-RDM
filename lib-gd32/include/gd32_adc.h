@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_ADC_H_
-#define GD32_ADC_H_
+#ifndef LIB_GD32_INCLUDE_GD32_ADC_H_
+#define LIB_GD32_INCLUDE_GD32_ADC_H_
 
 float G32AdcGetTemp();
 float Gd32AdcGetVref();
@@ -32,4 +32,4 @@ float Gd32AdcGetVref();
 float Gd32AdcGetVbat();
 #endif // GD32F4XX
 
-#endif // GD32_ADC_H_
+#endif // LIB_GD32_INCLUDE_GD32_ADC_H_

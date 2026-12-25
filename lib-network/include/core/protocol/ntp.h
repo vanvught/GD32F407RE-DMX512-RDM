@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_NTP_H_
-#define CORE_PROTOCOL_NTP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_NTP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_NTP_H_
 
 #include <cstdint>
 
@@ -101,4 +101,4 @@ inline void SubTime(struct ntp::Time* r, const struct ntp::Time* x, const struct
 }
 } // namespace ntp
 
-#endif // CORE_PROTOCOL_NTP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_NTP_H_

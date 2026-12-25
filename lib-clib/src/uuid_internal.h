@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef UUID_INTERNAL_H_
-#define UUID_INTERNAL_H_
+#ifndef LIB_CLIB_SRC_UUID_INTERNAL_H_
+#define LIB_CLIB_SRC_UUID_INTERNAL_H_
 
 #include <stdint.h>
 
@@ -36,4 +36,4 @@ struct uuid { // NOLINT
     uint8_t node[6];
 };
 
-#endif // UUID_INTERNAL_H_
+#endif // LIB_CLIB_SRC_UUID_INTERNAL_H_

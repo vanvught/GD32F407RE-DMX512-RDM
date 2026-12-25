@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_UART_H_
-#define GD32_UART_H_
+#ifndef LIB_GD32_INCLUDE_GD32_UART_H_
+#define LIB_GD32_INCLUDE_GD32_UART_H_
 
 #include <cstdint>
 
@@ -143,4 +143,4 @@ void UartInterruptFlagClear(uint32_t usart_periph) {
 }
 } // namespace gd32
 
-#endif // GD32_UART_H_
+#endif // LIB_GD32_INCLUDE_GD32_UART_H_

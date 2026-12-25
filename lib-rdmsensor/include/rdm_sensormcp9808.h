@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSORMCP9808_H_
-#define RDM_SENSORMCP9808_H_
+#ifndef LIB_RDMSENSOR_INCLUDE_RDM_SENSORMCP9808_H_
+#define LIB_RDMSENSOR_INCLUDE_RDM_SENSORMCP9808_H_
 
 #include <cstdint>
 
@@ -52,4 +52,4 @@ class SensorMCP9808 final : public rdm::Sensor, ::sensor::MCP9808 {
 };
 } // namespace rdm
 
-#endif // RDM_SENSORMCP9808_H_
+#endif // LIB_RDMSENSOR_INCLUDE_RDM_SENSORMCP9808_H_

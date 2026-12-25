@@ -2,7 +2,7 @@
  * enet_config.h
  *
  */
-/* Copyright (C) 2022 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2022-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,12 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef EMAC_GD32_ENET_CONFIG_H_
-#define EMAC_GD32_ENET_CONFIG_H_
-
-#ifndef GD32_H_
-#error gd32.h should be included first
-#endif // GD32_H_
+#ifndef LIB_NETWORK_SRC_EMAC_GD32_ENET_CONFIG_H_
+#define LIB_NETWORK_SRC_EMAC_GD32_ENET_CONFIG_H_
 
 #if (PHY_TYPE == LAN8700)
 
@@ -49,4 +45,4 @@
 #error PHY_TYPE is not set
 #endif // (PHY_TYPE == LAN8700)
 
-#endif // EMAC_GD32_ENET_CONFIG_H_
+#endif // LIB_NETWORK_SRC_EMAC_GD32_ENET_CONFIG_H_

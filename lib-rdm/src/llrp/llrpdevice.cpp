@@ -39,9 +39,7 @@
 #include "rdmconst.h"
 #include "rdm_e120.h"
 #include "rdm_device_base.h"
-#include "rdm_message_print.h"
 #include "firmware/debug/debug_dump.h"
-#include "rdm_debug.h"
 
 void LLRPDevice::HandleRequestMessage() {
     LLRP_DEVICE_DEBUG_ENTRY();
@@ -99,9 +97,8 @@ void LLRPDevice::HandleRequestMessage() {
 
     network::udp::Send(handle_llrp, reinterpret_cast<const uint8_t*>(reply), sizeof(struct TTProbeReplyPDUPacket), llrp::device::kIpV4LlrpResponse, llrp::device::kLlrpPort);
 
-#ifndef NDEBUG
     DumpCommon();
-#endif // NDEBUG
+
     LLRP_DEVICE_DEBUG_EXIT();
 }
 
@@ -110,10 +107,8 @@ void LLRPDevice::HandleRdmCommand() {
 
     auto* pdu_packet = reinterpret_cast<struct LTRDMCommandPDUPacket*>(llrp);
 
-    if constexpr (kShowRdmMessageEnabled) {
-        //        const auto* rdm_data_in_no_sc = const_cast<uint8_t*>(pdu_packet->RDMCommandPDU.RDMData);
-        // // TODO (AvV)       rdm::message::PrintNoStartcode(rdm_data_in_no_sc);
-    }
+    //        const auto* rdm_data_in_no_sc = const_cast<uint8_t*>(pdu_packet->RDMCommandPDU.RDMData);
+    // // TODO (AvV)       rdm::message::PrintNoStartcode(rdm_data_in_no_sc);
 
     const auto* reply = LLRPHandleRdmCommand(pdu_packet->RDMCommandPDU.RDMData);
 
@@ -142,13 +137,9 @@ void LLRPDevice::HandleRdmCommand() {
 
     network::udp::Send(handle_llrp, reinterpret_cast<const uint8_t*>(pdu_packet), kLength, llrp::device::kIpV4LlrpResponse, llrp::device::kLlrpPort);
 
-    if constexpr (kShowRdmMessageEnabled) {
-        //       TODO (AvV) rdm::message::Print(reply);
-    }
+    //       TODO (AvV) rdm::message::Print(reply);
 
-#ifndef NDEBUG
     DumpCommon();
-#endif // NDEBUG
 
     LLRP_DEVICE_DEBUG_EXIT();
 }

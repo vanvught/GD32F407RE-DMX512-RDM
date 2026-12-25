@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNET_H_
-#define ARTNET_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNET_H_
+#define LIB_ARTNET_INCLUDE_ARTNET_H_
 
 #include <cstdint>
 
@@ -840,4 +840,4 @@ struct ArtPollQueue {
 };
 } // namespace artnet
 
-#endif // ARTNET_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNET_H_

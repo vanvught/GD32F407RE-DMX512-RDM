@@ -34,30 +34,10 @@
 #include <bit>
 
 #include "core/netif.h"
-#include "../src/core/network_memcpy.h"
-#include "../src/core/network_private.h"
+#include "../memcpy.h"
+#include "../private.h"
 #include "core/protocol/icmp.h"
 #include "core/protocol/ethernet.h"
-
-#ifdef DEBUG_NETWORK_ICMP
-#define ICMP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define ICMP_DEBUG_EXIT() DEBUG_EXIT()
-#define ICMP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define ICMP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define ICMP_DEBUG_ENTRY() \
-    do {                   \
-    } while (false)
-#define ICMP_DEBUG_EXIT() \
-    do {                  \
-    } while (false)
-#define ICMP_DEBUG_PRINTF(...) \
-    do {                       \
-    } while (false)
-#define ICMP_DEBUG_PUTS(...) \
-    do {                     \
-    } while (false)
-#endif // DEBUG_NETWORK_ICMP
 
 namespace network::icmp {
 __attribute__((hot)) void Input(struct Header* p_icmp) {
@@ -82,8 +62,8 @@ __attribute__((hot)) void Input(struct Header* p_icmp) {
             p_icmp->ip4.chksum = 0;
 #ifndef CHECKSUM_BY_HARDWARE
             p_icmp->ip4.chksum = Chksum(reinterpret_cast<void*>(&p_icmp->ip4), 20); // TODO(avv)
-#endif                                                                              // CHECKSUM_BY_HARDWARE
-       // ICMP
+#endif // CHECKSUM_BY_HARDWARE
+                                                                                    // ICMP
             p_icmp->icmp.type = icmp::Type::kEchoReply;
             p_icmp->icmp.checksum = 0;
 #ifndef CHECKSUM_BY_HARDWARE

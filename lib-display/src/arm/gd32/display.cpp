@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#include "display_debug.h"
+#include "../../debug.h"
 
 #if defined(CONFIG_USE_SOFTUART0) && defined(SOFTUART0_ENABLE_RX)
 namespace display::timeout {

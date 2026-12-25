@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_DMXNODENODE_H_
-#define JSON_DMXNODENODE_H_
+#ifndef LIB_DMXNODE_INCLUDE_JSON_DMXNODENODE_H_
+#define LIB_DMXNODE_INCLUDE_JSON_DMXNODENODE_H_
 
 #include "dmxnode_nodetype.h"
 #include "dmxnode_outputtype.h"
@@ -65,4 +65,4 @@ class DmxNodeNode final : public DmxNodeNodeType {
     DmxNodeNode& operator=(DmxNodeNode&&) = delete;
 };
 
-#endif // JSON_DMXNODENODE_H_
+#endif // LIB_DMXNODE_INCLUDE_JSON_DMXNODENODE_H_

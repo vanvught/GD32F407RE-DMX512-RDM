@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BWSPI7FETS_H_
-#define BWSPI7FETS_H_
+#ifndef LIB_DEVICE_INCLUDE_BWSPI7FETS_H_
+#define LIB_DEVICE_INCLUDE_BWSPI7FETS_H_
 
 #include <cstdint>
 
@@ -58,4 +58,4 @@ class BwSpi7fets : BwSpi {
     }
 };
 
-#endif // BWSPI7FETS_H_
+#endif // LIB_DEVICE_INCLUDE_BWSPI7FETS_H_

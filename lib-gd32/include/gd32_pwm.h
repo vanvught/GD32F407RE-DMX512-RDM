@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_PWM_H_
-#define GD32_PWM_H_
+#ifndef LIB_GD32_INCLUDE_GD32_PWM_H_
+#define LIB_GD32_INCLUDE_GD32_PWM_H_
 
 #include <cstdint>
 
@@ -35,4 +35,4 @@ enum class Channel { PWM_CHANNEL_0, PWM_CHANNEL_1, PWM_CHANNEL_2, PWM_CHANNEL_3 
 void gd32_pwm_begin();
 void gd32_pwm_set_duty_cycle(pwm::Channel channel, uint32_t duty_cycle);
 
-#endif // GD32_PWM_H_
+#endif // LIB_GD32_INCLUDE_GD32_PWM_H_

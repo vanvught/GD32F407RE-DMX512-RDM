@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131CONTROLLER_H_
-#define E131CONTROLLER_H_
+#ifndef LIB_E131_INCLUDE_E131CONTROLLER_H_
+#define LIB_E131_INCLUDE_E131CONTROLLER_H_
 
 #include <cstdint>
 
@@ -107,4 +107,4 @@ class E131Controller {
     static inline E131Controller* s_this;
 };
 
-#endif // E131CONTROLLER_H_
+#endif // LIB_E131_INCLUDE_E131CONTROLLER_H_

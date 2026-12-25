@@ -24,9 +24,9 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131SYNC_H_
-#define E131SYNC_H_
+#ifndef LIB_E131_INCLUDE_E131SYNC_H_
+#define LIB_E131_INCLUDE_E131SYNC_H_
 
 using E131SyncCallbackFunctionPtr = void (*)();
 
-#endif // E131SYNC_H_
+#endif // LIB_E131_INCLUDE_E131SYNC_H_

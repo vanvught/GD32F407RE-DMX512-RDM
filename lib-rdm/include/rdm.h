@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_H_
-#define RDM_H_
+#ifndef LIB_RDM_INCLUDE_RDM_H_
+#define LIB_RDM_INCLUDE_RDM_H_
 
 #include <cstdint>
 #include <span>
@@ -36,7 +36,6 @@
 #include "rdmconst.h"
 #include "timing.h"
 #include "rdm_message_print.h"
-#include "rdm_debug.h"
 
 class Rdm {
    public:
@@ -64,9 +63,7 @@ class Rdm {
 
         const std::span<const uint8_t> kRdmData{data, index + 1U};
 
-        if constexpr (kDebugRdmEnabled) {
-            rdm::message::Print(kRdmData);
-        }
+        rdm::message::Print(kRdmData);
 
         TransmitRaw(port_index, kRdmData, mode);
 
@@ -100,4 +97,4 @@ class Rdm {
     static uint8_t s_transaction_number[dmx::config::max::kPorts];
 };
 
-#endif // RDM_H_
+#endif // LIB_RDM_INCLUDE_RDM_H_

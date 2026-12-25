@@ -28,7 +28,7 @@
 
 #include "spi/spi_flash.h"
 #include "dmxnode.h"
-#include "dmxnode_debug.h"
+#include "../../debug.h"
 
 namespace dmxnode::scenes {
 static bool s_has_flash;
@@ -88,7 +88,7 @@ void Write(uint32_t port_index, std::span<const uint8_t> data) {
 
     const auto kOffset = s_offset_base + (port_index * dmxnode::kUniverseSize);
 
-    DMXNODE_DEBUG_PRINTF("s_offset_base=%p, offset=%p", reinterpret_cast<void*>(s_offset_base), reinterpret_cast<void*>(offset));
+    DMXNODE_DEBUG_PRINTF("s_offset_base=%p, offset=%p", reinterpret_cast<void*>(s_offset_base), reinterpret_cast<void*>(kOffset));
 
     spi::flash::cmd::Write(kOffset, data.first(dmxnode::kUniverseSize));
 
@@ -129,7 +129,7 @@ void Read(uint32_t port_index, std::span<uint8_t> data) {
 
     const auto kOffset = s_offset_base + (port_index * dmxnode::kUniverseSize);
 
-    DMXNODE_DEBUG_PRINTF("s_offset_base=%p, offset=%u", reinterpret_cast<void*>(s_offset_base), static_cast<unsigned>(offset));
+    DMXNODE_DEBUG_PRINTF("s_offset_base=%p, offset=%u", reinterpret_cast<void*>(s_offset_base), static_cast<unsigned>(kOffset));
 
     spi::flash::cmd::Read(kOffset, data.first(dmxnode::kUniverseSize));
 

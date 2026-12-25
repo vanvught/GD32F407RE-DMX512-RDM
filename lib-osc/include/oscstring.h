@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCSTRING_H_
-#define OSCSTRING_H_
+#ifndef LIB_OSC_INCLUDE_OSCSTRING_H_
+#define LIB_OSC_INCLUDE_OSCSTRING_H_
 
 #include <cstring>
 #include <cstdint>
@@ -76,4 +76,4 @@ inline unsigned StringSize(const char* string) {
 }
 } // namespace osc
 
-#endif // OSCSTRING_H_
+#endif // LIB_OSC_INCLUDE_OSCSTRING_H_

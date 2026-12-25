@@ -30,7 +30,7 @@
 #include "json/artnetparamsconst.h"
 #include "common/utils/utils_bitfield.h"
 #include "json/json_parser.h"
-#include "ip4/ip4_helpers.h"
+#include "ip4/helpers.h"
 #include "dmxnode.h"
 #include "configstore.h"
 #include "configurationstore.h"
@@ -40,26 +40,7 @@
 #ifdef DMXNODE_OUTPUT_DMX
 #include "dmx.h"
 #endif // DMXNODE_OUTPUT_DMX
-
-#ifdef DEBUG_ARTNET_PARAMS
-#define ARTNET_DEBUG_ENTRY() DEBUG_ENTRY()
-#define ARTNET_DEBUG_EXIT() DEBUG_EXIT()
-#define ARTNET_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define ARTNET_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define ARTNET_DEBUG_ENTRY() \
-    do {                     \
-    } while (false)
-#define ARTNET_DEBUG_EXIT() \
-    do {                    \
-    } while (false)
-#define ARTNET_DEBUG_PRINTF(...) \
-    do {                         \
-    } while (false)
-#define ARTNET_DEBUG_PUTS(...) \
-    do {                       \
-    } while (false)
-#endif // DEBUG_ARTNET_PARAMS
+#include "artnet_debug.h"
 
 using common::store::dmxnode::Flags;
 
@@ -122,7 +103,7 @@ void ArtNetParams::SetRdmEnablePort(std::string_view key, std::string_view value
 }
 
 void ArtNetParams::Store(std::string_view buffer) {
-    ParseJsonWithTable(buffer,kArtNetKeys);
+    ParseJsonWithTable(buffer, kArtNetKeys);
     ConfigStore::Instance().Store(&store_dmxnode, &ConfigurationStore::dmx_node);
 }
 
@@ -155,40 +136,40 @@ void ArtNetParams::Set() {
         }
     }
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 
     ARTNET_DEBUG_EXIT();
 }
 
 void ArtNetParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::ArtNetParamsConst::kFileName);
+    if constexpr (artnet::kDebugEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::ArtNetParamsConst::kFileName);
 
 #if defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
-    printf(" %s=%u\n", json::ArtNetParamsConst::kEnableRdm.name, static_cast<unsigned>(common::IsFlagSet(store_dmxnode.flags, Flags::Flag::kEnableRdm)));
+        printf(" %s=%u\n", json::ArtNetParamsConst::kEnableRdm.name, static_cast<unsigned>(common::IsFlagSet(store_dmxnode.flags, Flags::Flag::kEnableRdm)));
 #endif // defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
 #if (ARTNET_VERSION >= 4)
-    printf(" %s=%u\n", json::ArtNetParamsConst::kMapUniverse0.name, static_cast<unsigned>(common::IsFlagSet(store_dmxnode.flags, Flags::Flag::kMapUniverse0)));
+        printf(" %s=%u\n", json::ArtNetParamsConst::kMapUniverse0.name, static_cast<unsigned>(common::IsFlagSet(store_dmxnode.flags, Flags::Flag::kMapUniverse0)));
 #endif // (ARTNET_VERSION >= 4)
 
-    if constexpr (dmxnode::kConfigPortCount != 0) {
-        for (uint32_t port_index = 0; port_index < dmxnode::kConfigPortCount; port_index++) {
+        if constexpr (dmxnode::kConfigPortCount != 0) {
+            for (uint32_t port_index = 0; port_index < dmxnode::kConfigPortCount; port_index++) {
 #if (ARTNET_VERSION >= 4) && defined(DMX_MAX_PORTS)
-            const auto kProtocol = common::Get2BitField<artnet::PortProtocol>(port_index, store_dmxnode.protocol);
-            printf(" %s=%s\n", json::ArtNetParamsConst::kProtocolPort[port_index].name, artnet::GetProtocolMode(kProtocol));
+                const auto kProtocol = common::Get2BitField<artnet::PortProtocol>(port_index, store_dmxnode.protocol);
+                printf(" %s=%s\n", json::ArtNetParamsConst::kProtocolPort[port_index].name, artnet::GetProtocolMode(kProtocol));
 #endif // (ARTNET_VERSION >= 4) && defined(DMX_MAX_PORTS)
 #if defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
-            const auto kRdm = common::Get2BitField<dmxnode::Rdm>(port_index, store_dmxnode.rdm);
-            printf(" %s=%u\n", json::ArtNetParamsConst::kRdmEnablePort[port_index].name, static_cast<unsigned>(kRdm));
+                const auto kRdm = common::Get2BitField<dmxnode::Rdm>(port_index, store_dmxnode.rdm);
+                printf(" %s=%u\n", json::ArtNetParamsConst::kRdmEnablePort[port_index].name, static_cast<unsigned>(kRdm));
 #endif // defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
 #ifdef ARTNET_HAVE_DMXIN
-            printf(" %s=" IPSTR "\n", json::ArtNetParamsConst::kDestinationIpPort[port_index].name, IP2STR(store_dmxnode.destination_ip[port_index]));
+                printf(" %s=" IPSTR "\n", json::ArtNetParamsConst::kDestinationIpPort[port_index].name, IP2STR(store_dmxnode.destination_ip[port_index]));
 #endif // ARTNET_HAVE_DMXIN
+            }
         }
-    }
 
-    auto& artnet = *ArtNetNode::Get();
-    artnet.Print();
+        auto& artnet = *ArtNetNode::Get();
+        artnet.Print();
+    }
 }
 } // namespace json

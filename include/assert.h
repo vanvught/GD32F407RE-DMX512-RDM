@@ -26,7 +26,7 @@
 #ifndef _assert_h
 #define _assert_h
 
-#if defined __cplusplus
+#ifdef __cplusplus
 # define __ASSERT_VOID_CAST static_cast<void>
 #else
 # define __ASSERT_VOID_CAST (void)

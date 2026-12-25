@@ -46,7 +46,7 @@
 #include "apps/ntpclient.h"
 #include "softwaretimers.h"
 #include "configurationstore.h"
-#include "apps/ntpclient_debug.h"
+#include "../debug.h"
 
 namespace network::apps::ntpclient {
 /*
@@ -144,11 +144,11 @@ void NtpClientTimer([[maybe_unused]] TimerHandle_t handle) {
 }
 
 void PrintNtpTime([[maybe_unused]] const char* text, [[maybe_unused]] const struct ntp::TimeStamp* ntp_time) {
-#ifndef NDEBUG
-    const auto kSeconds = static_cast<time_t>(ntp_time->seconds - ntp::kJan1970);
-    const auto* local_time = localtime(&kSeconds);
-    printf("%s %02d:%02d:%02d.%06d %04d [%u]\n", text, local_time->tm_hour, local_time->tm_min, local_time->tm_sec, static_cast<int>(USEC(ntp_time->fraction)), (local_time->tm_year + 1900), static_cast<unsigned>(ntp_time->seconds));
-#endif // NDEBUG
+    if constexpr (network::apps::ntpclient::kDebugEnabled) {
+        const auto kSeconds = static_cast<time_t>(ntp_time->seconds - ntp::kJan1970);
+        const auto* local_time = localtime(&kSeconds);
+        printf("%s %02d:%02d:%02d.%06d %04d [%u]\n", text, local_time->tm_hour, local_time->tm_min, local_time->tm_sec, static_cast<int>(USEC(ntp_time->fraction)), (local_time->tm_year + 1900), static_cast<unsigned>(ntp_time->seconds));
+    }
 }
 
 struct timeval now;
@@ -230,40 +230,40 @@ void SetTimeOfDay() {
     // At this time we know the status
     systime::TimeUpdated(time_val);
 
-#ifndef NDEBUG
-    const auto kTime = time(nullptr);
-    const auto* local_time = localtime(&kTime);
-    DEBUG_PRINTF("localtime: %.4d/%.2d/%.2d %.2d:%.2d:%.2d", local_time->tm_year + 1900, local_time->tm_mon + 1, local_time->tm_mday, local_time->tm_hour, local_time->tm_min, local_time->tm_sec);
-#endif // NDEBUG
-    PrintNtpTime("T1: ", &s_ntp_client.t1);
-    PrintNtpTime("T2: ", &s_ntp_client.t2);
-    PrintNtpTime("T3: ", &s_ntp_client.t3);
-    PrintNtpTime("T4: ", &s_ntp_client.t4);
-#ifndef NDEBUG
-    /* delay */
-    ntp::Time diff1;
-    ntp::Time diff2;
+    if constexpr (network::apps::ntpclient::kDebugEnabled) {
+        const auto kTime = time(nullptr);
+        const auto* local_time = localtime(&kTime);
+        printf("localtime: %.4d/%.2d/%.2d %.2d:%.2d:%.2d\n", local_time->tm_year + 1900, local_time->tm_mon + 1, local_time->tm_mday, local_time->tm_hour, local_time->tm_min, local_time->tm_sec);
 
-    Difference(s_ntp_client.t1, s_ntp_client.t4, diff1.tv_sec, diff1.tv_usec);
-    Difference(s_ntp_client.t2, s_ntp_client.t3, diff2.tv_sec, diff2.tv_usec);
+        PrintNtpTime("T1: ", &s_ntp_client.t1);
+        PrintNtpTime("T2: ", &s_ntp_client.t2);
+        PrintNtpTime("T3: ", &s_ntp_client.t3);
+        PrintNtpTime("T4: ", &s_ntp_client.t4);
 
-    ntp::Time ntp_delay;
-    ntp::SubTime(&ntp_delay, &diff1, &diff2);
+        /* delay */
+        ntp::Time diff1;
+        ntp::Time diff2;
 
-    char sign = '+';
+        Difference(s_ntp_client.t1, s_ntp_client.t4, diff1.tv_sec, diff1.tv_usec);
+        Difference(s_ntp_client.t2, s_ntp_client.t3, diff2.tv_sec, diff2.tv_usec);
 
-    if (ntp_offset.tv_sec < 0) {
-        ntp_offset.tv_sec = -ntp_offset.tv_sec;
-        sign = '-';
+        ntp::Time ntp_delay;
+        ntp::SubTime(&ntp_delay, &diff1, &diff2);
+
+        char sign = '+';
+
+        if (ntp_offset.tv_sec < 0) {
+            ntp_offset.tv_sec = -ntp_offset.tv_sec;
+            sign = '-';
+        }
+
+        if (ntp_offset.tv_usec < 0) {
+            ntp_offset.tv_usec = -ntp_offset.tv_usec;
+            sign = '-';
+        }
+
+        printf(" offset=%c%d.%06d delay=%d.%06d\n", sign, static_cast<int>(ntp_offset.tv_sec), static_cast<int>(ntp_offset.tv_usec), static_cast<int>(ntp_delay.tv_sec), static_cast<int>(ntp_delay.tv_usec));
     }
-
-    if (ntp_offset.tv_usec < 0) {
-        ntp_offset.tv_usec = -ntp_offset.tv_usec;
-        sign = '-';
-    }
-
-    printf(" offset=%c%d.%06d delay=%d.%06d\n", sign, static_cast<int>(ntp_offset.tv_sec), static_cast<int>(ntp_offset.tv_usec), static_cast<int>(ntp_delay.tv_sec), static_cast<int>(ntp_delay.tv_usec));
-#endif // NDEBUG
 }
 
 void Input(const uint8_t* buffer, [[maybe_unused]] uint32_t size, uint32_t from_ip, [[maybe_unused]] uint16_t from_port) {
@@ -329,7 +329,7 @@ void Input(const uint8_t* buffer, [[maybe_unused]] uint32_t size, uint32_t from_
 #pragma GCC optimize("Os")
 
 void Init() {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     memset(&s_ntp_client, 0, sizeof(struct NtpClient));
 
@@ -346,20 +346,20 @@ void Init() {
         s_ntp_client.status = ntp::Status::kStopped;
     }
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 void Start() {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     if (s_ntp_client.status == ntp::Status::kDisabled) {
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
     if (s_ntp_client.server_ip == 0) {
         SetStatus(ntp::Status::kStopped);
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
@@ -374,11 +374,11 @@ void Start() {
 
     Send();
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 void Stop(bool do_disable) {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     if (do_disable) {
         SetStatus(ntp::Status::kDisabled);
@@ -397,7 +397,7 @@ void Stop(bool do_disable) {
         SetStatus(ntp::Status::kStopped);
     }
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 void SetServerIp(uint32_t server_ip) {

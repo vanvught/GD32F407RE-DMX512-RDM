@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODEDATA_H_
-#define DMXNODEDATA_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODEDATA_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODEDATA_H_
 
 #include <cstdint>
 #include <algorithm>
@@ -165,4 +165,4 @@ class Data {
 };
 } // namespace dmxnode
 
-#endif // DMXNODEDATA_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODEDATA_H_

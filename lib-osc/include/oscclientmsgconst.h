@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCCLIENTMSGCONST_H_
-#define OSCCLIENTMSGCONST_H_
+#ifndef LIB_OSC_INCLUDE_OSCCLIENTMSGCONST_H_
+#define LIB_OSC_INCLUDE_OSCCLIENTMSGCONST_H_
 
 struct OscClientMsgConst {
     static inline const char kParams[] = "Setting Client parameters";
@@ -32,4 +32,4 @@ struct OscClientMsgConst {
     static inline const char kStarted[] = "Client started";
 };
 
-#endif // OSCCLIENTMSGCONST_H_
+#endif // LIB_OSC_INCLUDE_OSCCLIENTMSGCONST_H_

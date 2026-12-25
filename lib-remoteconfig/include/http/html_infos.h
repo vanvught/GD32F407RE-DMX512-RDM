@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef HTTP_HTML_INFOS_H_
-#define HTTP_HTML_INFOS_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_HTTP_HTML_INFOS_H_
+#define LIB_REMOTECONFIG_INCLUDE_HTTP_HTML_INFOS_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -70,4 +70,4 @@ inline void CheckHashCollisions() {
 }
 } // namespace html
 
-#endif // HTTP_HTML_INFOS_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_HTTP_HTML_INFOS_H_

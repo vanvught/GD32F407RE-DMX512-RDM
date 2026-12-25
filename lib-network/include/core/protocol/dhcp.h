@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_DHCP_H_
-#define CORE_PROTOCOL_DHCP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_DHCP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_DHCP_H_
 
 #include <cstdint>
 
@@ -118,4 +118,4 @@ struct Message {
 } __attribute__((packed));
 } // namespace network::dhcp
 
-#endif // CORE_PROTOCOL_DHCP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_DHCP_H_

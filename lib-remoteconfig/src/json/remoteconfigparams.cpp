@@ -23,7 +23,6 @@
 * THE SOFTWARE.
 */
 
-#include <cstdint>
 #include <algorithm>
 
 #include "json/remoteconfigparams.h"
@@ -32,6 +31,7 @@
 #include "configstore.h"
 #include "configurationstore.h"
 #include "remoteconfig.h"
+#include "../debug.h"
 
 namespace json {
 RemoteConfigParams::RemoteConfigParams() {
@@ -49,12 +49,10 @@ void RemoteConfigParams::SetDisplayName(std::string_view value) {
 }
 
 void RemoteConfigParams::Store(std::string_view buffer) {
-    ParseJsonWithTable(buffer,kRemoteConfigKeys);
+    ParseJsonWithTable(buffer, kRemoteConfigKeys);
     ConfigStore::Instance().Store(&store_remoteconfig, &ConfigurationStore::remote_config);
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 }
 
 void RemoteConfigParams::Set() {
@@ -62,13 +60,13 @@ void RemoteConfigParams::Set() {
 
     remoteconfig.SetDisplayName(reinterpret_cast<char*>(store_remoteconfig.display_name));
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 }
 
 void RemoteConfigParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::RemoteConfigParamsConst::kFileName);
-    printf(" %s=%s\n", RemoteConfigParamsConst::kDisplayName.name, store_remoteconfig.display_name);
+    if constexpr (remoteconfig::kDebugEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::RemoteConfigParamsConst::kFileName);
+        printf(" %s=%s\n", RemoteConfigParamsConst::kDisplayName.name, store_remoteconfig.display_name);
+    }
 }
 } // namespace json

@@ -23,10 +23,10 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILEPROTOCOL_H_
-#define SHOWFILEPROTOCOL_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILEPROTOCOL_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILEPROTOCOL_H_
 
-#if defined(CONFIG_SHOWFILE_PROTOCOL_E131)
+#ifdef CONFIG_SHOWFILE_PROTOCOL_E131
 #include "protocols/showfileprotocole131.h"
 #elif defined(CONFIG_SHOWFILE_PROTOCOL_ARTNET)
 #include "protocols/showfileprotocolartnet.h"
@@ -38,14 +38,14 @@
 #include "protocols/showfileprotocolnodeartnet.h"
 #else
 #error Protocol is not supported
-#endif
+#endif // CONFIG_SHOWFILE_PROTOCOL_E131
 
 #if defined(CONFIG_SHOWFILE_PROTOCOL_E131) && defined(CONFIG_SHOWFILE_PROTOCOL_ARTNET)
 #error Protocol configuration error
-#endif
+#endif // defined(CONFIG_SHOWFILE_PROTOCOL_E131) && defined(CONFIG_SHOWFILE_PROTOCOL_ARTNET)
 
 #if defined(CONFIG_SHOWFILE_PROTOCOL_NODE_E131) && defined(CONFIG_SHOWFILE_PROTOCOL_NODE_ARTNET)
 #error Protocol node configuration error
-#endif
+#endif // defined(CONFIG_SHOWFILE_PROTOCOL_NODE_E131) && defined(CONFIG_SHOWFILE_PROTOCOL_NODE_ARTNET)
 
-#endif // SHOWFILEPROTOCOL_H_
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILEPROTOCOL_H_

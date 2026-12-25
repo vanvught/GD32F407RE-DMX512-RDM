@@ -39,27 +39,7 @@
 #ifdef CONFIG_MDNS_DOMAIN_REVERSE
 #include "core/protocol/ip4.h"
 #endif // CONFIG_MDNS_DOMAIN_REVERSE
-#include "firmware/debug/debug_debug.h"
-
-#ifdef DEBUG_NETWORK_APPS_MDNS
-#define MDNS_DEBUG_ENTRY() DEBUG_ENTRY()
-#define MDNS_DEBUG_EXIT() DEBUG_EXIT()
-#define MDNS_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define MDNS_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define MDNS_DEBUG_ENTRY() \
-    do {                   \
-    } while (false)
-#define MDNS_DEBUG_EXIT() \
-    do {                  \
-    } while (false)
-#define MDNS_DEBUG_PRINTF(...) \
-    do {                       \
-    } while (false)
-#define MDNS_DEBUG_PUTS(...) \
-    do {                     \
-    } while (false)
-#endif // DEBUG_NETWORK_APPS_MDNS
+#include "../debug.h"
 
 namespace network::apps::mdns {
 namespace {
@@ -269,9 +249,9 @@ void CreateReverseDomain(Domain& domain) {
         const auto kT = d / 10U;
 
         if (kT != 0) {
-            length =std::max(static_cast<uint32_t>(2), length);
+            length = std::max(static_cast<uint32_t>(2), length);
         } else {
-            length =std::max(static_cast<uint32_t>(1), length);
+            length = std::max(static_cast<uint32_t>(1), length);
         }
 
         buffer[1] = '0' + static_cast<char>(kT);
@@ -749,10 +729,10 @@ void HandleQuestions(uint32_t questions) {
         const auto kClass = std::byteswap<uint16_t>(*reinterpret_cast<uint16_t*>(&s_p_receive_buffer[offset])) & 0x7F;
         offset += 2;
 
-#ifndef NDEBUG
-        resource_domain.Print();
-        printf(" ==> Type : %d, Class: %d\n", static_cast<int>(kType), static_cast<int>(kClass));
-#endif // NDEBUG
+        if constexpr (network::apps::mdns::kDebugEnabled) {
+            resource_domain.Print();
+            printf(" ==> Type : %d, Class: %d\n", static_cast<int>(kType), static_cast<int>(kClass));
+        }
 
         if ((kClass != network::dns::RRClass::kInternet) && (kClass != network::dns::RRClass::kAny)) {
             continue;
@@ -908,7 +888,7 @@ bool ServiceRecordAdd(const char* name, mdns::Services services, const char* tex
     for (auto& record : s_service_records) {
         if (record.services == Services::kLastNotUsed) {
             if (name != nullptr) {
-                const auto kLength =std::min(kLabelMaxlen, strlen(name));
+                const auto kLength = std::min(kLabelMaxlen, strlen(name));
                 if (kLength == 0) {
                     assert(0);
                     return false;
@@ -930,7 +910,7 @@ bool ServiceRecordAdd(const char* name, mdns::Services services, const char* tex
             }
 
             if (text != nullptr) {
-                const auto kLength =std::min(kTxtMaxlen, strlen(text));
+                const auto kLength = std::min(kTxtMaxlen, strlen(text));
                 record.text_content = new char[kLength];
 
                 assert(record.text_content != nullptr);

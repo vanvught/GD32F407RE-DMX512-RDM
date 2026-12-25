@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BW_H_
-#define BW_H_
+#ifndef LIB_DEVICE_INCLUDE_BW_H_
+#define LIB_DEVICE_INCLUDE_BW_H_
 
 #include <cstdint>
 #include <cstring>
@@ -115,4 +115,4 @@ class BwSpi : public Spi {
     bool connected_{false};
 };
 
-#endif // BW_H_
+#endif // LIB_DEVICE_INCLUDE_BW_H_

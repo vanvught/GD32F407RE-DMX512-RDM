@@ -32,13 +32,13 @@
 #include "showfiletftp.h"
 #include "showfiledisplay.h"
 #include "json/showfileparams.h"
-#if defined CONFIG_USB_HOST_MSC
+#ifdef CONFIG_USB_HOST_MSC
 #include "device/usb/host.h"
-#endif // defined CONFIG_USB_HOST_MSC
+#endif // CONFIG_USB_HOST_MSC
 #include "board_statusled.h"
 #include "showfile_debug.h"
 
-#if defined(CONFIG_SHOWFILE_ENABLE_OSC)
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC
 ShowFile::ShowFile(uint16_t port_incoming, uint16_t port_outgoing) : showfile_osc_(port_incoming, port_outgoing) {
 #else
 ShowFile::ShowFile() {
@@ -61,12 +61,12 @@ void ShowFile::OpenFile(showfile::Mode mode, int32_t show_file_number) {
     SHOWFILE_DEBUG_ENTRY();
 
     if (showfile::FilenameCopyto(showfile_name_current_, sizeof(showfile_name_current_), show_file_number)) {
-#if defined CONFIG_USB_HOST_MSC
+#ifdef CONFIG_USB_HOST_MSC
         if (usb::host::get_status() != usb::host::Status::READY) {
             SHOWFILE_DEBUG_EXIT();
             return;
         }
-#endif // defined CONFIG_USB_HOST_MSC
+#endif // CONFIG_USB_HOST_MSC
 
         if (m_pShowFile != nullptr) {
             if (fclose(m_pShowFile) != 0) {
@@ -109,7 +109,7 @@ void ShowFile::SetPlayerShowFileCurrent(int32_t show_file_number) {
     SHOWFILE_DEBUG_EXIT();
 }
 
-#if !defined(CONFIG_SHOWFILE_DISABLE_RECORD)
+#ifndef CONFIG_SHOWFILE_DISABLE_RECORD
 void ShowFile::SetRecorderShowFileCurrent(int32_t show_file_number) {
     SHOWFILE_DEBUG_ENTRY();
 
@@ -244,7 +244,7 @@ void ShowFile::LoadShows() {
                 continue;
             }
 
-            SHOWFILE_DEBUG_PRINTF("Found %s", dp->d_name);
+            SHOWFILE_DEBUG_PRINTF("Found %s", read_dir->d_name);
 
             if (!AddShow(show_file_number)) {
                 break;
@@ -260,7 +260,7 @@ void ShowFile::LoadShows() {
 void ShowFile::EnableTFTP([[maybe_unused]] bool enable_tftp) {
     SHOWFILE_DEBUG_ENTRY();
 
-#if !defined(CONFIG_SHOWFILE_DISABLE_TFTP)
+#ifndef CONFIG_SHOWFILE_DISABLE_TFTP
     if (enable_tftp == enable_tftp_) {
         SHOWFILE_DEBUG_EXIT();
         return;

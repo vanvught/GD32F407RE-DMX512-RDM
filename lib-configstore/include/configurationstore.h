@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CONFIGURATIONSTORE_H_
-#define CONFIGURATIONSTORE_H_
+#ifndef LIB_CONFIGSTORE_INCLUDE_CONFIGURATIONSTORE_H_
+#define LIB_CONFIGSTORE_INCLUDE_CONFIGURATIONSTORE_H_
 
 #include <cstdint>
 #include <cstddef>
@@ -747,4 +747,4 @@ static_assert(offsetof(ConfigurationStore, global) == 16, "Wrong offset: global"
 #undef PACKED
 #endif // _MSC_VER
 
-#endif // CONFIGURATIONSTORE_H_
+#endif // LIB_CONFIGSTORE_INCLUDE_CONFIGURATIONSTORE_H_

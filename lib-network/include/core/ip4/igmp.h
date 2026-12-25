@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_IP4_IGMP_H_
-#define CORE_IP4_IGMP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_IP4_IGMP_H_
+#define LIB_NETWORK_INCLUDE_CORE_IP4_IGMP_H_
 
 #include <cstdint>
 
@@ -35,4 +35,4 @@ void SetHash(const uint8_t*);
 void ResetHash();
 } // namespace emac::multicast
 
-#endif // CORE_IP4_IGMP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_IP4_IGMP_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef I2C_DISPLAY_H_
-#define I2C_DISPLAY_H_
+#ifndef LIB_DISPLAY_INCLUDE_I2C_DISPLAY_H_
+#define LIB_DISPLAY_INCLUDE_I2C_DISPLAY_H_
 
 #ifdef CONFIG_DISPLAY_USE_SPI
 #error
@@ -331,4 +331,4 @@ class Display {
 #endif // CONFIG_I2C_LCD_OPTIMIZE
 #endif // defined(__GNUC__) && !defined(__clang__)
 
-#endif // I2C_DISPLAY_H_
+#endif // LIB_DISPLAY_INCLUDE_I2C_DISPLAY_H_

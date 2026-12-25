@@ -24,8 +24,8 @@
  */
  
 
-#ifndef JSON_OSCCLIENTPARAMS_H_
-#define JSON_OSCCLIENTPARAMS_H_
+#ifndef LIB_OSC_INCLUDE_JSON_OSCCLIENTPARAMS_H_
+#define LIB_OSC_INCLUDE_JSON_OSCCLIENTPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/oscclientparamsconst.h"
@@ -91,4 +91,4 @@ class OscClientParams : public JsonParamsBase<OscClientParams> {
 };
 } // namespace json
 
-#endif  // JSON_OSCCLIENTPARAMS_H_
+#endif // LIB_OSC_INCLUDE_JSON_OSCCLIENTPARAMS_H_

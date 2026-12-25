@@ -23,24 +23,24 @@
  * THE SOFTWARE.
  */
 
-#ifndef DISPLAYUDF_H_
-#define DISPLAYUDF_H_
+#ifndef LIB_DISPLAYUDF_INCLUDE_DISPLAYUDF_H_
+#define LIB_DISPLAYUDF_INCLUDE_DISPLAYUDF_H_
 
 #include <cstdint>
 
-#if !defined(NO_EMAC)
+#ifndef NO_EMAC
 #include "network_config.h"
 #include "network_iface.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 #include "core/protocol/dhcp.h"
-#endif
+#endif // NO_EMAC
 #include "display.h"                  // IWYU pragma: keep
 #include "firmware/firmwareversion.h" // IWYU pragma: keep
 #include "dmxnode_outputtype.h"       // IWYU pragma: keep
 #include "dmxnode_nodetype.h"
 #if defined RDM_RESPONDER && !defined OUTPUT_DMX_MONITOR
 #undef DMX_MAX_PORTS
-#endif
+#endif // defined RDM_RESPONDER && !defined OUTPUT_DMX_MONITOR
 
 namespace displayudf {
 inline constexpr uint32_t kLabelMaxRows = 6;
@@ -60,26 +60,26 @@ enum class Labels : uint8_t {
     kUniversePortA,
 #if (DMX_MAX_PORTS > 1)
     kUniversePortB,
-#endif
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
     UNIVERSE_PORT_C,
-#endif
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
     UNIVERSE_PORT_D,
-#endif
+#endif // (DMX_MAX_PORTS == 4)
 #if defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
     kDestinationIpPortA,
 #if (DMX_MAX_PORTS > 1)
     kDestinationIpPortB,
-#endif
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
     DESTINATION_IP_PORT_C,
-#endif
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
     DESTINATION_IP_PORT_D,
-#endif
-#endif
-#endif
+#endif // (DMX_MAX_PORTS == 4)
+#endif // defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
+#endif // DMX_MAX_PORTS
     kUnknown,
 };
 
@@ -113,7 +113,7 @@ class DisplayUdf final : public Display {
 // Art-Net
 #ifdef DMXNODE_TYPE_ARTNET
     void ShowUniverseArtNetNode();
-#endif
+#endif // DMXNODE_TYPE_ARTNET
 // RDM Responder
 #ifdef RDM_RESPONDER
     void ShowDmxStartAddress() {
@@ -121,7 +121,7 @@ class DisplayUdf final : public Display {
         const auto nDmxFootprint = rdm::DeviceResponder::Get()->GetDmxFootPrint();
         Printf(labels_[static_cast<uint32_t>(displayudf::Labels::kDmxStartAddress)], "DMX S:%3u F:%3u", dmx_start_address, nDmxFootprint);
     }
-#endif
+#endif // RDM_RESPONDER
 
 // Network
 #ifndef NO_EMAC
@@ -175,7 +175,7 @@ class DisplayUdf final : public Display {
     }
 
     void ShowShutdown() { TextStatus("Network shutdown"); }
-#endif
+#endif // NO_EMAC
 
     static DisplayUdf* Get() { return s_this; }
 
@@ -184,11 +184,11 @@ class DisplayUdf final : public Display {
 #ifdef DMXNODE_TYPE_ARTNET
     void ShowArtNetNode();
     void ShowDestinationIpArtNetNode();
-#endif
+#endif // DMXNODE_TYPE_ARTNET
 // sACN E1.31
 #ifdef DMXNODE_TYPE_E131
     void ShowE131Bridge();
-#endif
+#endif // DMXNODE_TYPE_E131
 
     char title_[displayudf::kTitleSize];
     uint8_t labels_[static_cast<uint32_t>(displayudf::Labels::kUnknown)];
@@ -196,4 +196,4 @@ class DisplayUdf final : public Display {
     inline static DisplayUdf* s_this;
 };
 
-#endif // DISPLAYUDF_H_
+#endif // LIB_DISPLAYUDF_INCLUDE_DISPLAYUDF_H_

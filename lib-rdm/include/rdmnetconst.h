@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMNETCONST_H_
-#define RDMNETCONST_H_
+#ifndef LIB_RDM_INCLUDE_RDMNETCONST_H_
+#define LIB_RDM_INCLUDE_RDMNETCONST_H_
 
 struct RDMNetConst {
 	static const char kMsgConfig[];
@@ -32,4 +32,4 @@ struct RDMNetConst {
 	static const char kMsgStarted[];
 };
 
-#endif // RDMNETCONST_H_
+#endif // LIB_RDM_INCLUDE_RDMNETCONST_H_

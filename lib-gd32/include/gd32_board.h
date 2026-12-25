@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_BOARD_H_
-#define GD32_BOARD_H_
+#ifndef LIB_GD32_INCLUDE_GD32_BOARD_H_
+#define LIB_GD32_INCLUDE_GD32_BOARD_H_
 
 #include <string_view>
 
@@ -104,16 +104,15 @@ extern usbh_host usb_host;
 }
 #endif // ENABLE_USB_HOST
 
-#ifdef CONFIG_DEBUG_STACK
 #include "firmware/debug/debug_stack.h"
-#endif // CONFIG_DEBUG_STACK
-
-#ifdef DEBUG_EMAC
-void emac_debug_run();
-#endif // DEBUG_EMAC
-
 #include "softwaretimers.h" // IWYU pragma: keep
 #include "panelled.h"
+
+#ifdef DEBUG_EMAC
+namespace debug::emac {
+void Run();
+}
+#endif // DEBUG_EMAC
 
 namespace board {
 inline constexpr std::string_view kBoardName = GD32_BOARD_NAME;
@@ -135,11 +134,9 @@ inline void Run() {
 #endif // ENABLE_USB_HOST
     SoftwareTimerRun();
     panelled::Run();
-#ifdef CONFIG_DEBUG_STACK
     debug::stack::Run();
-#endif // CONFIG_DEBUG_STACK
 #ifdef DEBUG_EMAC
-    emac_debug_run();
+    debug::emac::Run();
 #endif // DEBUG_EMAC
 }
 } // namespace board
@@ -147,4 +144,4 @@ inline void Run() {
 
 #include "board/gpio_header.h" // IWYU pragma: keep
 
-#endif // GD32_BOARD_H_
+#endif // LIB_GD32_INCLUDE_GD32_BOARD_H_

@@ -35,27 +35,8 @@
 #include "network_udp.h"
 #include "apps/tftpdaemon.h"
 #include "core/protocol/iana.h"
-#include "firmware/debug/debug_debug.h"
-
-#ifdef DEBUG_NET_APPS_TFTP
-#define TFTP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define TFTP_DEBUG_EXIT() DEBUG_EXIT()
-#define TFTP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define TFTP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define TFTP_DEBUG_ENTRY() \
-    do {                   \
-    } while (false)
-#define TFTP_DEBUG_EXIT() \
-    do {                  \
-    } while (false)
-#define TFTP_DEBUG_PRINTF(...) \
-    do {                       \
-    } while (false)
-#define TFTP_DEBUG_PUTS(...) \
-    do {                     \
-    } while (false)
-#endif // DEBUG_NET_APPS_TFTP
+#include "ip4/address.h"
+#include "../debug.h"
 
 static constexpr uint16_t kOpCodeRrq = 1;   ///< Read request (RRQ)
 static constexpr uint16_t kOpCodeWrq = 2;   ///< Write request (WRQ)
@@ -113,8 +94,8 @@ struct DataPacket {
 } // namespace tftp
 
 TFTPDaemon::TFTPDaemon() {
-    TFTP_DEBUG_ENTRY();
-    TFTP_DEBUG_PRINTF("s_this=%p", reinterpret_cast<void*>(s_this));
+    TFTPDEAMON_DEBUG_ENTRY();
+    TFTPDEAMON_DEBUG_PRINTF("s_this=%p", reinterpret_cast<void*>(s_this));
 
     if (s_this != nullptr) {
         s_this->Exit();
@@ -124,23 +105,23 @@ TFTPDaemon::TFTPDaemon() {
 
     Init();
 
-    TFTP_DEBUG_PRINTF("s_this=%p", reinterpret_cast<void*>(s_this));
-    TFTP_DEBUG_EXIT();
+    TFTPDEAMON_DEBUG_PRINTF("s_this=%p", reinterpret_cast<void*>(s_this));
+    TFTPDEAMON_DEBUG_EXIT();
 }
 
 TFTPDaemon::~TFTPDaemon() {
-    TFTP_DEBUG_ENTRY();
-    TFTP_DEBUG_PRINTF("s_this=%p", reinterpret_cast<void*>(s_this));
+    TFTPDEAMON_DEBUG_ENTRY();
+    TFTPDEAMON_DEBUG_PRINTF("s_this=%p", reinterpret_cast<void*>(s_this));
 
     network::udp::End(from_port_);
 
     s_this = nullptr;
 
-    TFTP_DEBUG_EXIT();
+    TFTPDEAMON_DEBUG_EXIT();
 }
 
 void TFTPDaemon::Init() {
-    TFTP_DEBUG_ENTRY();
+    TFTPDEAMON_DEBUG_ENTRY();
     assert(state_ == State::kInit);
 
     if (from_port_ != 0) {
@@ -149,14 +130,14 @@ void TFTPDaemon::Init() {
     }
 
     index_ = network::udp::Begin(network::iana::Ports::kPortTftp, TFTPDaemon::StaticCallbackFunction);
-    TFTP_DEBUG_PRINTF("index_=%d", static_cast<int>(index_));
+    TFTPDEAMON_DEBUG_PRINTF("index_=%d", static_cast<int>(index_));
 
     from_port_ = network::iana::Ports::kPortTftp;
     block_number_ = 0;
     state_ = State::kWaitingRq;
     is_last_block_ = false;
 
-    TFTP_DEBUG_EXIT();
+    TFTPDEAMON_DEBUG_EXIT();
 }
 
 void TFTPDaemon::Input(const uint8_t* buffer, uint32_t size, uint32_t from_ip, uint16_t from_port) {
@@ -205,7 +186,7 @@ void TFTPDaemon::HandleRequest() {
     const char* const kFileName = kPacket->file_name_mode;
     const auto kFileNameLength = strlen(kFileName);
 
-    if (!(1 <= kFileNameLength && kFileNameLength <= tftp::max::kFilenameLen)) {
+    if (1 > kFileNameLength || kFileNameLength > tftp::max::kFilenameLen) {
         SendError(kErrorCodeOther, "Invalid file name");
         return;
     }
@@ -222,7 +203,7 @@ void TFTPDaemon::HandleRequest() {
         return;
     }
 
-    TFTP_DEBUG_PRINTF("Incoming %s request from " IPSTR " %s %s", kOpCode == kOpCodeRrq ? "read" : "write", IP2STR(from_ip_), kFileName, kMode);
+    TFTPDEAMON_DEBUG_PRINTF("Incoming %s request from " IPSTR " %s %s", kOpCode == kOpCodeRrq ? "read" : "write", IP2STR(from_ip_), kFileName, kMode);
 
     switch (kOpCode) {
         case kOpCodeRrq:
@@ -281,10 +262,10 @@ void TFTPDaemon::DoRead() {
             FileClose();
         }
 
-        TFTP_DEBUG_PRINTF("data_length_=%u, packet_length_=%u, is_last_block_=%u", static_cast<unsigned>(data_length_), static_cast<unsigned>(packet_length_), static_cast<unsigned>(is_last_block_));
+        TFTPDEAMON_DEBUG_PRINTF("data_length_=%u, packet_length_=%u, is_last_block_=%u", static_cast<unsigned>(data_length_), static_cast<unsigned>(packet_length_), static_cast<unsigned>(is_last_block_));
     }
 
-    TFTP_DEBUG_PRINTF("Sending to " IPSTR ":%d", IP2STR(from_ip_), from_port_);
+    TFTPDEAMON_DEBUG_PRINTF("Sending to " IPSTR ":%d", IP2STR(from_ip_), from_port_);
 
     network::udp::Send(index_, buffer_, packet_length_, from_ip_, from_port_);
 
@@ -296,7 +277,7 @@ void TFTPDaemon::HandleRecvAck() {
     assert(kAckPacket != nullptr);
 
     if (kAckPacket->op_code == std::byteswap<uint16_t>(kOpCodeAck)) {
-        TFTP_DEBUG_PRINTF("Incoming from " IPSTR ", block_number=%d, block_number_=%d", IP2STR(from_ip_), std::byteswap<uint16_t>(kAckPacket->block_number), block_number_);
+        TFTPDEAMON_DEBUG_PRINTF("Incoming from " IPSTR ", block_number=%d, block_number_=%d", IP2STR(from_ip_), std::byteswap<uint16_t>(kAckPacket->block_number), block_number_);
 
         if (kAckPacket->block_number == std::byteswap<uint16_t>(block_number_)) {
             state_ = is_last_block_ ? State::kInit : State::kRrqSendPacket;
@@ -312,7 +293,7 @@ void TFTPDaemon::DoWriteAck() {
     kAckPacket->block_number = std::byteswap<uint16_t>(block_number_);
     state_ = is_last_block_ ? State::kInit : State::kWrqRecvPacket;
 
-    TFTP_DEBUG_PRINTF("Sending to " IPSTR ":%u, state_=%d", IP2STR(from_ip_), static_cast<unsigned>(from_port_), static_cast<int>(state_));
+    TFTPDEAMON_DEBUG_PRINTF("Sending to " IPSTR ":%u, state_=%d", IP2STR(from_ip_), static_cast<unsigned>(from_port_), static_cast<int>(state_));
 
     network::udp::Send(index_, buffer_, sizeof(struct tftp::AckPacket), from_ip_, from_port_);
 
@@ -329,7 +310,7 @@ void TFTPDaemon::HandleRecvData() {
         data_length_ = length_ - 4;
         block_number_ = std::byteswap<uint16_t>(kDataPacket->block_number);
 
-        TFTP_DEBUG_PRINTF("Incoming from " IPSTR ", length_=%u, block_number_=%u, data_length_=%u", IP2STR(from_ip_), static_cast<unsigned>(length_), static_cast<unsigned>(block_number_), static_cast<unsigned>(data_length_));
+        TFTPDEAMON_DEBUG_PRINTF("Incoming from " IPSTR ", length_=%u, block_number_=%u, data_length_=%u", IP2STR(from_ip_), static_cast<unsigned>(length_), static_cast<unsigned>(block_number_), static_cast<unsigned>(data_length_));
 
         if (data_length_ == FileWrite(kDataPacket->data, data_length_, block_number_)) {
             if (data_length_ < tftp::max::kDataLen) {

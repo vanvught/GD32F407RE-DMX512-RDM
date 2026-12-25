@@ -34,6 +34,7 @@
 #include "common/utils/utils_string.h"
 #include "firmware/debug/debug_dump.h"
 #include "firmware/firmwareversion.h"
+#include "network_config.h"
 #include "timing.h"
 #include "network_udp.h"
 #ifndef CONFIG_REMOTECONFIG_MINIMUM
@@ -41,9 +42,9 @@
 #include "dmxnode_nodetype.h"
 #include "json/remoteconfigparams.h"
 #endif // CONFIG_REMOTECONFIG_MINIMUM
-#include "common/utils/utils_array.h"
 #include "display.h"
 #include "configstore.h"
+#include "debug.h"
 
 namespace remoteconfig::udp {
 static constexpr auto kPort = 0x2905;
@@ -243,16 +244,8 @@ void RemoteConfig::HandleVersion() {
     REMOTECONFIG_DEBUG_ENTRY();
 
     const auto& info = FirmwareVersion::Instance().GetVersion();
-    const auto kLength = snprintf(udp_buffer_, remoteconfig::udp::kBufferSize, "version:[V%.*s] %.*s %.*s at %.*s\n",
-      static_cast<int>(info.software_version.size()), 
-      info.software_version.data(), 
-      static_cast<int>(board::BoardName().size()), 
-      board::BoardName().data(), 
-      static_cast<int>(info.build_date.size()), 
-      info.build_date.data(),
-      static_cast<int>(info.build_time.size()), 
-      info.build_time.data()
-    );
+    const auto kLength = snprintf(udp_buffer_, remoteconfig::udp::kBufferSize, "version:[V%.*s] %.*s %.*s at %.*s\n", static_cast<int>(info.software_version.size()), info.software_version.data(), static_cast<int>(board::BoardName().size()),
+                                  board::BoardName().data(), static_cast<int>(info.build_date.size()), info.build_date.data(), static_cast<int>(info.build_time.size()), info.build_time.data());
 
     if (kLength < 0 || static_cast<uint32_t>(kLength) >= remoteconfig::udp::kBufferSize) {
         return;

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_SPI_FLASH_INTERNAL_H_
-#define SPI_SPI_FLASH_INTERNAL_H_
+#ifndef LIB_FLASH_SRC_SPI_SPI_FLASH_INTERNAL_H_
+#define LIB_FLASH_SRC_SPI_SPI_FLASH_INTERNAL_H_
 
 #include <cstdint>
 
@@ -43,7 +43,7 @@ void Transfer(uint32_t length, const uint8_t* data_out, uint8_t* data_in, uint32
 bool ProbeMacronix(struct spi::flash::Info* flash, const uint8_t* idcode);
 #define CONFIG_SPI_FLASH_GIGADEVICE
 bool ProbeGigadevice(struct spi::flash::Info* flash, const uint8_t* idcode);
-#endif
+#endif // H3
 #define CONFIG_SPI_FLASH_WINBOND
 bool ProbeWinbond(struct spi::flash::Info* flash, const uint8_t* idcode);
 } // namespace spi::flash
@@ -58,4 +58,4 @@ bool ProbeWinbond(struct spi::flash::Info* flash, const uint8_t* idcode);
 
 #define SPI_XFER_SPEED_HZ 6000000 ///< 6MHz
 
-#endif // SPI_SPI_FLASH_INTERNAL_H_
+#endif // LIB_FLASH_SRC_SPI_SPI_FLASH_INTERNAL_H_

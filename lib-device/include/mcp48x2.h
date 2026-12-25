@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP48X2_H_
-#define MCP48X2_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP48X2_H_
+#define LIB_DEVICE_INCLUDE_MCP48X2_H_
 
 #include <cstdint>
 
@@ -92,4 +92,4 @@ class MCP4822 : Spi {
 };
 } // namespace dac
 
-#endif // MCP48X2_H_
+#endif // LIB_DEVICE_INCLUDE_MCP48X2_H_

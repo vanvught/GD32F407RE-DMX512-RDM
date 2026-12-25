@@ -1,5 +1,5 @@
 /**
- * @file showfile_debug.h
+ * @file debug.h
  *
  */
 /* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,29 +23,46 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILE_DEBUG_H_
-#define SHOWFILE_DEBUG_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILE_DEBUG_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILE_DEBUG_H_
 
 #include "firmware/debug/debug_debug.h"
 
+namespace showfile {
+inline constexpr bool kDebugEnabled =
 #ifdef DEBUG_SHOWFILE
-#define SHOWFILE_DEBUG_ENTRY() DEBUG_ENTRY()
-#define SHOWFILE_DEBUG_EXIT() DEBUG_EXIT()
-#define SHOWFILE_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define SHOWFILE_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
+    true;
 #else
-#define SHOWFILE_DEBUG_ENTRY() \
-    do {                       \
-    } while (false)
-#define SHOWFILE_DEBUG_EXIT() \
-    do {                      \
-    } while (false)
-#define SHOWFILE_DEBUG_PRINTF(...) \
-    do {                           \
-    } while (false)
-#define SHOWFILE_DEBUG_PUTS(...) \
-    do {                         \
-    } while (false)
-#endif
+    false;
+#endif // DEBUG_SHOWFILE
+} // namespace showfile
 
-#endif // SHOWFILE_DEBUG_H_
+#define SHOWFILE_DEBUG_ENTRY()                   \
+    do {                                         \
+        if constexpr (showfile::kDebugEnabled) { \
+            DEBUG_ENTRY();                       \
+        }                                        \
+    } while (false)
+
+#define SHOWFILE_DEBUG_EXIT()                    \
+    do {                                         \
+        if constexpr (showfile::kDebugEnabled) { \
+            DEBUG_EXIT();                        \
+        }                                        \
+    } while (false)
+
+#define SHOWFILE_DEBUG_PRINTF(...)               \
+    do {                                         \
+        if constexpr (showfile::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);           \
+        }                                        \
+    } while (false)
+
+#define SHOWFILE_DEBUG_PUTS(...)                 \
+    do {                                         \
+        if constexpr (showfile::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);             \
+        }                                        \
+    } while (false)
+
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILE_DEBUG_H_

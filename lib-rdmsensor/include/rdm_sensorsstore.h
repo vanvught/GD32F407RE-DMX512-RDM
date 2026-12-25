@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSORSSTORE_H_
-#define RDM_SENSORSSTORE_H_
+#ifndef LIB_RDMSENSOR_INCLUDE_RDM_SENSORSSTORE_H_
+#define LIB_RDMSENSOR_INCLUDE_RDM_SENSORSSTORE_H_
 
 #include <cstdint>
 #include <utility>
@@ -48,4 +48,4 @@ inline bool SaveCalibration(uint32_t sensor, int32_t calibration) {
 }
 } // namespace rdm::sensors::store
 
-#endif // RDM_SENSORSSTORE_H_
+#endif // LIB_RDMSENSOR_INCLUDE_RDM_SENSORSSTORE_H_

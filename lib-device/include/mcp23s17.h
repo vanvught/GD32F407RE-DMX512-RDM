@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP23S17_H_
-#define MCP23S17_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP23S17_H_
+#define LIB_DEVICE_INCLUDE_MCP23S17_H_
 
 #include <cstdint>
 
@@ -76,4 +76,4 @@ class MCP23S17 : Spi {
 
 } // namespace gpio
 
-#endif // MCP23S17_H_
+#endif // LIB_DEVICE_INCLUDE_MCP23S17_H_

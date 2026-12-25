@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef E117_H_
-#define E117_H_
+#ifndef LIB_E131_INCLUDE_E117_H_
+#define LIB_E131_INCLUDE_E117_H_
 
 #include <cstdint>
 
@@ -52,4 +52,4 @@ struct RootLayer {
 inline constexpr auto kRootLayerSize = sizeof(struct RootLayer);
 } // namespace e117
 
-#endif // E117_H_
+#endif // LIB_E131_INCLUDE_E117_H_

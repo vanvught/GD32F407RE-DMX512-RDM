@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#if !defined(CONFIG_NET_ENABLE_PTP)
+#ifndef CONFIG_NET_ENABLE_PTP
 #error
 #endif // CONFIG_NET_ENABLE_PTP
 
@@ -37,7 +37,7 @@
 
 #include "gd32_ptp.h"
 
-#if defined(GD32H7XX)
+#ifdef GD32H7XX
 #define enet_ptp_timestamp_function_config(x) enet_ptp_timestamp_function_config(ENETx, x)
 #define enet_ptp_timestamp_update_config(x, y, z) enet_ptp_timestamp_update_config(ENETx, x, y, z)
 #define enet_ptp_system_time_get(x) enet_ptp_system_time_get(ENETx, x)

@@ -23,14 +23,14 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_PERSONALITY_H_
-#define RDM_PERSONALITY_H_
+#ifndef LIB_RDM_INCLUDE_RDM_PERSONALITY_H_
+#define LIB_RDM_INCLUDE_RDM_PERSONALITY_H_
 
 #include <cstdint>
 #include <cassert>
 
 #include "dmxnode_outputtype.h"
-#include "firmware/debug/debug_debug.h"
+#include "rdm_debug.h"
 
 namespace rdm {
 namespace personality {
@@ -53,12 +53,12 @@ class Personality {
     }
 
     Personality(const char* description, uint16_t slots) noexcept : slots_(slots) {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         assert(description != nullptr);
 
         SetDescription(description);
 
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     [[nodiscard]] uint16_t GetSlots() const { return slots_; }
@@ -108,4 +108,4 @@ class Personality {
     uint32_t description_length_{0};
 };
 } // namespace rdm
-#endif // RDM_PERSONALITY_H_
+#endif // LIB_RDM_INCLUDE_RDM_PERSONALITY_H_

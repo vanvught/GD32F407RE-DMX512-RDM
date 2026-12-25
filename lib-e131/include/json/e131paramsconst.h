@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_E131PARAMSCONST_H_
-#define JSON_E131PARAMSCONST_H_
+#ifndef LIB_E131_INCLUDE_JSON_E131PARAMSCONST_H_
+#define LIB_E131_INCLUDE_JSON_E131PARAMSCONST_H_
 
 #include "json/json_key.h"
 #include "dmxnode_outputtype.h" // IWYU pragma: keep
@@ -60,4 +60,4 @@ struct E131ParamsConst {
 };
 } // namespace json
 
-#endif // JSON_E131PARAMSCONST_H_
+#endif // LIB_E131_INCLUDE_JSON_E131PARAMSCONST_H_

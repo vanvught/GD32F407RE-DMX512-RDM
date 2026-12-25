@@ -27,8 +27,7 @@
 #include <cassert>
 
 #include "displayudf.h"
-#include "board.h"
-#include "displayudf_debug.h"
+#include "debug.h"
 #include "dmxnode_nodetype.h"
 
 DisplayUdf::DisplayUdf() {
@@ -77,10 +76,8 @@ void DisplayUdf::Show() {
 
     for (unsigned char& label : labels_) {
         if (label > displayudf::kLabelMaxRows) {
-            label = 0xFF;
+            label = UINT8_MAX;
         }
-
-        DISPLAYUDF_DEBUG_PRINTF("labels_[%u]=%u", static_cast<unsigned>(i), static_cast<unsigned>(labels_[i]));
     }
 
     ClearEndOfLine();

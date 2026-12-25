@@ -24,8 +24,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef I2C_AT24CXX_H_
-#define I2C_AT24CXX_H_
+#ifndef LIB_FLASH_INCLUDE_I2C_AT24CXX_H_
+#define LIB_FLASH_INCLUDE_I2C_AT24CXX_H_
 
 #include <cstdint>
 #include <span>
@@ -233,4 +233,4 @@ class AT24C32 : public AT24Cxx<at24cxx::ATTypes::kAT24LC32> {
     explicit AT24C32(uint8_t index) : AT24Cxx(at24cxx::kI2CAddress + (index & 0x7)) {}
 };
 
-#endif // I2C_AT24CXX_H_
+#endif // LIB_FLASH_INCLUDE_I2C_AT24CXX_H_

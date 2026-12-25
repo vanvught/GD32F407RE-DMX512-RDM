@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DISPLAY_H_
-#define DISPLAY_H_
+#ifndef LIB_DISPLAY_INCLUDE_DISPLAY_H_
+#define LIB_DISPLAY_INCLUDE_DISPLAY_H_
 
 #include <cstdint>
 
@@ -49,4 +49,4 @@ struct Defaults {
 #include STR(EXPAND(DISPLAY_USE_CUSTOM_INCLUDE)/custom/display.h)
 #endif // CONFIG_DISPLAY_USE_CUSTOM
 
-#endif // DISPLAY_H_
+#endif // LIB_DISPLAY_INCLUDE_DISPLAY_H_

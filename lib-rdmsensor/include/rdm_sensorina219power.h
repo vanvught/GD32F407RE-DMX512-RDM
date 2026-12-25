@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSORINA219POWER_H_
-#define RDM_SENSORINA219POWER_H_
+#ifndef LIB_RDMSENSOR_INCLUDE_RDM_SENSORINA219POWER_H_
+#define LIB_RDMSENSOR_INCLUDE_RDM_SENSORINA219POWER_H_
 
 #include <cstdint>
 
@@ -52,4 +52,4 @@ class SensorINA219Power final : public rdm::Sensor, ::sensor::INA219 {
 };
 } // namespace rdm
 
-#endif // RDM_SENSORINA219POWER_H_
+#endif // LIB_RDMSENSOR_INCLUDE_RDM_SENSORINA219POWER_H_

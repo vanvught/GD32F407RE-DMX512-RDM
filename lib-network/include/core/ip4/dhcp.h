@@ -23,13 +23,13 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_IP4_DHCP_H_
-#define CORE_IP4_DHCP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_IP4_DHCP_H_
+#define LIB_NETWORK_INCLUDE_CORE_IP4_DHCP_H_
 
 #include <cstdint>
 
 #include "core/ip4/acd.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 #include "core/protocol/dhcp.h"
 
 namespace network::dhcp {
@@ -89,4 +89,4 @@ void Process(const dhcp::Message* const, uint32_t size);
 void Input(const uint8_t*, uint32_t, uint32_t, uint16_t);
 } // namespace network::dhcp
 
-#endif // CORE_IP4_DHCP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_IP4_DHCP_H_

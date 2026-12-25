@@ -36,7 +36,7 @@
 #include "e117.h"
 #ifdef E131_HAVE_DMXIN
 #include "dmx.h" // IWYU pragma: keep
-#endif           // E131_HAVE_DMXIN
+#endif // E131_HAVE_DMXIN
 #include "dmxnode.h"
 #include "dmxnodedata.h"
 #include "dmxnode_data.h"
@@ -779,17 +779,17 @@ void E131Node::HandleDmx() {
             UpdateMergeStatus(port_index);
             dmxnode::Data::MergeSourceB(port_index, kDmxData, kDmxSlots, output_port_[port_index].merge_mode);
         } else if (kIsSourceA && kIsSourceB) {
-            if constexpr (e131::kDebugEnabled) {
+            if constexpr (e131node::kDebugEnabled) {
                 puts("WARN: 8. Source matches both ip, discarding data");
             }
             return;
         } else if (!kIsSourceA && !kIsSourceB) {
-            if constexpr (e131::kDebugEnabled) {
+            if constexpr (e131node::kDebugEnabled) {
                 puts("WARN: 9. More than two sources, discarding data");
             }
             return;
         } else {
-            if constexpr (e131::kDebugEnabled) {
+            if constexpr (e131node::kDebugEnabled) {
                 puts("ERROR: 0. No cases matched, this shouldn't happen!");
             }
             return;

@@ -23,12 +23,12 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SUBDEVICE_H_
-#define RDM_SUBDEVICE_H_
+#ifndef LIB_RDM_INCLUDE_RDM_SUBDEVICE_H_
+#define LIB_RDM_INCLUDE_RDM_SUBDEVICE_H_
 
 #include <cstdint>
 
-#include "rdm_device.h"
+#include "rdm_device_info.h"
 #include "rdm_personality.h"
 #include "rdmconst.h"
 
@@ -183,4 +183,4 @@ class SubDevice {
     char label_factory_default_[rdm::device::kLabelMaxLength];
 };
 } // namespace rdm
-#endif // RDM_SUBDEVICE_H_
+#endif // LIB_RDM_INCLUDE_RDM_SUBDEVICE_H_

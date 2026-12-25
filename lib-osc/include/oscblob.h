@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCBLOB_H_
-#define OSCBLOB_H_
+#ifndef LIB_OSC_INCLUDE_OSCBLOB_H_
+#define LIB_OSC_INCLUDE_OSCBLOB_H_
 
 #include <cstdint>
 
@@ -59,4 +59,4 @@ class OSCBlob {
     uint32_t size_;
 };
 
-#endif // OSCBLOB_H_
+#endif // LIB_OSC_INCLUDE_OSCBLOB_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILEDISPLAY_H_
-#define SHOWFILEDISPLAY_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILEDISPLAY_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILEDISPLAY_H_
 
 #include <cstdint>
 
@@ -33,4 +33,4 @@ void DisplayFilename(const char* file_name, int32_t show);
 void DisplayStatus();
 } // namespace showfile
 
-#endif // SHOWFILEDISPLAY_H_
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILEDISPLAY_H_

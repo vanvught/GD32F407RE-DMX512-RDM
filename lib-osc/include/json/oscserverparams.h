@@ -24,8 +24,8 @@
  */
  
 
-#ifndef JSON_OSCSERVERPARAMS_H_
-#define JSON_OSCSERVERPARAMS_H_
+#ifndef LIB_OSC_INCLUDE_JSON_OSCSERVERPARAMS_H_
+#define LIB_OSC_INCLUDE_JSON_OSCSERVERPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/oscserverparamsconst.h"
@@ -74,4 +74,4 @@ class OscServerParams : public JsonParamsBase<OscServerParams> {
 };
 } // namespace json
 
-#endif  // JSON_OSCSERVERPARAMS_H_
+#endif // LIB_OSC_INCLUDE_JSON_OSCSERVERPARAMS_H_

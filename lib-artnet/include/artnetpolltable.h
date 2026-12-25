@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETPOLLTABLE_H_
-#define ARTNETPOLLTABLE_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETPOLLTABLE_H_
+#define LIB_ARTNET_INCLUDE_ARTNETPOLLTABLE_H_
 
 #include <cstdint>
 
@@ -92,4 +92,4 @@ class ArtNetPollTable {
     artnet::PollTableClean table_clean_;
 };
 
-#endif // ARTNETPOLLTABLE_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETPOLLTABLE_H_

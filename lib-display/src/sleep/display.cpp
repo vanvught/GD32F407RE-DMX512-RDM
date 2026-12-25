@@ -25,14 +25,16 @@
 
 #include "display.h"
 #include "softwaretimers.h"
-#include "display_debug.h"
+#include "../debug.h"
 
-static TimerHandle_t s_timer_id = kTimerIdNone;
+namespace {
+TimerHandle_t s_timer_id = kTimerIdNone;
 
-static void SleepTimer([[maybe_unused]] TimerHandle_t handle) {
+void SleepTimer([[maybe_unused]] TimerHandle_t handle) {
     Display::Get()->SetSleep(true);
     SoftwareTimerDelete(s_timer_id);
 }
+} // namespace
 
 void Display::SetSleepTimer(bool active) {
     DISPLAY_DEBUG_ENTRY();
@@ -53,8 +55,3 @@ void Display::SetSleepTimer(bool active) {
     SoftwareTimerChange(s_timer_id, sleep_timeout_);
     DISPLAY_DEBUG_EXIT();
 }
-
-#undef DISPLAY_DEBUG_ENTRY
-#undef DISPLAY_DEBUG_EXIT
-#undef DISPLAY_DEBUG_PRINTF
-#undef DISPLAY_DEBUG_PUTS

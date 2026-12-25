@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef APPS_MDNS_H_
-#define APPS_MDNS_H_
+#ifndef LIB_NETWORK_INCLUDE_APPS_MDNS_H_
+#define LIB_NETWORK_INCLUDE_APPS_MDNS_H_
 
 #include <cstdint>
 
@@ -63,4 +63,4 @@ bool ServiceRecordDelete(Services service);
 void SendAnnouncement(uint32_t ttl);
 } // namespace network::apps::mdns
 
-#endif // APPS_MDNS_H_
+#endif // LIB_NETWORK_INCLUDE_APPS_MDNS_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_ENET_H_
-#define GD32_ENET_H_
+#ifndef LIB_GD32_INCLUDE_GD32_ENET_H_
+#define LIB_GD32_INCLUDE_GD32_ENET_H_
 
 #include "gd32.h" // IWYU pragma: keep
 
@@ -282,4 +282,4 @@ inline void FilterSetHash(uint32_t hash) {
 }
 #endif // GD32H7XX
 } // namespace gd32::enet
-#endif // GD32_ENET_H_
+#endif // LIB_GD32_INCLUDE_GD32_ENET_H_

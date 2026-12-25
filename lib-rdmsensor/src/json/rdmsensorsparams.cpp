@@ -60,28 +60,28 @@ namespace json {
 template <typename F>
 inline void ParseAddressArray(std::string_view value, F&& callback) {
     auto p = value.data();
-    const auto* const end = p + value.size();
+    const auto* const kEnd = p + value.size();
 
     // Skip to '['
-    while (p < end && *p != '[') {
+    while (p < kEnd && *p != '[') {
         ++p;
     }
 
-    if (p == end) {
+    if (p == kEnd) {
         return;
     }
     ++p;
 
-    while (p < end) {
+    while (p < kEnd) {
         // Skip non-hex leading characters
-        while (p < end && !common::hex::IsChar(*p)) {
+        while (p < kEnd && !common::hex::IsChar(*p)) {
             if (*p == ']') {
                 return;
             }
             ++p;
         }
 
-        if (end - p < 2) {
+        if (kEnd - p < 2) {
             break;
         }
 
@@ -94,11 +94,11 @@ inline void ParseAddressArray(std::string_view value, F&& callback) {
         }
 
         // Skip to next ',' or ']'
-        while (p < end && *p != ',' && *p != ']') {
+        while (p < kEnd && *p != ',' && *p != ']') {
             ++p;
         }
 
-        if (p == end || *p == ']') {
+        if (p == kEnd || *p == ']') {
             break;
         }
 
@@ -301,7 +301,7 @@ void RdmSensorsParams::Set() {
 }
 
 void RdmSensorsParams::Dump() {
-    if constexpr (kDebugRdmSensorEnabled) {
+    if constexpr (rdm::sensor::kDebugEnabled) {
         printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::RdmSensorsParamsConst::kFileName);
 
         for (uint32_t i = 0; i < store_rdmsensors.devices; i++) {

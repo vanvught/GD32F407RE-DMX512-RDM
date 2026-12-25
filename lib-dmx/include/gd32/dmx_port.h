@@ -23,8 +23,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef GD32_DMX_PORT_H_
-#define GD32_DMX_PORT_H_
+#ifndef LIB_DMX_INCLUDE_GD32_DMX_PORT_H_
+#define LIB_DMX_INCLUDE_GD32_DMX_PORT_H_
 
 #include <cstdint>
 
@@ -45,4 +45,4 @@ struct Info {
 };
 } // namespace dmx::port
 
-#endif // GD32_DMX_PORT_H_
+#endif // LIB_DMX_INCLUDE_GD32_DMX_PORT_H_

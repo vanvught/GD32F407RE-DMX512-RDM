@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_H_
-#define SPI_H_
+#ifndef LIB_GD32_INCLUDE_SPI_H_
+#define LIB_GD32_INCLUDE_SPI_H_
 
 #if defined(CONFIG_SPI_OPTIMIZE_O2) || defined(CONFIG_SPI_OPTIMIZE_O3)
 #pragma GCC push_options
@@ -128,4 +128,4 @@ class Spi {
 #pragma GCC pop_options
 #endif // defined(CONFIG_SPI_OPTIMIZE_O2) || defined(CONFIG_SPI_OPTIMIZE_O3)
 
-#endif // SPI_H_
+#endif // LIB_GD32_INCLUDE_SPI_H_

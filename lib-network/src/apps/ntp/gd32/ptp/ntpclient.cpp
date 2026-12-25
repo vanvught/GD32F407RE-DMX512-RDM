@@ -75,7 +75,7 @@ T4 - local receive timestamp of the previous response (t4)
 #include "apps/ntpclient.h"
 #include "gd32_ptp.h"
 #include "softwaretimers.h"
-#include "apps/ntpclient_debug.h"
+#include "../../../debug.h"
 
 namespace net::globals::ptp {
 extern uint32_t timestamp[2];
@@ -110,9 +110,7 @@ struct NtpClient {
         ntp::TimeStamp sent_b;
         int32_t x; // interleave switch
         uint32_t missed_responses;
-#ifdef DEBUG_PTP_NTP_CLIENT
         ntp::Modes mode;
-#endif // DEBUG_PTP_NTP_CLIENT
     } state;
 };
 
@@ -121,34 +119,34 @@ static uint16_t s_id;
 static constexpr uint16_t kRequestSize = sizeof s_ntp_client.request;
 
 static void Print([[maybe_unused]] const char* text, [[maybe_unused]] const struct ntp::TimeStamp* timestamp) {
-#ifdef DEBUG_PTP_NTP_CLIENT
-    const auto kSeconds = static_cast<time_t>(timestamp->seconds - ntp::kJan1970);
-    const auto* local_time = localtime(&kSeconds);
-    printf("%s %02d:%02d:%02d.%06d %04d [%u][0x%.8x]\n", text, static_cast<int>(local_time->tm_hour), static_cast<int>(local_time->tm_min), static_cast<int>(local_time->tm_sec), static_cast<int>(USEC(timestamp->fraction)),
-           local_time->tm_year + 1900, static_cast<int>(timestamp->seconds), static_cast<unsigned>(timestamp->fraction));
-#endif // DEBUG_PTP_NTP_CLIENT
+    if constexpr (network::apps::ntpclient::kDebugEnabled) {
+        const auto kSeconds = static_cast<time_t>(timestamp->seconds - ntp::kJan1970);
+        const auto* local_time = localtime(&kSeconds);
+        printf("%s %02d:%02d:%02d.%06d %04d [%u][0x%.8x]\n", text, static_cast<int>(local_time->tm_hour), static_cast<int>(local_time->tm_min), static_cast<int>(local_time->tm_sec), static_cast<int>(USEC(timestamp->fraction)),
+               local_time->tm_year + 1900, static_cast<int>(timestamp->seconds), static_cast<unsigned>(timestamp->fraction));
+    }
 }
 
 static void Process();
 
 static void Input(const uint8_t* buffer, uint32_t size, uint32_t from_ip, [[maybe_unused]] uint16_t from_port) {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     // Invalid packet size
     if (__builtin_expect((size != sizeof(struct ntp::Packet)), 1)) {
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
     // Not for us
     if (__builtin_expect((from_ip != s_ntp_client.server_ip), 0)) {
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
     // Ignore duplicates
     if (s_ntp_client.state.missed_responses == 0) {
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
@@ -156,7 +154,7 @@ static void Input(const uint8_t* buffer, uint32_t size, uint32_t from_ip, [[mayb
 
     Process();
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 static void Send();
@@ -241,15 +239,15 @@ static void Send() {
 
     network::udp::SendWithTimestamp(s_ntp_client.handle, reinterpret_cast<const uint8_t*>(&s_ntp_client.request), kRequestSize, s_ntp_client.server_ip, network::iana::Ports::kPortNtp);
 
-#ifdef DEBUG_PTP_NTP_CLIENT
-    printf("Request:  org=%.8x%.8x rx=%.8x%.8x tx=%.8x%.8x\n",
-           static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.origin_timestamp_s)),    // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.origin_timestamp_f)),    // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.receive_timestamp_s)),   // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.receive_timestamp_f)),   // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.transmit_timestamp_s)),  // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.transmit_timestamp_f))); // NOLINT
-#endif // DEBUG_PTP_NTP_CLIENT
+    if constexpr (network::apps::ntpclient::kDebugEnabled) {
+        printf("Request:  org=%.8x%.8x rx=%.8x%.8x tx=%.8x%.8x\n",
+               static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.origin_timestamp_s)),    // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.origin_timestamp_f)),    // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.receive_timestamp_s)),   // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.receive_timestamp_f)),   // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.transmit_timestamp_s)),  // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(s_ntp_client.request.transmit_timestamp_f))); // NOLINT
+    }
 
     if (s_ntp_client.state.x > 0) {
         s_ntp_client.state.sent_a.seconds = net::globals::ptp::timestamp[1] + ntp::kJan1970;
@@ -324,51 +322,51 @@ static void UpdatePtpTime() {
     network::apps::ntpclient::ptp::systime::TimeUpdated(ptp_get);
 #endif // CONFIG_NTP_CLIENT_DISABLE_TIMEUPDATE
 
-#ifdef DEBUG_PTP_NTP_CLIENT
-    /**
-     * Network delay calculation
-     */
-    gd32::ptp::time_t diff1;
-    gd32::ptp::time_t diff2;
+    if constexpr (network::apps::ntpclient::kDebugEnabled) {
+        /**
+         * Network delay calculation
+         */
+        gd32::ptp::time_t diff1;
+        gd32::ptp::time_t diff2;
 
-    if (s_ntp_client.state.mode == ntp::Modes::kBasic) {
-        Difference(s_ntp_client.t1, s_ntp_client.t4, diff1.tv_sec, diff1.tv_nsec);
-        Difference(s_ntp_client.t2, s_ntp_client.t3, diff2.tv_sec, diff2.tv_nsec);
-    } else {
-        ntp::TimeStamp start;
-        start.seconds = __builtin_bswap32(s_ntp_client.request.transmit_timestamp_s);
-        start.fraction = __builtin_bswap32(s_ntp_client.request.transmit_timestamp_f);
-        ntp::TimeStamp stop;
-        stop.seconds = __builtin_bswap32(s_ntp_client.request.receive_timestamp_s);
-        stop.fraction = __builtin_bswap32(s_ntp_client.request.receive_timestamp_f);
-        Difference(start, stop, diff1.tv_sec, diff1.tv_nsec);
+        if (s_ntp_client.state.mode == ntp::Modes::kBasic) {
+            Difference(s_ntp_client.t1, s_ntp_client.t4, diff1.tv_sec, diff1.tv_nsec);
+            Difference(s_ntp_client.t2, s_ntp_client.t3, diff2.tv_sec, diff2.tv_nsec);
+        } else {
+            ntp::TimeStamp start;
+            start.seconds = __builtin_bswap32(s_ntp_client.request.transmit_timestamp_s);
+            start.fraction = __builtin_bswap32(s_ntp_client.request.transmit_timestamp_f);
+            ntp::TimeStamp stop;
+            stop.seconds = __builtin_bswap32(s_ntp_client.request.receive_timestamp_s);
+            stop.fraction = __builtin_bswap32(s_ntp_client.request.receive_timestamp_f);
+            Difference(start, stop, diff1.tv_sec, diff1.tv_nsec);
 
-        const auto* const kReply = s_ntp_client.reply;
-        start.seconds = __builtin_bswap32(s_ntp_client.request.origin_timestamp_s);
-        start.fraction = __builtin_bswap32(s_ntp_client.request.origin_timestamp_f);
-        stop.seconds = __builtin_bswap32(kReply->transmit_timestamp_s);
-        stop.fraction = __builtin_bswap32(kReply->transmit_timestamp_f);
-        Difference(start, stop, diff2.tv_sec, diff2.tv_nsec);
+            const auto* const kReply = s_ntp_client.reply;
+            start.seconds = __builtin_bswap32(s_ntp_client.request.origin_timestamp_s);
+            start.fraction = __builtin_bswap32(s_ntp_client.request.origin_timestamp_f);
+            stop.seconds = __builtin_bswap32(kReply->transmit_timestamp_s);
+            stop.fraction = __builtin_bswap32(kReply->transmit_timestamp_f);
+            Difference(start, stop, diff2.tv_sec, diff2.tv_nsec);
+        }
+
+        gd32::ptp::time_t ptp_delay;
+        gd32::SubTime(&ptp_delay, &diff1, &diff2);
+
+        char sign = '+';
+
+        if (ptp_offset.tv_sec < 0) {
+            ptp_offset.tv_sec = -ptp_offset.tv_sec;
+            sign = '-';
+        }
+
+        if (ptp_offset.tv_nsec < 0) {
+            ptp_offset.tv_nsec = -ptp_offset.tv_nsec;
+            sign = '-';
+        }
+
+        printf(" %s : offset=%c%d.%09d delay=%d.%09d\n", s_ntp_client.state.mode == ntp::Modes::kBasic ? "Basic" : "Interleaved", sign, static_cast<int>(ptp_offset.tv_sec), static_cast<int>(ptp_offset.tv_nsec),
+               static_cast<int>(ptp_delay.tv_sec), static_cast<int>(ptp_delay.tv_nsec));
     }
-
-    gd32::ptp::time_t ptp_delay;
-    gd32::SubTime(&ptp_delay, &diff1, &diff2);
-
-    char sign = '+';
-
-    if (ptp_offset.tv_sec < 0) {
-        ptp_offset.tv_sec = -ptp_offset.tv_sec;
-        sign = '-';
-    }
-
-    if (ptp_offset.tv_nsec < 0) {
-        ptp_offset.tv_nsec = -ptp_offset.tv_nsec;
-        sign = '-';
-    }
-
-    printf(" %s : offset=%c%d.%09d delay=%d.%09d\n", s_ntp_client.state.mode == ntp::Modes::kBasic ? "Basic" : "Interleaved", sign, static_cast<int>(ptp_offset.tv_sec), static_cast<int>(ptp_offset.tv_nsec),
-           static_cast<int>(ptp_delay.tv_sec), static_cast<int>(ptp_delay.tv_nsec));
-#endif // DEBUG_PTP_NTP_CLIENT
 }
 
 /**
@@ -385,15 +383,15 @@ static void UpdatePtpTime() {
 
 static void Process() {
     const auto* const kReply = s_ntp_client.reply;
-#ifdef DEBUG_PTP_NTP_CLIENT
-    printf("Response: org=%.8x%.8x rx=%.8x%.8x tx=%.8x%.8x\n",
-           static_cast<unsigned>(__builtin_bswap32(kReply->origin_timestamp_s)),    // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(kReply->origin_timestamp_f)),    // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(kReply->receive_timestamp_s)),   // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(kReply->receive_timestamp_f)),   // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(kReply->transmit_timestamp_s)),  // NOLINT
-           static_cast<unsigned>(__builtin_bswap32(kReply->transmit_timestamp_f))); // NOLINT
-#endif // DEBUG_PTP_NTP_CLIENT
+    if constexpr (network::apps::ntpclient::kDebugEnabled) {
+        printf("Response: org=%.8x%.8x rx=%.8x%.8x tx=%.8x%.8x\n",
+               static_cast<unsigned>(__builtin_bswap32(kReply->origin_timestamp_s)),    // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(kReply->origin_timestamp_f)),    // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(kReply->receive_timestamp_s)),   // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(kReply->receive_timestamp_f)),   // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(kReply->transmit_timestamp_s)),  // NOLINT
+               static_cast<unsigned>(__builtin_bswap32(kReply->transmit_timestamp_f))); // NOLINT
+    } // DEBUG_PTP_NTP_CLIENT
     // If the origin timestamp is equal to the transmit timestamp, the response is in the basic mode.
     if ((kReply->origin_timestamp_s == s_ntp_client.request.transmit_timestamp_s) && (kReply->origin_timestamp_f == s_ntp_client.request.transmit_timestamp_f)) {
         if (s_ntp_client.state.x < 0) {
@@ -406,9 +404,9 @@ static void Process() {
 
         s_ntp_client.t4.seconds = net::globals::ptp::timestamp[1] + ntp::kJan1970;
         s_ntp_client.t4.fraction = NTPFRAC(gd32::PtpSubsecond2Nanosecond(net::globals::ptp::timestamp[0]));
-#ifdef DEBUG_PTP_NTP_CLIENT
-        s_ntp_client.state.mode = ntp::Modes::kBasic;
-#endif // DEBUG_PTP_NTP_CLIENT
+        if constexpr (network::apps::ntpclient::kDebugEnabled) {
+            s_ntp_client.state.mode = ntp::Modes::kBasic;
+        }
     } else
         // If the origin timestamp is equal to the receive timestamp, the response is in the interleaved mode.
         if ((kReply->origin_timestamp_s == s_ntp_client.request.receive_timestamp_s) && (kReply->origin_timestamp_f == s_ntp_client.request.receive_timestamp_f)) {
@@ -422,11 +420,11 @@ static void Process() {
 
             s_ntp_client.t4.seconds = s_ntp_client.state.previous_receive.seconds;
             s_ntp_client.t4.fraction = s_ntp_client.state.previous_receive.fraction;
-#ifdef DEBUG_PTP_NTP_CLIENT
-            s_ntp_client.state.mode = ntp::Modes::kInterleaved;
-#endif // DEBUG_PTP_NTP_CLIENT
+            if constexpr (network::apps::ntpclient::kDebugEnabled) {
+                s_ntp_client.state.mode = ntp::Modes::kInterleaved;
+            }
         } else {
-            NTP_CLIENT_DEBUG_PUTS("INVALID RESPONSE");
+            NTPCLIENT_DEBUG_PUTS("INVALID RESPONSE");
             return;
         }
 
@@ -459,7 +457,7 @@ namespace {}
 #pragma GCC optimize("Os")
 
 void Init() {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     memset(&s_ntp_client, 0, sizeof(struct NtpClient));
 
@@ -489,20 +487,20 @@ void Init() {
     gettimeofday(&time_val, nullptr);
     srand(static_cast<unsigned int>(time_val.tv_sec ^ time_val.tv_usec));
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 void Start() {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     if (s_ntp_client.status == ntp::Status::kDisabled) {
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
     if (s_ntp_client.server_ip == 0) {
         SetStatus(ntp::Status::kStopped);
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
@@ -517,11 +515,11 @@ void Start() {
 
     Send();
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 void Stop(bool do_disable) {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     if (do_disable) {
         SetStatus(ntp::Status::kDisabled);
@@ -545,23 +543,23 @@ void Stop(bool do_disable) {
         SetStatus(ntp::Status::kStopped);
     }
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 void SetServerIp(uint32_t server_ip) {
-    NTP_CLIENT_DEBUG_ENTRY();
+    NTPCLIENT_DEBUG_ENTRY();
 
     s_ntp_client.server_ip = server_ip;
 
     if (s_ntp_client.status == ntp::Status::kDisabled) {
-        NTP_CLIENT_DEBUG_EXIT();
+        NTPCLIENT_DEBUG_EXIT();
         return;
     }
 
     Stop(false);
     Start();
 
-    NTP_CLIENT_DEBUG_EXIT();
+    NTPCLIENT_DEBUG_EXIT();
 }
 
 uint32_t GetServerIp() {

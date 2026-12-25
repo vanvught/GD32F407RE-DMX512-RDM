@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_H_
-#define NETWORK_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_H_
 
 #if defined(__linux__) || defined(__APPLE__)
 #ifdef CONFIG_NETWORK_USE_MINIMUM
@@ -42,4 +42,4 @@
 #endif // ESP8266
 #endif // defined(__linux__) || defined(__APPLE__)
 
-#endif // NETWORK_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_H_

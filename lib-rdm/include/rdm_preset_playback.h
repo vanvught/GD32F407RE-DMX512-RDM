@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_PRESET_PLAYBACK_H_
-#define RDM_PRESET_PLAYBACK_H_
+#ifndef LIB_RDM_INCLUDE_RDM_PRESET_PLAYBACK_H_
+#define LIB_RDM_INCLUDE_RDM_PRESET_PLAYBACK_H_
 
 #include <cstdint>
 
@@ -36,4 +36,4 @@ void Get(uint16_t& mode, uint8_t& level);
 bool Set(uint16_t mode, uint8_t level);
 } // namespace rdm::preset_playback
 
-#endif // RDM_PRESET_PLAYBACK_H_
+#endif // LIB_RDM_INCLUDE_RDM_PRESET_PLAYBACK_H_

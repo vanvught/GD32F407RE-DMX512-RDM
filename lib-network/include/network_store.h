@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_STORE_H_
-#define NETWORK_STORE_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_STORE_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_STORE_H_
 
 #include <cstdint>
 
@@ -36,4 +36,4 @@ void SaveHostname(const char* hostname, uint32_t length);
 void SaveDhcp(bool is_dhcp_used);
 } // namespace network::store
 
-#endif // NETWORK_STORE_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_STORE_H_

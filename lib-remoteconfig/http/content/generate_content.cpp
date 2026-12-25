@@ -24,7 +24,7 @@
  */
 
 #undef NDEBUG
-#if !defined(USE_GZIP)
+#ifndef USE_GZIP
 #define USE_GZIP
 #endif // USE_GZIP
 

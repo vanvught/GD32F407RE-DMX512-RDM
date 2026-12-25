@@ -31,12 +31,12 @@
 #include <cstdint>
 #include <bit>
 
-#include "../src/core/network_private.h"
-#include "../src/core/network_memcpy.h"
+#include "../../src/core/private.h"
+#include "../../src/core/memcpy.h"
 #include "core/ip4/arp.h"
 #include "core/protocol/ieee.h"
 #include "core/protocol/ethernet.h"
-#include "iface_debug.h"
+#include "debug.h"
 
 namespace network {
 namespace igmp {

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_SPI_H_
-#define GD32_SPI_H_
+#ifndef LIB_GD32_INCLUDE_GD32_SPI_H_
+#define LIB_GD32_INCLUDE_GD32_SPI_H_
 
 #include <gd32.h>
 
@@ -83,4 +83,4 @@ void Gd32BitbangSpiWritenb(const char* tx_buffer, uint32_t length);
 void Gd32BitbangSpiWrite(uint16_t data);
 void Gd32BitbangSpiTransfernb(const char* tx_buffer, char* rx_buffer, uint32_t length);
 
-#endif // GD32_SPI_H_
+#endif // LIB_GD32_INCLUDE_GD32_SPI_H_

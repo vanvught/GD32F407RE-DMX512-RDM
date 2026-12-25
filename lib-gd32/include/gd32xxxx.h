@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32FXXX_H_
-#define GD32FXXX_H_
+#ifndef LIB_GD32_INCLUDE_GD32XXXX_H_
+#define LIB_GD32_INCLUDE_GD32XXXX_H_
 
 #if defined(GD32F10X_HD) || defined(GD32F10X_CL)
 #include "gd32f10x.h" // IWYU pragma: keep
@@ -41,4 +41,4 @@
 #error MCU is not supported
 #endif // defined(GD32F10X_HD) || defined(GD32F10X_CL)
 
-#endif // GD32FXXX_H_
+#endif // LIB_GD32_INCLUDE_GD32XXXX_H_

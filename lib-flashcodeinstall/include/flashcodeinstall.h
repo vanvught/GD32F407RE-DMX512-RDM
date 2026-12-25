@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef FLASHCODEINSTALL_H_
-#define FLASHCODEINSTALL_H_
+#ifndef LIB_FLASHCODEINSTALL_INCLUDE_FLASHCODEINSTALL_H_
+#define LIB_FLASHCODEINSTALL_INCLUDE_FLASHCODEINSTALL_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -50,7 +50,7 @@
 #define FLASHCODE_INSTALL_DEBUG_PUTS(...) \
     do {                                  \
     } while (false)
-#endif
+#endif // DEBUG_FLASHCODE_INSTALL
 
 class FlashCodeInstall : FlashCode {
     enum class ChunkState { kStart, kWrite };
@@ -90,4 +90,4 @@ class FlashCodeInstall : FlashCode {
     inline static FlashCodeInstall* s_this;
 };
 
-#endif // FLASHCODEINSTALL_H_
+#endif // LIB_FLASHCODEINSTALL_INCLUDE_FLASHCODEINSTALL_H_

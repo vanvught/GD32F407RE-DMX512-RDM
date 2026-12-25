@@ -36,35 +36,15 @@
 #include <cassert>
 
 #include "net_config.h"
-#include "../src/core/network_memcpy.h"
-#include "../src/core/network_private.h"
+#include "../memcpy.h"
+#include "../private.h"
 #include "core/netif.h"
 #include "core/ip4/igmp.h"
 #include "core/protocol/ieee.h"
 #include "core/protocol/igmp.h"
 #include "softwaretimers.h" // IWYU pragma: keep
 #include "common/utils/utils_print.h"
-
-#ifdef DEBUG_NETWORK_IGMP
-#include "firmware/debug/debug_debug.h"
-#define IGMP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define IGMP_DEBUG_EXIT() DEBUG_EXIT()
-#define IGMP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define IGMP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define IGMP_DEBUG_ENTRY() \
-    do {                   \
-    } while (false)
-#define IGMP_DEBUG_EXIT() \
-    do {                  \
-    } while (false)
-#define IGMP_DEBUG_PRINTF(...) \
-    do {                       \
-    } while (false)
-#define IGMP_DEBUG_PUTS(...) \
-    do {                     \
-    } while (false)
-#endif // DEBUG_NETWORK_IGMP
+#include "debug.h"
 
 /*
  * https://www.rfc-editor.org/rfc/rfc2236.html
@@ -116,7 +96,7 @@ static void SendReport(uint32_t group_address) {
     s_report.ip4.chksum = 0;
 #ifndef CHECKSUM_BY_HARDWARE
     s_report.ip4.chksum = Chksum(reinterpret_cast<void*>(&s_report.ip4), 24); // TODO(avv)
-#endif                                                                        // CHECKSUM_BY_HARDWARE
+#endif // CHECKSUM_BY_HARDWARE
     // IGMP
     std::memcpy(s_report.igmp.report.igmp.group_address, multicast_ip.u8, network::ip4::kAddressLength);
     s_report.igmp.report.igmp.checksum = 0;
@@ -241,7 +221,7 @@ static void SendLeave(uint32_t group_address) {
     s_leave.ip4.chksum = 0;
 #ifndef CHECKSUM_BY_HARDWARE
     s_leave.ip4.chksum = Chksum(reinterpret_cast<void*>(&s_leave.ip4), 24); // TODO(avv):
-#endif                                                                      // CHECKSUM_BY_HARDWARE
+#endif // CHECKSUM_BY_HARDWARE
     network::MemcpyIp(s_leave.ip4.src, netif::global::netif_default.ip.addr);
     // IGMP
     network::MemcpyIp(s_leave.igmp.report.igmp.group_address, group_address);

@@ -29,7 +29,7 @@
 #include <cassert>
 #include <new>
 
-#include "httpd/httpd_debug.h"
+#include "debug.h"
 #include "httpd/httpd.h"
 #include "network_tcp.h"
 #include "apps/mdns.h"

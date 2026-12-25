@@ -32,7 +32,7 @@
 #include "configstore.h"
 #include "configurationstore.h"
 #include "common/utils/utils_flags.h"
-#include "osc_debug.h"
+#include "../../debug.h"
 
 using common::store::osc::server::Flags;
 
@@ -137,7 +137,7 @@ void OscServerParams::Set() {
 }
 
 void OscServerParams::Dump() {
-    if constexpr (kDebugOscServerEnabled) {
+    if constexpr (osc::server::kDebugEnabled) {
         printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::OscServerParamsConst::kFileName);
         printf(" %s=%u\n", OscParamsConst::kIncomingPort.name, static_cast<unsigned>(store_oscserver.incoming_port));
         printf(" %s=%u\n", OscParamsConst::kOutgoingPort.name, static_cast<unsigned>(store_oscserver.outgoing_port));

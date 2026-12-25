@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_DMX_ASSERT_H_
-#define GD32_DMX_ASSERT_H_
+#ifndef LIB_DMX_INCLUDE_GD32_DMX_ASSERT_H_
+#define LIB_DMX_INCLUDE_GD32_DMX_ASSERT_H_
 
 #include <cassert> // IWYU pragma: keep
 
@@ -78,4 +78,4 @@
     } while (0)
 #endif // NDEBUG
 
-#endif // GD32_DMX_ASSERT_H_
+#endif // LIB_DMX_INCLUDE_GD32_DMX_ASSERT_H_

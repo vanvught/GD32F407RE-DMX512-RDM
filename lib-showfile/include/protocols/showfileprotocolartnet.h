@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef PROTOCOLS_SHOWFILEPROTOCOLARTNET_H_
-#define PROTOCOLS_SHOWFILEPROTOCOLARTNET_H_
+#ifndef LIB_SHOWFILE_INCLUDE_PROTOCOLS_SHOWFILEPROTOCOLARTNET_H_
+#define LIB_SHOWFILE_INCLUDE_PROTOCOLS_SHOWFILEPROTOCOLARTNET_H_
 
 #include <cstdint>
 
@@ -70,9 +70,9 @@ class ShowFileProtocol {
     void DmxBlackout() { controller_.HandleBlackout(); }
 
     void DmxMaster([[maybe_unused]] uint32_t master) {
-#if defined(CONFIG_ARTNET_CONTROLLER_ENABLE_MASTER)
+#ifdef CONFIG_ARTNET_CONTROLLER_ENABLE_MASTER
         controller_.SetMaster(master);
-#endif
+#endif // CONFIG_ARTNET_CONTROLLER_ENABLE_MASTER
     }
 
     void DoRunCleanupProcess(bool run) { controller_.SetRunTableCleanup(run); }
@@ -87,4 +87,4 @@ class ShowFileProtocol {
     ArtNetController controller_;
 };
 
-#endif // PROTOCOLS_SHOWFILEPROTOCOLARTNET_H_
+#endif // LIB_SHOWFILE_INCLUDE_PROTOCOLS_SHOWFILEPROTOCOLARTNET_H_

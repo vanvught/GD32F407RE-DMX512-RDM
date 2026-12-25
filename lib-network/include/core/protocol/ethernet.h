@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_ETHERNET_H_
-#define CORE_PROTOCOL_ETHERNET_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ETHERNET_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ETHERNET_H_
 
 #include <stdint.h>
 
@@ -43,4 +43,4 @@ struct Header {
 } __attribute__((packed));
 } // namespace network::ethernet
 
-#endif // CORE_PROTOCOL_ETHERNET_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_ETHERNET_H_

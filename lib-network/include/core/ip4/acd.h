@@ -26,14 +26,14 @@
  * https://savannah.nongnu.org/projects/lwip/
  */
 
-#ifndef CORE_IP4_ACD_H_
-#define CORE_IP4_ACD_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_IP4_ACD_H_
+#define LIB_NETWORK_INCLUDE_CORE_IP4_ACD_H_
 
 #include <cstdint>
 
 #include "core/protocol/arp.h"
 #include "core/protocol/acd.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 
 // https://datatracker.ietf.org/doc/html/rfc5227.html
 // IPv4 Address Conflict Detection
@@ -63,4 +63,4 @@ void NetworkChangedLinkDown();
 void NetifIpAddrChanged(ip4_addr_t old_address, ip4_addr_t new_address);
 } // namespace network::acd
 
-#endif // CORE_IP4_ACD_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_IP4_ACD_H_

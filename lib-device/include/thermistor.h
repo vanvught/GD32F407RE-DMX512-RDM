@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef THERMISTOR_H_
-#define THERMISTOR_H_
+#ifndef LIB_DEVICE_INCLUDE_THERMISTOR_H_
+#define LIB_DEVICE_INCLUDE_THERMISTOR_H_
 
 #include <cstdint>
 #include <cmath>
@@ -51,4 +51,4 @@ inline float Temperature(uint32_t resistor) {
 }
 } // namespace sensor::thermistor
 
-#endif // THERMISTOR_H_
+#endif // LIB_DEVICE_INCLUDE_THERMISTOR_H_

@@ -1,5 +1,5 @@
 /**
- * NetworkInit.cpp
+ * @file network.cpp
  *
  */
 /* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -28,10 +28,11 @@
 #include "emac/emac.h"
 #include "emac/emac_phy.h"
 #include "emac/network.h"
-#include "../src/core/network_private.h"
+#include "../src/core/private.h"
 #include "core/ip4/dhcp.h"
 #include "core/ip4/arp.h"
 #include "core/netif.h"
+#include "../debug.h"
 #if defined(CONFIG_NET_ENABLE_NTP_CLIENT) || defined(CONFIG_NET_ENABLE_PTP_NTP_CLIENT)
 #include "apps/ntpclient.h"
 #endif // defined(CONFIG_NET_ENABLE_NTP_CLIENT) || defined(CONFIG_NET_ENABLE_PTP_NTP_CLIENT)
@@ -44,27 +45,6 @@
 #include "apps/mdns.h"
 #include "network_store.h"
 #include "configurationstore.h"
-#include "firmware/debug/debug_debug.h"
-
-#ifdef DEBUG_NETWORK
-#define NETWORK_DEBUG_ENTRY() DEBUG_ENTRY()
-#define NETWORK_DEBUG_EXIT() DEBUG_EXIT()
-#define NETWORK_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define NETWORK_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define NETWORK_DEBUG_ENTRY() \
-    do {                      \
-    } while (false)
-#define NETWORK_DEBUG_EXIT() \
-    do {                     \
-    } while (false)
-#define NETWORK_DEBUG_PRINTF(...) \
-    do {                          \
-    } while (false)
-#define NETWORK_DEBUG_PUTS(...) \
-    do {                        \
-    } while (false)
-#endif // DEBUG_NETWORK
 
 #ifndef PHY_ADDRESS
 #define PHY_ADDRESS 1

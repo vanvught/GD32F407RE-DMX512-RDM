@@ -28,7 +28,6 @@
 #endif // defined(CONFIG_NET_ENABLE_NTP_CLIENT) || defined(CONFIG_NET_ENABLE_PTP_NTP_CLIENT)
 
 #include <cstdio>
-#include <cstdint>
 #include <cstring>
 #include <netinet/in.h>
 #include <arpa/inet.h>
@@ -36,17 +35,18 @@
 
 #include "network_config.h"
 #include "network_iface.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 #include "configstore.h"
 #include "json/networkparams.h"
 #include "json/networkparamsconst.h"
 #include "json/json_parser.h"
-#include "ip4/ip4_helpers.h"
+#include "ip4/helpers.h"
 #ifdef HAVE_NTP_CLIENT
 #include "apps/ntpclient.h"
 #endif // HAVE_NTP_CLIENT
 #include "common/utils/utils_flags.h"
 #include "common/utils/utils_string.h"
+#include "../debug.h"
 
 using common::store::network::Flags;
 
@@ -85,12 +85,10 @@ void NetworkParams::SetNtpServer(std::string_view value) {
 }
 
 void NetworkParams::Store(std::string_view buffer) {
-    ParseJsonWithTable(buffer,kNetworkKeys);
+    ParseJsonWithTable(buffer, kNetworkKeys);
     ConfigStore::Instance().Store(&store_network, &ConfigurationStore::network);
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 }
 
 void NetworkParams::Set() {
@@ -118,23 +116,23 @@ void NetworkParams::Set() {
     network::apps::ntpclient::ptp::SetServerIp(store_network.ntp_server_ip);
 #endif // CONFIG_NET_ENABLE_PTP_NTP_CLIENT
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 }
 
 void NetworkParams::Dump() {
-    const auto kUseStaticIp = common::IsFlagSet(store_network.flags, Flags::Flag::kUseStaticIp);
+    if constexpr (network::kDebugEnabled) {
+        const auto kUseStaticIp = common::IsFlagSet(store_network.flags, Flags::Flag::kUseStaticIp);
 
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::NetworkParamsConst::kFileName);
-    printf(" %s=%u [%s]\n", json::NetworkParamsConst::kUseStaticIp.name, static_cast<unsigned int>(kUseStaticIp), kUseStaticIp ? "Yes" : "No");
-    printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kIpAddress.name, IP2STR(store_network.local_ip));
-    printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kNetMask.name, IP2STR(store_network.netmask));
-    printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kDefaultGateway.name, IP2STR(store_network.gateway_ip));
-    printf(" %s=%s\n", json::NetworkParamsConst::kHostname.name, store_network.host_name);
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::NetworkParamsConst::kFileName);
+        printf(" %s=%u [%s]\n", json::NetworkParamsConst::kUseStaticIp.name, static_cast<unsigned int>(kUseStaticIp), kUseStaticIp ? "Yes" : "No");
+        printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kIpAddress.name, IP2STR(store_network.local_ip));
+        printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kNetMask.name, IP2STR(store_network.netmask));
+        printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kDefaultGateway.name, IP2STR(store_network.gateway_ip));
+        printf(" %s=%s\n", json::NetworkParamsConst::kHostname.name, store_network.host_name);
 #ifdef HAVE_NTP_CLIENT
-    printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kNtpServer.name, IP2STR(store_network.ntp_server_ip));
+        printf(" %s=" IPSTR "\n", json::NetworkParamsConst::kNtpServer.name, IP2STR(store_network.ntp_server_ip));
 #endif // HAVE_NTP_CLIENT
+    }
 }
 
 } // namespace json

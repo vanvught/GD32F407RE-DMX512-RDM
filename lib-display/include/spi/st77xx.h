@@ -23,14 +23,13 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_ST77XX_H_
-#define SPI_ST77XX_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_ST77XX_H_
+#define LIB_DISPLAY_INCLUDE_SPI_ST77XX_H_
 
 #include <cstdint>
 
 #include "spi/paint.h"
 #include "gpio.h"
-#include "display_debug.h"
 
 namespace st77xx {
 namespace cmd {
@@ -96,10 +95,7 @@ inline constexpr uint16_t kYellow = 0xFFE0;
 
 class ST77XX : public Paint {
    public:
-    explicit ST77XX(uint32_t cs) : Paint(cs) {
-        DISPLAY_DEBUG_ENTRY();
-        DISPLAY_DEBUG_EXIT();
-    }
+    explicit ST77XX(uint32_t cs) : Paint(cs) {}
 
     ~ST77XX() override = default;
 
@@ -135,4 +131,4 @@ class ST77XX : public Paint {
     uint32_t shift_y_{0};
 };
 
-#endif // SPI_ST77XX_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_ST77XX_H_

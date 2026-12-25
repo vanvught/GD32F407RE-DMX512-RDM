@@ -31,7 +31,7 @@
 #include "configurationstore.h"
 #include "dmxnode_nodetype.h"
 #include "dmxnode_outputtype.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 #include "json/json_helpers.h"
 #include "network_config.h"
 

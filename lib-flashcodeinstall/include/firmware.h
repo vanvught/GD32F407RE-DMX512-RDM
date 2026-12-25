@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef FIRMWARE_H_
-#define FIRMWARE_H_
+#ifndef LIB_FLASHCODEINSTALL_INCLUDE_FIRMWARE_H_
+#define LIB_FLASHCODEINSTALL_INCLUDE_FIRMWARE_H_
 
 #include <cstdint>
 
@@ -33,11 +33,11 @@ namespace firmware {
 inline constexpr char kFileName[] = "dummy.bin";
 #else
 #ifdef H3
-#if defined(ORANGE_PI)
+#ifdef ORANGE_PI
 inline constexpr char kFileName[] = "orangepi_zero.uImage.gz";
 #else
 inline constexpr char kFileName[] = "orangepi_one.uImage.gz";
-#endif
+#endif // ORANGE_PI
 #elifdef GD32
 #ifdef GD32F10X
 inline constexpr char kFileName[] = "gd32f107.bin";
@@ -49,9 +49,9 @@ inline constexpr char kFileName[] = "gd32f4xx.bin";
 inline constexpr char kFileName[] = "gd32h7xx.bin";
 #else
 #error FAMILY is not defined
-#endif
-#endif
-#endif
+#endif // GD32F10X
+#endif // H3
+#endif // defined(__linux__) || defined(__APPLE__)
 
 inline constexpr uint32_t kFileNameLength = sizeof(kFileName) - 1U;
 
@@ -97,13 +97,13 @@ inline constexpr uint32_t kFileNameLength = sizeof(kFileName) - 1U;
 #define FIRMWARE_MAX_SIZE (300 * 1024) // 300K
 #else
 #error Board is not supported
-#endif
+#endif // BOARD_GD32F107RC
 #else
 #define IH_LOAD 0x40000000
 #define IH_EP 0x40000000
 #define OFFSET_UIMAGE 0x0
 #define FIRMWARE_MAX_SIZE 4096 // for dummy.bin
-#endif
+#endif // H3
 } // namespace firmware
 
-#endif // FIRMWARE_H_
+#endif // LIB_FLASHCODEINSTALL_INCLUDE_FIRMWARE_H_

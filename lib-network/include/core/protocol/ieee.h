@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_IEEE_H_
-#define CORE_PROTOCOL_IEEE_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IEEE_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IEEE_H_
 
 #include <cstdint>
 
@@ -36,4 +36,4 @@ struct Type {
 };
 } // namespace network::ethernet
 
-#endif // CORE_PROTOCOL_IEEE_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IEEE_H_

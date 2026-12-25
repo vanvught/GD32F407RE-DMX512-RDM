@@ -23,13 +23,13 @@
  * THE SOFTWARE.
  */
 
-#ifndef FORMATS_SHOWFILEFORMATOLA_H_
-#define FORMATS_SHOWFILEFORMATOLA_H_
+#ifndef LIB_SHOWFILE_INCLUDE_FORMATS_SHOWFILEFORMATOLA_H_
+#define LIB_SHOWFILE_INCLUDE_FORMATS_SHOWFILEFORMATOLA_H_
 
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC push_options
 #pragma GCC optimize("O2")
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #include <cstdio>
 #include <cassert>
@@ -100,7 +100,7 @@ class ShowFileFormat : ShowFileProtocol {
             fputs("OLA Show\n", m_pShowFile);
 #ifdef DEBUG_SHOWFILE
             perror("fputs");
-#endif
+#endif // DEBUG_SHOWFILE
             m_OlaState = OlaState::RECORD_FIRST;
         } else {
             m_OlaState = OlaState::IDLE;
@@ -138,7 +138,7 @@ class ShowFileFormat : ShowFileProtocol {
 #ifdef DEBUG_SHOWFILE
             perror("fputs");
             printf("[%s]", m_buffer);
-#endif
+#endif // DEBUG_SHOWFILE
         }
 
         m_nLastMillis = millis;
@@ -160,19 +160,19 @@ class ShowFileFormat : ShowFileProtocol {
 #ifdef DEBUG_SHOWFILE
         perror("fputs");
         printf("[%s]", m_buffer);
-#endif
+#endif // DEBUG_SHOWFILE
     }
 
     void BlackOut() {
-#if defined(CONFIG_SHOWFILE_ENABLE_MASTER)
+#ifdef CONFIG_SHOWFILE_ENABLE_MASTER
         ShowFileProtocol::DmxBlackout();
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_MASTER
     }
 
     void SetMaster([[maybe_unused]] const uint32_t nMaster) {
-#if defined(CONFIG_SHOWFILE_ENABLE_MASTER)
+#ifdef CONFIG_SHOWFILE_ENABLE_MASTER
         ShowFileProtocol::DmxMaster(nMaster);
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_MASTER
     }
 
     bool IsSyncDisabled() { return ShowFileProtocol::IsSyncDisabled(); }
@@ -293,6 +293,6 @@ class ShowFileFormat : ShowFileProtocol {
 
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC pop_options
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__)
 
-#endif /* FORMATS_SHOWFILEFORMATOLA_H_ */
+#endif // LIB_SHOWFILE_INCLUDE_FORMATS_SHOWFILEFORMATOLA_H_

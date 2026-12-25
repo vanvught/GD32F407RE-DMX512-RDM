@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#if defined(__clang__)
+#ifdef __clang__
 #pragma GCC diagnostic ignored "-Wunused-private-field"
 #endif // __clang__
 

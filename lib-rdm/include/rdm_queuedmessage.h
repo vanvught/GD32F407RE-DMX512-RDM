@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_QUEUEDMESSAGE_H_
-#define RDM_QUEUEDMESSAGE_H_
+#ifndef LIB_RDM_INCLUDE_RDM_QUEUEDMESSAGE_H_
+#define LIB_RDM_INCLUDE_RDM_QUEUEDMESSAGE_H_
 
 #include <cstdint>
 
@@ -58,4 +58,4 @@ class QueuedMessage {
     struct rdm::QueuedMessageData* queued_message_;
 };
 } // namespace rdm
-#endif // RDM_QUEUEDMESSAGE_H_
+#endif // LIB_RDM_INCLUDE_RDM_QUEUEDMESSAGE_H_

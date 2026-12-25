@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_DMX_INTERNAL_H_
-#define GD32_DMX_INTERNAL_H_
+#ifndef LIB_DMX_SRC_GD32_DMX_INTERNAL_H_
+#define LIB_DMX_SRC_GD32_DMX_INTERNAL_H_
 
 #include <cstdint>
 #include <cassert>
@@ -142,4 +142,4 @@ inline void Gd32GpioModeAf() {
 }
 #endif // defined(GD32F4XX) || defined(GD32H7XX)
 
-#endif // GD32_DMX_INTERNAL_H_
+#endif // LIB_DMX_SRC_GD32_DMX_INTERNAL_H_

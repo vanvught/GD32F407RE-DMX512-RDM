@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef EMAC_NETWORK_H_
-#define EMAC_NETWORK_H_
+#ifndef LIB_NETWORK_INCLUDE_EMAC_NETWORK_H_
+#define LIB_NETWORK_INCLUDE_EMAC_NETWORK_H_
 
 #if defined(NO_EMAC) || defined(ESP8266)
 #error This file should not be included
@@ -32,7 +32,7 @@
 
 #include <cstdint>
 
-#include "../src/core/network_private.h"
+#include "../src/core/private.h"
 #include "network_config.h" // IWYU pragma: keep
 #include "network_iface.h"
 #include "network_udp.h"  // IWYU pragma: keep
@@ -69,4 +69,4 @@ inline void Run() {
 }
 } // namespace network
 
-#endif // EMAC_NETWORK_H_
+#endif // LIB_NETWORK_INCLUDE_EMAC_NETWORK_H_

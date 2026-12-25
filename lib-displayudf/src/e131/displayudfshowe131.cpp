@@ -28,11 +28,11 @@
 #include "displayudf.h"
 #include "e131node.h"
 #include "dmxnode.h"
-#include "displayudf_debug.h"
+#include "../debug.h"
 #include "dmxnode_outputtype.h"
 
 void DisplayUdf::ShowE131Bridge() {
-#if defined(DMX_MAX_PORTS)
+#ifdef DMX_MAX_PORTS
     DISPLAYUDF_DEBUG_ENTRY();
     DISPLAYUDF_DEBUG_PRINTF("dmxnode::kDmxportOffset=%u", dmxnode::kDmxportOffset);
 

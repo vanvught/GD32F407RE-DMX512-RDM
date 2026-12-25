@@ -28,6 +28,7 @@
 #include <cstring>
 #include <cassert>
 
+#include "../debug.h"
 #include "i2c/ssd1311.h"
 
 // Co – Continuation bit
@@ -289,9 +290,9 @@ bool Ssd1311::CheckSSD1311() {
 
     const auto kIsEqual = (memcmp(&kDataSend[1], &data_receive[1], sizeof(kDataSend) - 1) == 0);
 
-#ifndef NDEBUG
-    printf("CheckSSD1311 kIsEqual=%d\n", kIsEqual);
-#endif // NDEBUG
+    if constexpr (display::kDebugEnabled) {
+        printf("CheckSSD1311 kIsEqual=%d\n", static_cast<int>(kIsEqual));
+    }
 
     return kIsEqual;
 }

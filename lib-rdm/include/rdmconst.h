@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMCONST_H_
-#define RDMCONST_H_
+#ifndef LIB_RDM_INCLUDE_RDMCONST_H_
+#define LIB_RDM_INCLUDE_RDMCONST_H_
 
 #include <cstdint>
 
@@ -108,4 +108,4 @@ struct State {
 #ifndef PACKED
 #define PACKED __attribute__((packed))
 #endif // PACKED
-#endif // RDMCONST_H_
+#endif // LIB_RDM_INCLUDE_RDMCONST_H_

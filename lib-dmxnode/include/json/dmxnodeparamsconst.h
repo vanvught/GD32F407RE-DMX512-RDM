@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_DMXNODEPARAMSCONST_H_
-#define JSON_DMXNODEPARAMSCONST_H_
+#ifndef LIB_DMXNODE_INCLUDE_JSON_DMXNODEPARAMSCONST_H_
+#define LIB_DMXNODE_INCLUDE_JSON_DMXNODEPARAMSCONST_H_
 
 #include "json/json_key.h"
 #include "dmxnode_outputtype.h"
@@ -162,4 +162,4 @@ struct DmxNodeParamsConst {
 };
 } // namespace json
 
-#endif // JSON_DMXNODEPARAMSCONST_H_
+#endif // LIB_DMXNODE_INCLUDE_JSON_DMXNODEPARAMSCONST_H_

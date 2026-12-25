@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_UDP_H_
-#define CORE_PROTOCOL_UDP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_UDP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_UDP_H_
 
 #include <cstdint>
 
@@ -58,4 +58,4 @@ inline constexpr uint32_t kIPv4UdpHeadersSize = (sizeof(struct network::ip4::Ip4
 inline constexpr uint32_t kUdpPacketHeadersSize = (sizeof(struct network::ethernet::Header) + kIPv4UdpHeadersSize); // ETH | IP | UDP
 } // namespace network::udp
 
-#endif // CORE_PROTOCOL_UDP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_UDP_H_

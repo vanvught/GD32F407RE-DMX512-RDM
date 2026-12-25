@@ -23,14 +23,13 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_ILI9341_H_
-#define SPI_ILI9341_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_ILI9341_H_
+#define LIB_DISPLAY_INCLUDE_SPI_ILI9341_H_
 
 #include <cstdint>
 #include <cassert>
 
 #include "spi/config/config_lcd.h"
-#include "display_debug.h"
 
 namespace ili9341 {
 namespace cmd {
@@ -89,8 +88,6 @@ inline constexpr uint16_t kYellow = 0xFFE0;
 class ILI9341 : public Paint {
    public:
     ILI9341(uint32_t nCS) : Paint(nCS) {
-        DISPLAY_DEBUG_ENTRY();
-
 #ifdef SPI_LCD_RST_GPIO
         HardwareReset();
 #endif // SPI_LCD_RST_GPIO
@@ -164,14 +161,9 @@ class ILI9341 : public Paint {
 
         WriteCommand(0x11); // Exit Sleep
         WriteCommand(0x29); // Display on
-
-        DISPLAY_DEBUG_EXIT();
     }
 
-    ~ILI9341() override {
-        DISPLAY_DEBUG_ENTRY();
-        DISPLAY_DEBUG_EXIT();
-    }
+    ~ILI9341() override {}
 
     void SetRotation(const uint32_t nRotation) {
         WriteCommand(ili9341::cmd::MADCTL);
@@ -236,4 +228,4 @@ class ILI9341 : public Paint {
     uint32_t shift_y_{0};
 };
 
-#endif // SPI_ILI9341_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_ILI9341_H_

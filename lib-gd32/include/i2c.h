@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef I2C_H_
-#define I2C_H_
+#ifndef LIB_GD32_INCLUDE_I2C_H_
+#define LIB_GD32_INCLUDE_I2C_H_
 
 #if defined(CONFIG_I2C_OPTIMIZE_O2) || defined(CONFIG_I2C_OPTIMIZE_O3)
 #pragma GCC push_options
@@ -233,4 +233,4 @@ class I2c {
 #pragma GCC pop_options
 #endif // defined(CONFIG_I2C_OPTIMIZE_O2) || defined(CONFIG_I2C_OPTIMIZE_O3)
 
-#endif // I2C_H_
+#endif // LIB_GD32_INCLUDE_I2C_H_

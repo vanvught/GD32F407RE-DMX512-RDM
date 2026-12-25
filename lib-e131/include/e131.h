@@ -23,13 +23,13 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131_H_
-#define E131_H_
+#ifndef LIB_E131_INCLUDE_E131_H_
+#define LIB_E131_INCLUDE_E131_H_
 
 #include <cstdint>
 
 #include "e117.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 
 #ifndef PACKED
 #define PACKED __attribute__((packed))
@@ -211,4 +211,4 @@ static_assert(DataLayerLength(513) == kDataLayerSize, "DataLayerLength(513) shou
 static_assert(DiscoveryLayerLength(512) == kDiscoveryLayerSize, "DiscoveryLayerLength(512) mismatch");
 } // namespace e131
 
-#endif // E131_H_
+#endif // LIB_E131_INCLUDE_E131_H_

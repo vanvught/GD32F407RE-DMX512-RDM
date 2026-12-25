@@ -39,7 +39,7 @@
 #endif // CONFIG_NET_APPS_NO_MDNS
 #include "network_store.h"
 #include "network_display.h"
-#include "iface_debug.h"
+#include "debug.h"
 
 namespace network::iface {
 static char s_hostname[kHostnameSize];

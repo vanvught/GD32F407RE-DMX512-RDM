@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_UDP_H_
-#define NETWORK_UDP_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_UDP_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_UDP_H_
 
 #include <cstdint>
 
@@ -38,4 +38,4 @@ void Send(int32_t, const uint8_t*, uint32_t, uint32_t, uint16_t);
 void SendWithTimestamp(int32_t, const uint8_t*, uint32_t, uint32_t, uint16_t);
 } // namespace network::udp
 
-#endif // NETWORK_UDP_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_UDP_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef HTTP_HTTP_H_
-#define HTTP_HTTP_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_HTTP_HTTP_H_
+#define LIB_REMOTECONFIG_INCLUDE_HTTP_HTTP_H_
 
 #include <algorithm>
 #include <array>
@@ -104,4 +104,4 @@ inline constexpr char kContentType[][26] = {
 };
 } // namespace http
 
-#endif // HTTP_HTTP_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_HTTP_HTTP_H_

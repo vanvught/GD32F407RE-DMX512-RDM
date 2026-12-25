@@ -36,42 +36,23 @@
 #include <cassert>
 
 #include "core/netif.h"
-#include "../src/core/network_memcpy.h"
+#include "../memcpy.h"
 #include "core/ip4/arp.h"
 #include "core/ip4/acd.h"
 #include "core/protocol/acd.h"
 #include "core/protocol/arp.h"
 #include "core/protocol/ethernet.h"
 #include "softwaretimers.h"
-#include "firmware/debug/debug_debug.h"
-
-#ifdef DEBUG_NETWORK_ACD
-#define ACD_DEBUG_ENTRY() DEBUG_ENTRY()
-#define ACD_DEBUG_EXIT() DEBUG_EXIT()
-#define ACD_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define ACD_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define ACD_DEBUG_ENTRY() \
-    do {                  \
-    } while (false)
-#define ACD_DEBUG_EXIT() \
-    do {                 \
-    } while (false)
-#define ACD_DEBUG_PRINTF(...) \
-    do {                      \
-    } while (false)
-#define ACD_DEBUG_PUTS(...) \
-    do {                    \
-    } while (false)
-#endif // DEBUG_NETWORK_ACD
+#include "debug.h"
 
 namespace network::acd {
-static constexpr uint32_t kAcdTmrInterval = 100;
-static constexpr uint32_t kAcdTicksPerSecond = (1000U / kAcdTmrInterval);
+namespace {
+constexpr uint32_t kAcdTmrInterval = 100;
+constexpr uint32_t kAcdTicksPerSecond = (1000U / kAcdTmrInterval);
 
-static TimerHandle_t s_timer_id;
+TimerHandle_t s_timer_id;
 
-static void Timer([[maybe_unused]] TimerHandle_t handle) {
+void Timer([[maybe_unused]] TimerHandle_t handle) {
     if (!netif::IsLinkUp()) {
         return;
     }
@@ -138,7 +119,7 @@ static void Timer([[maybe_unused]] TimerHandle_t handle) {
     }
 }
 
-static void Restart(struct acd::Acd* acd) {
+void Restart(struct acd::Acd* acd) {
     acd->num_conflicts++;
     acd->conflict_callback(acd::Callback::kAcdDecline);
 
@@ -152,7 +133,7 @@ static void Restart(struct acd::Acd* acd) {
     }
 }
 
-static void HandleArpConflict(struct acd::Acd* acd) {
+void HandleArpConflict(struct acd::Acd* acd) {
     /* RFC5227, 2.4 "Ongoing Address Conflict Detection and Address Defense"
      allows three options where:
      a) means retreat on the first conflict,
@@ -186,7 +167,7 @@ static void HandleArpConflict(struct acd::Acd* acd) {
     }
 }
 
-static void PutInPassiveMode() {
+void PutInPassiveMode() {
     auto* acd = reinterpret_cast<struct acd::Acd*>(netif::global::netif_default.acd);
     assert(acd != nullptr);
 
@@ -209,6 +190,7 @@ static void PutInPassiveMode() {
             break;
     }
 }
+} // namespace
 
 // Public interface
 

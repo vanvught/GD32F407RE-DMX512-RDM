@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_DMXSENDPARAMSCONST_H_
-#define JSON_DMXSENDPARAMSCONST_H_
+#ifndef LIB_DMX_INCLUDE_JSON_DMXSENDPARAMSCONST_H_
+#define LIB_DMX_INCLUDE_JSON_DMXSENDPARAMSCONST_H_
 
 #include "json/json_key.h"
 
@@ -38,4 +38,4 @@ struct DmxSendParamsConst {
 };
 } // namespace json
 
-#endif // JSON_DMXSENDPARAMSCONST_H_
+#endif // LIB_DMX_INCLUDE_JSON_DMXSENDPARAMSCONST_H_

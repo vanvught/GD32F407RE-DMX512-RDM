@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef I2C_HD44780_H_
-#define I2C_HD44780_H_
+#ifndef LIB_DISPLAY_INCLUDE_I2C_HD44780_H_
+#define LIB_DISPLAY_INCLUDE_I2C_HD44780_H_
 
 #include <cstdint>
 
@@ -68,4 +68,4 @@ class Hd44780 final : public DisplaySet {
     I2c i2c_;
 };
 
-#endif // I2C_HD44780_H_
+#endif // LIB_DISPLAY_INCLUDE_I2C_HD44780_H_

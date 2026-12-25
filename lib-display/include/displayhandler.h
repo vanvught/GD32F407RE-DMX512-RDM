@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DISPLAYHANDLER_H_
-#define DISPLAYHANDLER_H_
+#ifndef LIB_DISPLAY_INCLUDE_DISPLAYHANDLER_H_
+#define LIB_DISPLAY_INCLUDE_DISPLAYHANDLER_H_
 
 #include "display.h"
 #include "board_statusled.h"
@@ -63,4 +63,4 @@ void DisplayStatusled(board::statusled::Mode status_led_mode) {
 }
 } // namespace board
 
-#endif // DISPLAYHANDLER_H_
+#endif // LIB_DISPLAY_INCLUDE_DISPLAYHANDLER_H_

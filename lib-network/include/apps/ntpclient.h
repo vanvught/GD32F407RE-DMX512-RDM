@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef APPS_NTPCLIENT_H_
-#define APPS_NTPCLIENT_H_
+#ifndef LIB_NETWORK_INCLUDE_APPS_NTPCLIENT_H_
+#define LIB_NETWORK_INCLUDE_APPS_NTPCLIENT_H_
 
 #include <sys/time.h>
 #include <cstdint>
@@ -77,4 +77,4 @@ void TimeUpdated(const gd32::ptp::ptptime& time_val);
 } // namespace ptp
 #endif // GD32
 } // namespace network::apps::ntpclient
-#endif // APPS_NTPCLIENT_H_
+#endif // LIB_NETWORK_INCLUDE_APPS_NTPCLIENT_H_

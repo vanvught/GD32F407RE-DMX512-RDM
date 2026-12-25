@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_DMA_H_
-#define GD32_DMA_H_
+#ifndef LIB_GD32_INCLUDE_GD32_DMA_H_
+#define LIB_GD32_INCLUDE_GD32_DMA_H_
 
 #include <cstdint>
 #include <cassert>
@@ -234,4 +234,4 @@ inline void Gd32DmaInterruptDisable() {
 #error
 #endif // defined(GD32F10X) || defined(GD32F30X)
 
-#endif // GD32_DMA_H_
+#endif // LIB_GD32_INCLUDE_GD32_DMA_H_

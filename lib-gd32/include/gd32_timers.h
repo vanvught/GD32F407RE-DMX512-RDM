@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_TIMERS_H_
-#define GD32_TIMERS_H_
+#ifndef LIB_GD32_INCLUDE_GD32_TIMERS_H_
+#define LIB_GD32_INCLUDE_GD32_TIMERS_H_
 
 #if defined(USE_FREE_RTOS) && defined(CONFIG_TIME_USE_SYSTICK)
 #error
@@ -98,4 +98,4 @@ inline void DelayUs(uint32_t micros, uint32_t start_ticks = 0) {
 }
 } // namespace gd32
 
-#endif // GD32_TIMERS_H_
+#endif // LIB_GD32_INCLUDE_GD32_TIMERS_H_

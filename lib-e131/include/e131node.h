@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131NODE_H_
-#define E131NODE_H_
+#ifndef LIB_E131_INCLUDE_E131NODE_H_
+#define LIB_E131_INCLUDE_E131NODE_H_
 
 #include <cstdint>
 
@@ -511,4 +511,4 @@ inline void E131Node::Run() {
     }
 }
 
-#endif // E131NODE_H_
+#endif // LIB_E131_INCLUDE_E131NODE_H_

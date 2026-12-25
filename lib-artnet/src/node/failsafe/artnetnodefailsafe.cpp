@@ -30,10 +30,10 @@
 #include "dmxnode.h"
 #include "dmxnodedata.h"
 #include "dmxnode_data.h"
-#include "firmware/debug/debug_debug.h"
+#include "../../debug.h"
 
 void ArtNetNode::FailSafeRecord() {
-    DEBUG_ENTRY();
+    ARTNET_DEBUG_ENTRY();
 
     dmxnode::scenes::WriteStart();
 
@@ -45,11 +45,11 @@ void ArtNetNode::FailSafeRecord() {
 
     dmxnode::scenes::WriteEnd();
 
-    DEBUG_EXIT();
+    ARTNET_DEBUG_EXIT();
 }
 
 void ArtNetNode::FailSafePlayback() {
-    DEBUG_ENTRY();
+    ARTNET_DEBUG_ENTRY();
 
     dmxnode::scenes::ReadStart();
 
@@ -69,5 +69,5 @@ void ArtNetNode::FailSafePlayback() {
 
     dmxnode::scenes::ReadEnd();
 
-    DEBUG_EXIT();
+    ARTNET_DEBUG_EXIT();
 }

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BOARD_STATUSLED_H_
-#define BOARD_STATUSLED_H_
+#ifndef LIB_BOARD_INCLUDE_BOARD_STATUSLED_H_
+#define LIB_BOARD_INCLUDE_BOARD_STATUSLED_H_
 
 #include <cstdint>
 
@@ -44,4 +44,4 @@ void SetFrequency(uint32_t frequency_hz);
 void Event(Mode mode);
 } // namespace board::statusled
 
-#endif // BOARD_STATUSLED_H_
+#endif // LIB_BOARD_INCLUDE_BOARD_STATUSLED_H_

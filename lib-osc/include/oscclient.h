@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCCLIENT_H_
-#define OSCCLIENT_H_
+#ifndef LIB_OSC_INCLUDE_OSCCLIENT_H_
+#define LIB_OSC_INCLUDE_OSCCLIENT_H_
 
 #include <cstdint>
 #include <cassert>
@@ -35,7 +35,7 @@
 #include "oscclientled.h"
 #include "timing.h"
 #include "display.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 #include "firmware/debug/debug_debug.h"
 
 namespace oscclient {
@@ -248,4 +248,4 @@ class OscClient {
     static inline OscClient* s_this{nullptr};
 };
 
-#endif // OSCCLIENT_H_
+#endif // LIB_OSC_INCLUDE_OSCCLIENT_H_

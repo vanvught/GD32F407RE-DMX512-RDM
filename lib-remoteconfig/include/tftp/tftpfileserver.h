@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef TFTP_TFTPFILESERVER_H_
-#define TFTP_TFTPFILESERVER_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_TFTP_TFTPFILESERVER_H_
+#define LIB_REMOTECONFIG_INCLUDE_TFTP_TFTPFILESERVER_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -83,4 +83,4 @@ class TFTPFileServer final : public TFTPDaemon {
     bool m_bDone{false};
 };
 
-#endif // TFTP_TFTPFILESERVER_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_TFTP_TFTPFILESERVER_H_

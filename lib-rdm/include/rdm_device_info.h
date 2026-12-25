@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_DEVICE_INFO_H_
-#define RDM_DEVICE_INFO_H_
+#ifndef LIB_RDM_INCLUDE_RDM_DEVICE_INFO_H_
+#define LIB_RDM_INCLUDE_RDM_DEVICE_INFO_H_
 
 #include <cstdint>
 
@@ -57,4 +57,4 @@ struct Info {
 };
 } // namespace rdm::device
 
-#endif // RDM_DEVICE_INFO_H_
+#endif // LIB_RDM_INCLUDE_RDM_DEVICE_INFO_H_

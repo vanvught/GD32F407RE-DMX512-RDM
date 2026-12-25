@@ -23,8 +23,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef JSON_REMOTECONFIGPARAMS_H_
-#define JSON_REMOTECONFIGPARAMS_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_JSON_REMOTECONFIGPARAMS_H_
+#define LIB_REMOTECONFIG_INCLUDE_JSON_REMOTECONFIGPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/remoteconfigparamsconst.h"
@@ -62,4 +62,4 @@ class RemoteConfigParams : public JsonParamsBase<RemoteConfigParams> {
 };
 } // namespace json
 
-#endif // JSON_REMOTECONFIGPARAMS_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_JSON_REMOTECONFIGPARAMS_H_

@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef HTTP_INFO_UTILS_H_
-#define HTTP_INFO_UTILS_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_HTTP_INFO_UTILS_H_
+#define LIB_REMOTECONFIG_INCLUDE_HTTP_INFO_UTILS_H_
 
 #include <cstdint>
 #include <cstddef>
@@ -56,4 +56,4 @@ void CheckHashCollisionsGeneric(const InfoT* infos, size_t size) {
     }
 }
 
-#endif // HTTP_INFO_UTILS_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_HTTP_INFO_UTILS_H_

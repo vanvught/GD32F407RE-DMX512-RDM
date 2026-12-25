@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CONFIG_APPS_CONFIG_H_
-#define CONFIG_APPS_CONFIG_H_
+#ifndef LIB_NETWORK_CONFIG_APPS_CONFIG_H_
+#define LIB_NETWORK_CONFIG_APPS_CONFIG_H_
 
 #if defined(__linux__) || defined (__APPLE__)
 # define MDNS_SERVICE_RECORDS_MAX	8
@@ -44,4 +44,4 @@
 # error
 #endif // MDNS_SERVICE_RECORDS_MAX
 
-#endif // CONFIG_APPS_CONFIG_H_
+#endif // LIB_NETWORK_CONFIG_APPS_CONFIG_H_

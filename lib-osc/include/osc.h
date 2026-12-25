@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSC_H_
-#define OSC_H_
+#ifndef LIB_OSC_INCLUDE_OSC_H_
+#define LIB_OSC_INCLUDE_OSC_H_
 
 #include <cstdint>
 
@@ -87,4 +87,4 @@ inline bool IsMatch(const char* str, const char* pattern) {
 }
 } // namespace osc
 
-#endif // OSC_H_
+#endif // LIB_OSC_INCLUDE_OSC_H_

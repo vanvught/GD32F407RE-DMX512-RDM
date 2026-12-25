@@ -23,41 +23,19 @@
  * THE SOFTWARE.
  */
 
-#ifndef REMOTECONFIG_H_
-#define REMOTECONFIG_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_REMOTECONFIG_H_
+#define LIB_REMOTECONFIG_INCLUDE_REMOTECONFIG_H_
 
 #include <cstdint>
 
+#include "configstore.h"
+#include "network_iface.h"
 #ifdef ENABLE_TFTP_SERVER
 #include "tftp/tftpfileserver.h"
 #endif // ENABLE_TFTP_SERVER
 #ifdef ENABLE_HTTPD
 #include "httpd/httpd.h"
 #endif // ENABLE_HTTPD
-#include "network.h"
-#include "configstore.h"
-
-#ifdef DEBUG_REMOTECONFIG
-inline constexpr bool kDebugRemoteConfigEnabled = true;
-#define REMOTECONFIG_DEBUG_ENTRY() DEBUG_ENTRY()
-#define REMOTECONFIG_DEBUG_EXIT() DEBUG_EXIT()
-#define REMOTECONFIG_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define REMOTECONFIG_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-inline constexpr bool kDebugRemoteConfigEnabled = false;
-#define REMOTECONFIG_DEBUG_ENTRY() \
-    do {                           \
-    } while (false)
-#define REMOTECONFIG_DEBUG_EXIT() \
-    do {                          \
-    } while (false)
-#define REMOTECONFIG_DEBUG_PRINTF(...) \
-    do {                               \
-    } while (false)
-#define REMOTECONFIG_DEBUG_PUTS(...) \
-    do {                             \
-    } while (false)
-#endif // DEBUG_REMOTECONFIG
 
 namespace remoteconfig {
 namespace udp {
@@ -163,4 +141,4 @@ class RemoteConfig {
     static inline RemoteConfig* s_this;
 };
 
-#endif // REMOTECONFIG_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_REMOTECONFIG_H_

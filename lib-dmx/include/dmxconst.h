@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXCONST_H_
-#define DMXCONST_H_
+#ifndef LIB_DMX_INCLUDE_DMXCONST_H_
+#define LIB_DMX_INCLUDE_DMXCONST_H_
 
 #include <cstdint>
 
@@ -45,6 +45,13 @@ enum class SendStyle {
     kSync,   ///<
 };
 
+// OutputStyle  SendStyle   Intended behaviour
+// -----------  ---------   ------------------
+// kDelta       kDirect     Transmit new data once, as soon as possible.
+// kDelta       kSync       Wait for Sync(), then transmit once.
+// kConstant    kDirect     Adopt new data at the next safe frame boundary and repeat.
+// kConstant    kSync       Continue transmitting previous data until Sync() authorises the new data.
+
 inline constexpr uint32_t kStartCode = 0; ///< The start code for DMX512 data. This is often referred to as NSC for "Null Start Code".
 inline constexpr uint32_t kChannelsMin = 2;
 inline constexpr uint32_t kChannelsMax = 512;
@@ -63,4 +70,4 @@ inline constexpr uint32_t kBreakToBreakTimeMin = 1204;                       ///
 } // namespace transmit
 } // namespace dmx
 
-#endif // DMXCONST_H_
+#endif // LIB_DMX_INCLUDE_DMXCONST_H_

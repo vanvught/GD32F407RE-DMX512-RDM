@@ -23,13 +23,13 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILEFORMAT_H_
-#define SHOWFILEFORMAT_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILEFORMAT_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILEFORMAT_H_
 
-#if defined(CONFIG_SHOWFILE_FORMAT_OLA)
+#ifdef CONFIG_SHOWFILE_FORMAT_OLA
 #include "formats/showfileformatola.h"
 #else
 #error Format is not supported
-#endif
+#endif // CONFIG_SHOWFILE_FORMAT_OLA
 
-#endif // SHOWFILEFORMAT_H_
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILEFORMAT_H_

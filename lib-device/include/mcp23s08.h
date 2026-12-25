@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP23S08_H_
-#define MCP23S08_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP23S08_H_
+#define LIB_DEVICE_INCLUDE_MCP23S08_H_
 
 #include <cstdint>
 
@@ -80,4 +80,4 @@ class MCP23S08 : Spi {
 };
 } // namespace gpio
 
-#endif // MCP23S08_H_
+#endif // LIB_DEVICE_INCLUDE_MCP23S08_H_

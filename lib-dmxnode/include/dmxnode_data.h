@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODE_DATA_H_
-#define DMXNODE_DATA_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODE_DATA_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODE_DATA_H_
 
 #include <cstdint>
 #include <cassert>
@@ -43,4 +43,4 @@ inline void DataOutput(DmxNodeOutputType* const kDmxNodeOutputType, uint32_t por
 }
 } // namespace dmxnode
 
-#endif // DMXNODE_DATA_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODE_DATA_H_

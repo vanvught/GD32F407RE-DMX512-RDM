@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP3424_H_
-#define MCP3424_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP3424_H_
+#define LIB_DEVICE_INCLUDE_MCP3424_H_
 
 #include <cstdint>
 
@@ -75,4 +75,4 @@ class MCP3424 : I2c {
     double lsb_;
 };
 
-#endif // MCP3424_H_
+#endif // LIB_DEVICE_INCLUDE_MCP3424_H_

@@ -418,6 +418,17 @@ void Puts(const char* string) {
     PutChar('\n');
 }
 
+// Main context only. Requires the TX timer interrupt to remain enabled.
+void Flush() {
+    if (!is_init) [[unlikely]] {
+        return;
+    }
+
+    while (s_tx_state != TxState::kIdle) {
+        __NOP();
+    }
+}
+
 int GetChar() {
 #ifdef SOFTUART0_ENABLE_RX
     if (s_rx_buffer.head == s_rx_buffer.tail) [[likely]] {

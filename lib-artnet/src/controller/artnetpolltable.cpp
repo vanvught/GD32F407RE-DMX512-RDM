@@ -35,7 +35,6 @@
 
 #include "artnetpolltable.h"
 #include "timing.h"
-#include "ip4/ip4_address.h"
 #include "artnet_debug.h"
 
 union uip {

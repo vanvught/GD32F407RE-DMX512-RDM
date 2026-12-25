@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_DEVICE_H_
-#define RDM_DEVICE_H_
+#ifndef LIB_RDM_INCLUDE_RDM_DEVICE_H_
+#define LIB_RDM_INCLUDE_RDM_DEVICE_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -220,4 +220,4 @@ class Device {
 };
 } // namespace rdm
 
-#endif // RDM_DEVICE_H_
+#endif // LIB_RDM_INCLUDE_RDM_DEVICE_H_

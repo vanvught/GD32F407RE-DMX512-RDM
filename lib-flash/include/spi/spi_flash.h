@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_SPI_FLASH_H_
-#define SPI_SPI_FLASH_H_
+#ifndef LIB_FLASH_INCLUDE_SPI_SPI_FLASH_H_
+#define LIB_FLASH_INCLUDE_SPI_SPI_FLASH_H_
 
 #include <cstdint>
 #include <span>
@@ -72,4 +72,4 @@ bool WriteStatus(uint8_t status);
 } // namespace cmd
 } // namespace spi::flash
 
-#endif // SPI_SPI_FLASH_H_
+#endif // LIB_FLASH_INCLUDE_SPI_SPI_FLASH_H_

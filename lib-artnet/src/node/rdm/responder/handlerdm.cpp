@@ -31,7 +31,7 @@
 #include "artnetrdmresponder.h"
 #include "network_config.h"
 #include "network_udp.h"
-#include "artnet_debug.h"
+#include "../../../debug.h"
 
 void ArtNetNode::HandleRdm(uint32_t length) {
     ARTNET_RDM_DEBUG_ENTRY();

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BWSPIDIMMER_H_
-#define BWSPIDIMMER_H_
+#ifndef LIB_DEVICE_INCLUDE_BWSPIDIMMER_H_
+#define LIB_DEVICE_INCLUDE_BWSPIDIMMER_H_
 
 #include <cstdint>
 
@@ -47,4 +47,4 @@ class BwSpiDimmer : BwSpi {
     bool IsConnected() { return connected_; }
 };
 
-#endif // BWSPIDIMMER_H_
+#endif // LIB_DEVICE_INCLUDE_BWSPIDIMMER_H_

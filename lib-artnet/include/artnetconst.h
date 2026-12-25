@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETCONST_H_
-#define ARTNETCONST_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETCONST_H_
+#define LIB_ARTNET_INCLUDE_ARTNETCONST_H_
 
 #include <cstdint>
 
@@ -36,4 +36,4 @@ struct ArtNetConst {
 	static const uint8_t kOemId[];
 };
 
-#endif // ARTNETCONST_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETCONST_H_

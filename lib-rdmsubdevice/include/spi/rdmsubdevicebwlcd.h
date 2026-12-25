@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_RDMSUBDEVICEBWLCD_H_
-#define SPI_RDMSUBDEVICEBWLCD_H_
+#ifndef LIB_RDMSUBDEVICE_INCLUDE_SPI_RDMSUBDEVICEBWLCD_H_
+#define LIB_RDMSUBDEVICE_INCLUDE_SPI_RDMSUBDEVICEBWLCD_H_
 
 #include "rdm_subdevice.h"
 #include "bwspilcd.h"
@@ -59,4 +59,4 @@ class RDMSubDeviceBwLcd : public rdm::SubDevice {
     uint32_t length_{0};
 };
 
-#endif // SPI_RDMSUBDEVICEBWLCD_H_
+#endif // LIB_RDMSUBDEVICE_INCLUDE_SPI_RDMSUBDEVICEBWLCD_H_

@@ -50,7 +50,7 @@
 #endif // DISABLE_RTC
 #include "board.h"
 #include "display.h"
-#include "firmware/debug/debug_debug.h"
+#include "rdm_debug.h"
 
 enum class PowerState : uint8_t {
     kFullOff = 0x00,  ///< Completely disengages power to device. Device can no longer respond.
@@ -75,7 +75,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
 #ifdef RDM_RESPONDER
 #ifdef ENABLE_RDM_QUEUED_MSG
     {E120_QUEUED_MESSAGE, &RDMHandler::GetQueuedMessage, nullptr, 1, true, false},                    //
-#endif                                                                                                // ENABLE_RDM_QUEUED_MSG
+#endif // ENABLE_RDM_QUEUED_MSG
     {E120_SUPPORTED_PARAMETERS, &RDMHandler::GetSupportedParameters, nullptr, 0, false, true, false}, //
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
     {E120_PARAMETER_DESCRIPTION, &RDMHandler::GetParameterDescription, nullptr, 2, false, true, false},
@@ -99,7 +99,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
     {E120_DISPLAY_LEVEL, &RDMHandler::GetDisplayLevel, &RDMHandler::SetDisplayLevel, 0, true, true, false}, //
 #ifndef DISABLE_RTC
     {E120_REAL_TIME_CLOCK, &RDMHandler::GetRealTimeClock, &RDMHandler::SetRealTimeClock, 0, true, true, false}, //
-#endif                                                                                                          // DISABLE_RTC
+#endif // DISABLE_RTC
     {E120_POWER_STATE, &RDMHandler::GetPowerState, &RDMHandler::SetPowerState, 0, true, true, false},           //
 #ifdef CONFIG_RDM_ENABLE_SELF_TEST
     {E120_PERFORM_SELFTEST, &RDMHandler::GetPerformSelfTest, &RDMHandler::SetPerformSelfTest, 0, true, true, false},
@@ -107,9 +107,9 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
 #endif // CONFIG_RDM_ENABLE_SELF_TEST
 #ifdef ENABLE_RDM_PRESET_PLAYBACK
     {E120_PRESET_PLAYBACK, &RDMHandler::GetPresetPlayback, &RDMHandler::SetPresetPlayback, 0, true, true, false},
-#endif                                                                                                        // ENABLE_RDM_PRESET_PLAYBACK
+#endif // ENABLE_RDM_PRESET_PLAYBACK
     {E137_1_IDENTIFY_MODE, &RDMHandler::GetIdentifyMode, &RDMHandler::SetIdentifyMode, 0, true, true, false}, //
-#endif                                                                                                        // RDM_RESPONDER
+#endif // RDM_RESPONDER
 #ifdef NODE_RDMNET_LLRP_ONLY
     {E137_2_LIST_INTERFACES, &RDMHandler::GetInterfaceList, nullptr, 0, false, false, true},
     {E137_2_INTERFACE_LABEL, &RDMHandler::GetInterfaceName, nullptr, 4, false, false, true},
@@ -124,7 +124,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
     {E137_2_IPV4_DEFAULT_ROUTE, &RDMHandler::GetDefaultRoute, &RDMHandler::SetDefaultRoute, 0, false, false, true},
     {E137_2_DNS_HOSTNAME, &RDMHandler::GetHostName, &RDMHandler::SetHostName, 0, false, false, true},
     {E137_2_DNS_DOMAIN_NAME, &RDMHandler::GetDomainName, &RDMHandler::SetDomainName, 0, false, false, true}, //
-#endif                                                                                                       // NODE_RDMNET_LLRP_ONLY
+#endif // NODE_RDMNET_LLRP_ONLY
 };
 
 const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS_SUB_DEVICES[]{
@@ -137,7 +137,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS_SUB_DEVICES[]{
     {E120_DMX_PERSONALITY, &RDMHandler::GetPersonality, &RDMHandler::SetPersonality, 0, true, true, false},
     {E120_DMX_PERSONALITY_DESCRIPTION, &RDMHandler::GetPersonalityDescription, nullptr, 1, true, true, false},
     {E120_DMX_START_ADDRESS, &RDMHandler::GetDmxStartAddress, &RDMHandler::SetDmxStartAddress, 0, true, true, false}, //
-#endif                                                                                                                // RDM_RESPONDER
+#endif // RDM_RESPONDER
 };
 
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
@@ -149,17 +149,17 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITION_MANUFACTURER_GENERAL{
 #endif // CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
 
 RDMHandler::RDMHandler() {
-    DEBUG_ENTRY();
+    RDM_DEBUG_ENTRY();
 
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
-#ifndef NDEBUG
-    for (uint32_t i = 0; i < GetParameterDescriptionCount(); i++) {
-        printf("0x%.4x [%.*s]\n", __builtin_bswap16(PARAMETER_DESCRIPTIONS[i].pid), PARAMETER_DESCRIPTIONS[i].pdl - 0x14, PARAMETER_DESCRIPTIONS[i].description);
+    if constexpr (rdm::kDebugEnabled) {
+        for (uint32_t i = 0; i < GetParameterDescriptionCount(); i++) {
+            printf("0x%.4x [%.*s]\n", __builtin_bswap16(PARAMETER_DESCRIPTIONS[i].pid), PARAMETER_DESCRIPTIONS[i].pdl - 0x14, PARAMETER_DESCRIPTIONS[i].description);
+        }
     }
-#endif // NDEBUG
 #endif // CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
 
-    DEBUG_EXIT();
+    RDM_DEBUG_EXIT();
 }
 
 void RDMHandler::HandleString(const char* string, uint32_t length) {
@@ -249,7 +249,7 @@ void RDMHandler::RespondMessageNack(uint16_t reason) {
  * @param pRdmDataOut RDM with the Start Code or it is Discover Message
  */
 void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
-    DEBUG_ENTRY();
+    RDM_DEBUG_ENTRY();
 
     assert(in != nullptr);
     assert(out != nullptr);
@@ -262,13 +262,11 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
     auto* rdm_request = reinterpret_cast<struct e120::MessageNoSc*>(data_in_);
 
     if ((rdm_request->slot16.port_id == 0) || (rdm_request->message_count != 0)) {
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
         return;
     }
 
-    if constexpr (kShowRdmMessageEnabled) {
-        //       TODO (AvV)  rdm::message::PrintNoStartcode(in);
-    }
+    //       TODO (AvV)  rdm::message::PrintNoStartcode(in);
 
     const auto* const kUid = rdm::device::Base::Instance().GetUID();
 
@@ -277,7 +275,7 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
 
     if (!is_rdm_packet_broadcast) {
         if (!(memcmp(rdm_request->destination_uid, kUid, 2) == 0)) {
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
 
@@ -288,7 +286,7 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
         }
     }
 
-    DEBUG_PRINTF("ForMe=%d, Broadcast=%d, Muted=%c", is_rdm_packet_for_me, is_rdm_packet_broadcast, is_muted_ ? 'Y' : 'N');
+    RDM_DEBUG_PRINTF("ForMe=%d, Broadcast=%d, Muted=%c", is_rdm_packet_for_me, is_rdm_packet_broadcast, is_muted_ ? 'Y' : 'N');
 
     const auto kCommandClass = rdm_request->command_class;
     const auto kParamId = static_cast<uint16_t>((rdm_request->param_id[0] << 8) + rdm_request->param_id[1]);
@@ -299,7 +297,7 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
         if (kParamId == E120_DISC_UNIQUE_BRANCH) {
             if (!is_muted_) {
                 if ((memcmp(rdm_request->param_data, kUid, rdm::kUidSize) <= 0) && (memcmp(kUid, rdm_request->param_data + 6, rdm::kUidSize) <= 0)) {
-                    DEBUG_PUTS("E120_DISC_UNIQUE_BRANCH");
+                    RDM_DEBUG_PUTS("E120_DISC_UNIQUE_BRANCH");
 
                     auto* p = reinterpret_cast<struct e120::discovery::Message*>(out);
                     uint16_t rdm_checksum = 6 * 0xFF;
@@ -321,12 +319,12 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
                     p->checksum[2] = static_cast<uint8_t>((rdm_checksum & 0xFF) | 0xAA);
                     p->checksum[3] = static_cast<uint8_t>((rdm_checksum & 0xFF) | 0x55);
 
-                    DEBUG_EXIT();
+                    RDM_DEBUG_EXIT();
                     return;
                 }
             }
         } else if (kParamId == E120_DISC_UN_MUTE) {
-            DEBUG_PUTS("E120_DISC_UN_MUTE");
+            RDM_DEBUG_PUTS("E120_DISC_UN_MUTE");
 
             if (rdm_request->param_data_length != 0) {
                 /* The response RESPONSE_TYPE_NACK_REASON shall only be used in conjunction
@@ -353,7 +351,7 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
                 return;
             }
         } else if (kParamId == E120_DISC_MUTE) {
-            DEBUG_PUTS("E120_DISC_MUTE");
+            RDM_DEBUG_PUTS("E120_DISC_MUTE");
 
             if (rdm_request->param_data_length != 0) {
                 /* The response RESPONSE_TYPE_NACK_REASON shall only be used in conjunction
@@ -386,15 +384,15 @@ void RDMHandler::HandleData(const uint8_t* in, uint8_t* out, Type type) {
         Handlers(type, is_rdm_packet_broadcast, kCommandClass, kParamId, rdm_request->param_data_length, sub_device);
     }
 
-    DEBUG_EXIT();
+    RDM_DEBUG_EXIT();
 }
 
 void RDMHandler::Handlers(Type type, bool bIsBroadcast, uint8_t nCommandClass, uint16_t nParamId, uint8_t nParamDataLength, uint16_t sub_device) {
-    DEBUG_ENTRY();
+    RDM_DEBUG_ENTRY();
 
     if (nCommandClass != E120_GET_COMMAND && nCommandClass != E120_SET_COMMAND) {
         RespondMessageNack(E120_NR_UNSUPPORTED_COMMAND_CLASS);
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
         return;
     }
 
@@ -406,7 +404,7 @@ void RDMHandler::Handlers(Type type, bool bIsBroadcast, uint8_t nCommandClass, u
 
     if ((sub_device > kSubDeviceCount) && (sub_device != E120_SUB_DEVICE_ALL_CALL)) {
         RespondMessageNack(E120_NR_SUB_DEVICE_OUT_OF_RANGE);
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
         return;
     }
 
@@ -438,20 +436,20 @@ void RDMHandler::Handlers(Type type, bool bIsBroadcast, uint8_t nCommandClass, u
 
     if (pid_handler == nullptr) {
         RespondMessageNack(E120_NR_UNKNOWN_PID);
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
         return;
     }
 
     if (type == Type::kTypeRdm) {
         if (!is_rdm) {
             RespondMessageNack(E120_NR_UNKNOWN_PID);
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
     } else if (type == Type::kTypeLlrp) {
         if (!is_rdm_net) {
             RespondMessageNack(E120_NR_UNKNOWN_PID);
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
     } else {
@@ -460,25 +458,25 @@ void RDMHandler::Handlers(Type type, bool bIsBroadcast, uint8_t nCommandClass, u
 
     if (nCommandClass == E120_GET_COMMAND) {
         if (bIsBroadcast) {
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
 
         if (sub_device == E120_SUB_DEVICE_ALL_CALL) {
             RespondMessageNack(E120_NR_SUB_DEVICE_OUT_OF_RANGE);
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
 
         if (pid_handler->pGetHandler == nullptr) {
             RespondMessageNack(E120_NR_UNSUPPORTED_COMMAND_CLASS);
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
 
         if (nParamDataLength != pid_handler->nGetArgumentSize) {
             RespondMessageNack(E120_NR_FORMAT_ERROR);
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
 
@@ -486,14 +484,14 @@ void RDMHandler::Handlers(Type type, bool bIsBroadcast, uint8_t nCommandClass, u
     } else {
         if (pid_handler->pSetHandler == nullptr) {
             RespondMessageNack(E120_NR_UNSUPPORTED_COMMAND_CLASS);
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return;
         }
 
         (this->*(pid_handler->pSetHandler))(bIsBroadcast, sub_device);
     }
 
-    DEBUG_EXIT();
+    RDM_DEBUG_EXIT();
 }
 
 #ifdef ENABLE_RDM_QUEUED_MSG

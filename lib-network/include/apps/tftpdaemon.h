@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef APPS_TFTPDAEMON_H_
-#define APPS_TFTPDAEMON_H_
+#ifndef LIB_NETWORK_INCLUDE_APPS_TFTPDAEMON_H_
+#define LIB_NETWORK_INCLUDE_APPS_TFTPDAEMON_H_
 
 #include <cstdint>
 #include <cstddef>
@@ -77,4 +77,4 @@ class TFTPDaemon {
     static inline TFTPDaemon* s_this;
 };
 
-#endif // APPS_TFTPDAEMON_H_
+#endif // LIB_NETWORK_INCLUDE_APPS_TFTPDAEMON_H_

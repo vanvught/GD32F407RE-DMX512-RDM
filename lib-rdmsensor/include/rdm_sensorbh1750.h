@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSORBH1750_H_
-#define RDM_SENSORBH1750_H_
+#ifndef LIB_RDMSENSOR_INCLUDE_RDM_SENSORBH1750_H_
+#define LIB_RDMSENSOR_INCLUDE_RDM_SENSORBH1750_H_
 
 #include <cstdint>
 #include <limits>
@@ -57,4 +57,4 @@ class SensorBH1750 final : public rdm::Sensor, ::sensor::BH1750 {
 };
 } // namespace rdm
 
-#endif // RDM_SENSORBH1750_H_
+#endif // LIB_RDMSENSOR_INCLUDE_RDM_SENSORBH1750_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXSEND_H_
-#define DMXSEND_H_
+#ifndef LIB_DMX_INCLUDE_DMXSEND_H_
+#define LIB_DMX_INCLUDE_DMXSEND_H_
 
 #include <cstdint>
 #include <climits>
@@ -40,8 +40,45 @@
 #include "panelled.h"
 #ifdef RDM_RESPONDER
 #include "rdm_slotinfo.h"
-#endif
-#include "dmx_debug.h"
+#endif // RDM_RESPONDER
+#include "firmware/debug/debug_debug.h"
+
+namespace dmxsend {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_DMXSEND
+    true;
+#else
+    false;
+#endif // DEBUG_DMXSEND
+} // namespace dmxsend
+
+#define DMXSEND_DEBUG_ENTRY()                   \
+    do {                                        \
+        if constexpr (dmxsend::kDebugEnabled) { \
+            DEBUG_ENTRY();                      \
+        }                                       \
+    } while (false)
+
+#define DMXSEND_DEBUG_EXIT()                    \
+    do {                                        \
+        if constexpr (dmxsend::kDebugEnabled) { \
+            DEBUG_EXIT();                       \
+        }                                       \
+    } while (false)
+
+#define DMXSEND_DEBUG_PRINTF(...)               \
+    do {                                        \
+        if constexpr (dmxsend::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);          \
+        }                                       \
+    } while (false)
+
+#define DMXSEND_DEBUG_PUTS(...)                 \
+    do {                                        \
+        if constexpr (dmxsend::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);            \
+        }                                       \
+    } while (false)
 
 class DmxSend {
    public:
@@ -156,7 +193,7 @@ class DmxSend {
         slot_info.category = rdm::slotinfo::SlotDefinition::kSdIntensity;
         return true;
     }
-#endif
+#endif // RDM_RESPONDER
 
    private:
     constexpr bool IsStarted(uint8_t started, uint32_t port_index) { return (started & (1U << port_index)) == (1U << port_index); }
@@ -167,4 +204,4 @@ class DmxSend {
     uint8_t started_{0};
 };
 
-#endif // DMXSEND_H_
+#endif // LIB_DMX_INCLUDE_DMXSEND_H_

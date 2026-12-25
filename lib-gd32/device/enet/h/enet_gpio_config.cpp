@@ -23,10 +23,6 @@
  * THE SOFTWARE.
  */
 
-#if defined(DEBUG_ENET)
-#undef NDEBUG
-#endif // DEBUG_ENET
-
 #include "gd32.h" // IWYU pragma: keep
 #include "firmware/debug/debug_debug.h"
 
@@ -64,7 +60,7 @@ void EnetGpioConfig() {
     syscfg_enet_phy_interface_config(ENET1, SYSCFG_ENET_PHY_MII);
 #endif // USE_ENET1
 
-#elif defined RMII_MODE
+#elifdef RMII_MODE
     /* choose DIV12 to get 50MHz from 600MHz on CKOUT0 pin (PA8) to clock the PHY */
     rcu_ckout0_config(RCU_CKOUT0SRC_PLL0P, RCU_CKOUT0_DIV12);
 

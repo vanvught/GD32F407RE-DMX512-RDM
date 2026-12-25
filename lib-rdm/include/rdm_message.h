@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_MESSAGE_H_
-#define RDM_MESSAGE_H_
+#ifndef LIB_RDM_INCLUDE_RDM_MESSAGE_H_
+#define LIB_RDM_INCLUDE_RDM_MESSAGE_H_
 
 #include <cassert>
 #include <cstdint>
@@ -33,8 +33,6 @@
 #include "rdm.h"
 #include "e120.h"
 #include "rdm_e120.h"
-#include "rdm_debug.h"
-#include "rdm_message_print.h"
 #include "timing.h"
 
 namespace rdm {
@@ -103,4 +101,4 @@ class Message final {
 };
 } // namespace rdm
 
-#endif // RDM_MESSAGE_H_
+#endif // LIB_RDM_INCLUDE_RDM_MESSAGE_H_

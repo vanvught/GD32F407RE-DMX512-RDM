@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_PANELLED_H_
-#define GD32_PANELLED_H_
+#ifndef LIB_GD32_INCLUDE_PANELLED_H_
+#define LIB_GD32_INCLUDE_PANELLED_H_
 
 #include <cstdint>
 
@@ -119,4 +119,4 @@ inline void Run() {
 }
 } // namespace panelled
 
-#endif // GD32_PANELLED_H_
+#endif // LIB_GD32_INCLUDE_PANELLED_H_

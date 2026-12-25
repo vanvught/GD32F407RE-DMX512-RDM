@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BOARD_GPIO_HEADER_H_
-#define BOARD_GPIO_HEADER_H_
+#ifndef LIB_GD32_INCLUDE_BOARD_GPIO_HEADER_H_
+#define LIB_GD32_INCLUDE_BOARD_GPIO_HEADER_H_
 
 // Below is for (backwards) compatibility with Orange Pi Zero board.
 
@@ -59,4 +59,4 @@ using gpio_pin = enum GD32_BOARD_GPIO_HEADER {
     GPIO_EXT_26 = GD32_PORT_TO_GPIO(GD32_GPIO_PORTA, 14)  ///< PA14
 };
 
-#endif // BOARD_GPIO_HEADER_H_
+#endif // LIB_GD32_INCLUDE_BOARD_GPIO_HEADER_H_

@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#include "network_private.h"
+#include "private.h"
 #include "core/netif.h"
 #include "core/ip4/acd.h"
 #include "core/ip4/autoip.h"

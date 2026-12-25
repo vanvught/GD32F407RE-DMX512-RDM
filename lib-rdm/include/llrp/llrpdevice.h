@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef LLRP_LLRPDEVICE_H_
-#define LLRP_LLRPDEVICE_H_
+#ifndef LIB_RDM_INCLUDE_LLRP_LLRPDEVICE_H_
+#define LIB_RDM_INCLUDE_LLRP_LLRPDEVICE_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -37,15 +37,50 @@
 #include "e133.h"
 #include "e120.h"
 #include "rdmhandler.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 #include "rdm_device.h"
-#include "rdm_debug.h"
+#include "firmware/debug/debug_debug.h"
 
 namespace llrp::device {
-static constexpr auto kIpV4LlrpRequest = network::ConvertToUint(239, 255, 250, 133);
-static constexpr auto kIpV4LlrpResponse = network::ConvertToUint(239, 255, 250, 134);
-static constexpr uint16_t kLlrpPort = 5569;
+inline constexpr auto kIpV4LlrpRequest = network::ConvertToUint(239, 255, 250, 133);
+inline constexpr auto kIpV4LlrpResponse = network::ConvertToUint(239, 255, 250, 134);
+inline constexpr uint16_t kLlrpPort = 5569;
+
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_LLRP_DEVICE
+    true;
+#else
+    false;
+#endif // DEBUG_LLRP_DEVICE
 } // namespace llrp::device
+
+#define LLRP_DEVICE_DEBUG_ENTRY()                    \
+    do {                                             \
+        if constexpr (llrp::device::kDebugEnabled) { \
+            DEBUG_ENTRY();                           \
+        }                                            \
+    } while (false)
+
+#define LLRP_DEVICE_DEBUG_EXIT()                     \
+    do {                                             \
+        if constexpr (llrp::device::kDebugEnabled) { \
+            DEBUG_EXIT();                            \
+        }                                            \
+    } while (false)
+
+#define LLRP_DEVICE_DEBUG_PRINTF(...)                \
+    do {                                             \
+        if constexpr (llrp::device::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);               \
+        }                                            \
+    } while (false)
+
+#define LLRP_DEVICE_DEBUG_PUTS(...)                  \
+    do {                                             \
+        if constexpr (llrp::device::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);                 \
+        }                                            \
+    } while (false)
 
 class LLRPDevice {
    public:
@@ -140,4 +175,4 @@ class LLRPDevice {
     static inline LLRPDevice* s_this;
 };
 
-#endif // LLRP_LLRPDEVICE_H_
+#endif // LIB_RDM_INCLUDE_LLRP_LLRPDEVICE_H_

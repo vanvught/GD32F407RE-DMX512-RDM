@@ -40,39 +40,17 @@
 #include <bit>
 #include <cassert>
 
-#include "../src/core/network_memcpy.h"
-#include "../src/core/network_private.h"
+#include "../memcpy.h"
+#include "../memory.h"
+#include "../private.h"
 #include "core/netif.h"
 #include "core/ip4/arp.h"
 #include "core/ip4/acd.h"
 #include "core/protocol/ethernet.h"
 #include "core/protocol/arp.h"
 #include "softwaretimers.h" // IWYU pragma: keep
-#include "../src/core/network_memory.h"
 #include "firmware/debug/debug_dump.h"
-
-#ifdef DEBUG_NETWORK_ARP
-#include "firmware/debug/debug_debug.h"
-static constexpr bool kDebugNetworkArpEnabled = true;
-#define ARP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define ARP_DEBUG_EXIT() DEBUG_EXIT()
-#define ARP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define ARP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-static constexpr bool kDebugNetworkArpEnabled = false;
-#define ARP_DEBUG_ENTRY() \
-    do {                  \
-    } while (false)
-#define ARP_DEBUG_EXIT() \
-    do {                 \
-    } while (false)
-#define ARP_DEBUG_PRINTF(...) \
-    do {                      \
-    } while (false)
-#define ARP_DEBUG_PUTS(...) \
-    do {                    \
-    } while (false)
-#endif // DEBUG_NETWORK_ARP
+#include "debug.h"
 
 namespace network::globals {
 extern uint32_t on_network_mask;
@@ -127,7 +105,7 @@ constexpr char kStates[4][12] = {
 };
 
 void CacheRecordDump([[maybe_unused]] network::arp::Record* record) {
-    if constexpr (kDebugNetworkArpEnabled) {
+    if constexpr (network::core::ip4::arp::kDebugEnabled) {
         printf("%p %-4u %c " MACSTR " %-10s " IPSTR "\n",     //
                record,                                        //
                static_cast<unsigned>(record->age),            //
@@ -140,7 +118,7 @@ void CacheRecordDump([[maybe_unused]] network::arp::Record* record) {
 }
 
 void CacheDump() {
-    if constexpr (kDebugNetworkArpEnabled) {
+    if constexpr (network::core::ip4::arp::kDebugEnabled) {
         uint32_t index = 0;
         for (auto& record : s_arp_records) {
             printf("%p %02u %-4u" MACSTR " %-10s " IPSTR "\n",

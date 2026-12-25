@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_IFACE_H_
-#define NETWORK_IFACE_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_IFACE_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_IFACE_H_
 
 #include <cstdint>
 
@@ -106,4 +106,4 @@ struct Counters {
 void GetCounters(Counters& counters);
 } // namespace network::iface
 
-#endif // NETWORK_IFACE_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_IFACE_H_

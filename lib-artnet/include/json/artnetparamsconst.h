@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_ARTNETPARAMSCONST_H_
-#define JSON_ARTNETPARAMSCONST_H_
+#ifndef LIB_ARTNET_INCLUDE_JSON_ARTNETPARAMSCONST_H_
+#define LIB_ARTNET_INCLUDE_JSON_ARTNETPARAMSCONST_H_
 
 #include "json/json_key.h"
 #include "dmxnode_outputtype.h"
@@ -138,4 +138,4 @@ struct ArtNetParamsConst {
 };
 } // namespace json
 
-#endif // JSON_ARTNETPARAMSCONST_H_
+#endif // LIB_ARTNET_INCLUDE_JSON_ARTNETPARAMSCONST_H_

@@ -29,8 +29,8 @@
 #include "artnetnode.h"
 #include "artnet.h"
 #include "dmxnode.h"
-#include "ip4/ip4_address.h"
-#include "displayudf_debug.h"
+#include "ip4/address.h"
+#include "../debug.h"
 #include "dmxnode_outputtype.h"
 
 void DisplayUdf::ShowArtNetNode() {
@@ -94,7 +94,7 @@ void DisplayUdf::ShowUniverseArtNetNode() {
 
 void DisplayUdf::ShowDestinationIpArtNetNode() {
     DISPLAYUDF_DEBUG_ENTRY();
-#if defined(ARTNET_HAVE_DMXIN)
+#ifdef ARTNET_HAVE_DMXIN
     if constexpr (dmxnode::kConfigPortCount != 0) {
         auto* artnet_node = ArtNetNode::Get();
 

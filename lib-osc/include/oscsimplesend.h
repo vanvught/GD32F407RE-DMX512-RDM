@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCSIMPLESEND_H_
-#define OSCSIMPLESEND_H_
+#ifndef LIB_OSC_INCLUDE_OSCSIMPLESEND_H_
+#define LIB_OSC_INCLUDE_OSCSIMPLESEND_H_
 
 #include <cstdint>
 
@@ -48,4 +48,4 @@ class OscSimpleSend {
     inline static uint8_t s_message[kBufferSize];
 };
 
-#endif // OSCSIMPLESEND_H_
+#endif // LIB_OSC_INCLUDE_OSCSIMPLESEND_H_

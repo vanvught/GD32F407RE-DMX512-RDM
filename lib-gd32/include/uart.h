@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef UART_H_
-#define UART_H_
+#ifndef LIB_GD32_INCLUDE_UART_H_
+#define LIB_GD32_INCLUDE_UART_H_
 
 #include "gd32_uart.h"
 
@@ -64,4 +64,4 @@ inline uint8_t GetRxData(uint32_t uart_base) {
 }
 } // namespace uart
 
-#endif // UART_H_
+#endif // LIB_GD32_INCLUDE_UART_H_

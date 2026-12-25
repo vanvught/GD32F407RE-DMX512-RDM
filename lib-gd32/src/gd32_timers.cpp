@@ -32,7 +32,7 @@
 
 #include "gd32_timers.h"
 #include "common/utils/utils_units.h"
-#include "gd32_debug.h"
+#include "debug.h"
 #include "gd32.h" // IWYU pragma: keep
 
 #ifdef CONFIG_TIME_USE_SYSTICK
@@ -62,7 +62,7 @@ void Start() {
     GD32_TIMERS_DEBUG_ENTRY();
 
 #ifdef GD32H7XX
-#elif defined(GD32F4XX)
+#elifdef GD32F4XX
     // AHB = SYSCLK = 240 MHz (GD32F470), others = 200 MHz
     // APB1 = AHB / 4 =   50 MHz => APB1PSC = 0b101
     // APB2 = AHB / 2  = 100 MHz => APB2PSC = 0b100

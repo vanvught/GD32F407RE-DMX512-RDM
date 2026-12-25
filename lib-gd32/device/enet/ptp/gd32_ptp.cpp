@@ -34,7 +34,7 @@
 
 void Error(const char*);
 
-#if defined(GD32H7XX)
+#ifdef GD32H7XX
 #define enet_interrupt_disable(x) enet_interrupt_disable(ENETx, x)
 #define enet_ptp_feature_enable(x) enet_ptp_feature_enable(ENETx, x)
 #define enet_ptp_subsecond_increment_config(x) enet_ptp_subsecond_increment_config(ENETx, x)
@@ -119,7 +119,7 @@ void Gd32PtpGetTime(gd32::ptp::ptptime* ptp_time) {
     enet_ptp_system_time_get(&systime);
 
     ptp_time->tv_sec = systime.second;
-#if !defined(GD32F4XX)
+#ifndef GD32F4XX
     ptp_time->tv_nsec = systime.nanosecond;
 #else
     ptp_time->tv_nsec = gd32::PtpSubsecond2Nanosecond(systime.subsecond);
@@ -153,7 +153,7 @@ void Gd32PtpUpdateTime(const gd32::ptp::time_t* time) {
     }
 
     const auto kSubSecond = gd32::PtpNanosecond2Subsecond(nano_second);
-#if defined(GD32H7XX)
+#ifdef GD32H7XX
     const auto kAddend = ENET_PTP_TSADDEND(ENETx);
 #else
     const auto kAddend = ENET_PTP_TSADDEND;

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_IGMP_H_
-#define NETWORK_IGMP_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_IGMP_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_IGMP_H_
 
 #include <cstdint>
 
@@ -33,4 +33,4 @@ void JoinGroup(int32_t handle, uint32_t ip);
 void LeaveGroup(int32_t handle, uint32_t ip);
 } // namespace network::igmp
 
-#endif // NETWORK_IGMP_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_IGMP_H_

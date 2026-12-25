@@ -33,13 +33,11 @@
 #include "network_config.h"
 #include "rdm.h"
 #include "rdm_discovery.h"
-#include "firmware/debug/debug_debug.h"
 #if defined(CONFIG_PANELLED_RDM_PORT) || defined(CONFIG_PANELLED_RDM_NO_PORT)
 #include "panelled.h"
 #endif // defined(CONFIG_PANELLED_RDM_PORT) || defined(CONFIG_PANELLED_RDM_NO_PORT)
-#include "artnet_debug.h"
+#include "../../../debug.h"
 #include "rdm_message_print.h"
-#include "rdm_debug.h"
 
 namespace rdm::discovery {
 void Starting(uint32_t port_index, [[maybe_unused]] Type type) {
@@ -321,9 +319,7 @@ void ArtNetNode::HandleRdm(uint32_t length) {
 
             Rdm::TransmitRaw(port_index, kRdmData);
 
-            if constexpr (kShowRdmMessageEnabled) {
-                rdm::message::Print(kRdmData);
-            }
+            rdm::message::Print(kRdmData);
 
 #ifdef CONFIG_PANELLED_RDM_PORT
             panelled::On(panelled::kPortARdm << port_index);
@@ -337,9 +333,7 @@ void ArtNetNode::HandleRdm(uint32_t length) {
 
                 Rdm::TransmitRaw(port_index, kRdmData);
 
-                if constexpr (kShowRdmMessageEnabled) {
-                    rdm::message::Print(kRdmData);
-                }
+                rdm::message::Print(kRdmData);
             }
 
 #ifdef CONFIG_PANELLED_RDM_PORT

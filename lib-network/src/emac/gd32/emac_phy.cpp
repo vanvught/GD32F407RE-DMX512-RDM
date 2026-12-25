@@ -29,9 +29,8 @@
 #include "emac/mmi.h"
 #include "firmware/debug/debug_printbits.h"
 #include "gd32_timers.h"
-#include "emac/emac_debug.h"
+#include "../debug.h"
 #include "gd32.h" // IWYU pragma: keep
-#include "firmware/ansi_colour.h"
 
 namespace emac::phy {
 bool Read(uint16_t address, uint16_t reg, uint16_t& value) {
@@ -79,7 +78,7 @@ bool Config(uint16_t address) {
         EMAC_PHY_DEBUG_EXIT();
         return false;
     }
-#elif defined GD32F20X
+#elifdef GD32F20X
     if (ENET_RANGE(kAhbClk, 20000000U, 35000000U)) {
         reg |= ENET_MDC_HCLK_DIV16;
     } else if (ENET_RANGE(kAhbClk, 35000000U, 60000000U)) {
@@ -92,7 +91,7 @@ bool Config(uint16_t address) {
         EMAC_PHY_DEBUG_EXIT();
         return false;
     }
-#elif defined GD32F4XX
+#elifdef GD32F4XX
     if (ENET_RANGE(kAhbClk, 20000000U, 35000000U)) {
         reg |= ENET_MDC_HCLK_DIV16;
     } else if (ENET_RANGE(kAhbClk, 35000000U, 60000000U)) {
@@ -107,7 +106,7 @@ bool Config(uint16_t address) {
         EMAC_PHY_DEBUG_EXIT();
         return false;
     }
-#elif defined GD32H7XX
+#elifdef GD32H7XX
     if (ENET_RANGE(kAhbClk, 20000000U, 35000000U)) {
         reg |= ENET_MDC_HCLK_DIV16;
     } else if (ENET_RANGE(kAhbClk, 35000000U, 60000000U)) {

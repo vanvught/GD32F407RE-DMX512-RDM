@@ -26,7 +26,7 @@
 #include <cstdint>
 
 #include "artnetnode.h"
-#include "artnet_debug.h"
+#include "../../../debug.h"
 
 void ArtNetNode::SetRdm(bool do_enable) {
     ARTNET_RDM_DEBUG_ENTRY();

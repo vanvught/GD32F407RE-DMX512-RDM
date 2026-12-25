@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_GPIO_H_
-#define GD32_GPIO_H_
+#ifndef LIB_GD32_INCLUDE_GD32_GPIO_H_
+#define LIB_GD32_INCLUDE_GD32_GPIO_H_
 
 #include <cstdint>
 #ifndef __cplusplus
@@ -360,4 +360,4 @@ inline void gd32_gpio_init() {
 #endif // defined(GD32F4XX) || defined(GD32H7XX)
 #endif // __cplusplus
 
-#endif // GD32_GPIO_H_
+#endif // LIB_GD32_INCLUDE_GD32_GPIO_H_

@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXRECEIVER_H_
-#define DMXRECEIVER_H_
+#ifndef LIB_DMX_INCLUDE_DMXRECEIVER_H_
+#define LIB_DMX_INCLUDE_DMXRECEIVER_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -110,4 +110,4 @@ class DMXReceiver : Dmx {
     bool disable_output_{false};
 };
 
-#endif // DMXRECEIVER_H_
+#endif // LIB_DMX_INCLUDE_DMXRECEIVER_H_

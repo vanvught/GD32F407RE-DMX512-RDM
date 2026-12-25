@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSOR_H_
-#define RDM_SENSOR_H_
+#ifndef LIB_RDM_INCLUDE_RDM_SENSOR_H_
+#define LIB_RDM_INCLUDE_RDM_SENSOR_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -195,4 +195,4 @@ class Sensor {
 };
 } // namespace rdm
 
-#endif // RDM_SENSOR_H_
+#endif // LIB_RDM_INCLUDE_RDM_SENSOR_H_

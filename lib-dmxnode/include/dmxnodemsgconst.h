@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODEMSGCONST_H_
-#define DMXNODEMSGCONST_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODEMSGCONST_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODEMSGCONST_H_
 
 struct DmxNodeMsgConst {
     static inline const char kStart[] = "Starting DMX Node";
@@ -31,4 +31,4 @@ struct DmxNodeMsgConst {
     static inline const char kRdmRun[] = "Running RDM Discovery";
 };
 
-#endif // DMXNODEMSGCONST_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODEMSGCONST_H_

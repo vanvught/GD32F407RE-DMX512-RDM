@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODE_OUTPUTTYPE_H_
-#define DMXNODE_OUTPUTTYPE_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODE_OUTPUTTYPE_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODE_OUTPUTTYPE_H_
 
 #include <cstdint>
 
@@ -188,4 +188,4 @@ inline constexpr auto kOutputType = OutputType::kUndefined;
 #endif // defined(DMXNODE_OUTPUT_DMX) && defined(RDM_CONTROLLER)
 } // namespace dmxnode
 
-#endif // DMXNODE_OUTPUTTYPE_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODE_OUTPUTTYPE_H_

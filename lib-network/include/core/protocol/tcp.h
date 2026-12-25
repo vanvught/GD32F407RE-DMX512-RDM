@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_TCP_H_
-#define CORE_PROTOCOL_TCP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_TCP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_TCP_H_
 
 #include <cstdint>
 
@@ -65,4 +65,4 @@ inline constexpr uint16_t kTcpDataMss = network::ethernet::kMtuSize - ip4::kHead
 inline constexpr uint16_t kTcpSynMss = network::ethernet::kMtuSize - ip4::kHeaderSize - kHeaderSize - kTcpOptSyn; // 1444
 } // namespace network::tcp
 
-#endif // CORE_PROTOCOL_TCP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_TCP_H_

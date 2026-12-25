@@ -23,14 +23,15 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_UART0_H_
-#define GD32_UART0_H_
+#ifndef LIB_GD32_INCLUDE_UART0_H_
+#define LIB_GD32_INCLUDE_UART0_H_
 
 namespace uart0 {
 void Init();
 void PutChar(int c);
 void Puts(const char* s);
 int GetChar();
+void Flush();
 } // namespace uart0
 
-#endif // GD32_UART0_H_
+#endif // LIB_GD32_INCLUDE_UART0_H_

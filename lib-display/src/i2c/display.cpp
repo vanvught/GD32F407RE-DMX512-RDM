@@ -27,7 +27,7 @@
 #include <cassert>
 
 #include "display.h"
-#include "display_debug.h"
+#include "../debug.h"
 #include "displayset.h"
 #include "i2c/ssd1306.h"
 #ifdef CONFIG_DISPLAY_ENABLE_SSD1311
@@ -38,7 +38,6 @@
 #endif // CONFIG_DISPLAY_ENABLE_HD44780
 #include "i2c.h"
 #include "gpio.h"
-#include "firmware/debug/debug_debug.h"
 
 namespace display::timeout {
 void irq_init();

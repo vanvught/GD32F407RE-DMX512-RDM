@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETTIMECODE_H_
-#define ARTNETTIMECODE_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETTIMECODE_H_
+#define LIB_ARTNET_INCLUDE_ARTNETTIMECODE_H_
 
 #include <cstdint>
 
@@ -40,4 +40,4 @@ struct TimeCode {
 
 typedef void (*ArtTimeCodeCallbackFunctionPtr)(const struct artnet::TimeCode*);
 
-#endif // ARTNETTIMECODE_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETTIMECODE_H_

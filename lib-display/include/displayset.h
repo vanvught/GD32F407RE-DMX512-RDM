@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DISPLAYSET_H_
-#define DISPLAYSET_H_
+#ifndef LIB_DISPLAY_INCLUDE_DISPLAYSET_H_
+#define LIB_DISPLAY_INCLUDE_DISPLAYSET_H_
 
 #include <cstdint>
 
@@ -72,4 +72,4 @@ class DisplaySet
     bool clear_end_of_line_{false};
 };
 
-#endif // DISPLAYSET_H_
+#endif // LIB_DISPLAY_INCLUDE_DISPLAYSET_H_

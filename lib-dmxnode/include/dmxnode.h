@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODE_H_
-#define DMXNODE_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODE_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODE_H_
 
 #include <cstdint>
 #include <cstring>
@@ -325,4 +325,4 @@ class DmxNode {
     } port_[dmxnode::kMaxPorts];
 };
 
-#endif // DMXNODE_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODE_H_

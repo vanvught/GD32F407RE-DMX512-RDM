@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#if defined(CONFIG_CLIB_USE_UART0)
+#ifdef CONFIG_CLIB_USE_UART0
 namespace uart0 {
 int GetChar();
 } // namespace uart0

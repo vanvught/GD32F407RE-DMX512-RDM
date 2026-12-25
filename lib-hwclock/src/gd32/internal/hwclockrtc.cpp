@@ -23,13 +23,13 @@
  * THE SOFTWARE.
  */
 
-#if !defined(_TIME_STAMP_DAY_)
+#ifndef _TIME_STAMP_DAY_
 #define _TIME_STAMP_DAY_ 0
 #endif // _TIME_STAMP_DAY_
-#if !defined(_TIME_STAMP_MONTH_)
+#ifndef _TIME_STAMP_MONTH_
 #define _TIME_STAMP_MONTH_ 1
 #endif // _TIME_STAMP_MONTH_
-#if !defined(_TIME_STAMP_YEAR_)
+#ifndef _TIME_STAMP_YEAR_
 #define _TIME_STAMP_YEAR_ (2026 - 1900)
 #endif // _TIME_STAMP_YEAR_
 
@@ -59,7 +59,7 @@ static rtc_parameter_struct rtc_initpara;
 
 #if defined(GD32F4XX) || defined(GD32H7XX)
 static bool RtcConfiguration() {
-#if defined(RTC_CLOCK_SOURCE_IRC32K)
+#ifdef RTC_CLOCK_SOURCE_IRC32K
     rcu_osci_on(RCU_IRC32K);
     if (SUCCESS != rcu_osci_stab_wait(RCU_IRC32K)) {
         return false;
@@ -117,7 +117,7 @@ void HwClock::RtcProbe() {
     HWCLOCK_DEBUG_ENTRY();
 
 #if defined(GD32F4XX) || defined(GD32H7XX)
-#if defined(RTC_CLOCK_SOURCE_IRC32K)
+#ifdef RTC_CLOCK_SOURCE_IRC32K
     rtc_initpara.factor_syn = 0x13F;
     rtc_initpara.factor_asyn = = 0x63;
 #elif defined(RTC_CLOCK_SOURCE_LXTAL)

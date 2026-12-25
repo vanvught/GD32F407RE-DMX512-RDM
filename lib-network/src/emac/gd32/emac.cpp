@@ -28,14 +28,14 @@
 #include <cstring>
 
 #include "common/utils/utils_string.h"
-#include "emac_counters.h"
+#include "counters.h"
 #include "emac/emac_phy.h"
 #ifdef CONFIG_NET_ENABLE_PTP
 #ifndef DISABLE_RTC
 #include "hwclock.h"
 #endif // DISABLE_RTC
 #endif // CONFIG_NET_ENABLE_PTP
-#include "emac/emac_debug.h"
+#include "../debug.h"
 #include "gd32.h" // IWYU pragma: keep
 #include "common/utils/utils_print.h"
 

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_DISCOVERY_H_
-#define RDM_DISCOVERY_H_
+#ifndef LIB_RDM_INCLUDE_RDM_DISCOVERY_H_
+#define LIB_RDM_INCLUDE_RDM_DISCOVERY_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -143,7 +143,7 @@ class Discovery : rdm::discovery::StateMachine {
         return false;
     }
 
-    void GetStatus(uint8_t data[5]) {
+    void GetStatus(uint8_t data[5]) const {
         data[0] = enabled_;
         data[1] = waiting_;
         data[2] = type_;
@@ -314,4 +314,4 @@ class Discovery : rdm::discovery::StateMachine {
 };
 } // namespace rdm
 
-#endif // RDM_DISCOVERY_H_
+#endif // LIB_RDM_INCLUDE_RDM_DISCOVERY_H_

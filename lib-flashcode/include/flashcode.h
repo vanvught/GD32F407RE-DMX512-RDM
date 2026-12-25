@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef FLASHCODE_H_
-#define FLASHCODE_H_
+#ifndef LIB_FLASHCODE_INCLUDE_FLASHCODE_H_
+#define LIB_FLASHCODE_INCLUDE_FLASHCODE_H_
 
 #include <cstdint>
 #include <span>
@@ -49,7 +49,7 @@
 #define FLASHCODE_DEBUG_PUTS(...) \
     do {                          \
     } while (false)
-#endif
+#endif // DEBUG_FLASHCODE
 
 #ifdef DEBUG_FMC
 #define FMC_DEBUG_ENTRY() DEBUG_ENTRY()
@@ -69,7 +69,7 @@
 #define FMC_DEBUG_PUTS(...) \
     do {                    \
     } while (false)
-#endif // DEBUG_COMMON_FMC
+#endif // DEBUG_FMC
 
 namespace flashcode {
 enum class Result { kOk, kError };
@@ -97,4 +97,4 @@ class FlashCode {
     inline static FlashCode* s_this;
 };
 
-#endif // FLASHCODE_H_
+#endif // LIB_FLASHCODE_INCLUDE_FLASHCODE_H_

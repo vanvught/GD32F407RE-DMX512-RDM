@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXSTATISTICS_H_
-#define DMXSTATISTICS_H_
+#ifndef LIB_DMX_INCLUDE_DMXSTATISTICS_H_
+#define LIB_DMX_INCLUDE_DMXSTATISTICS_H_
 
 #include <cstdint>
 
@@ -50,4 +50,4 @@ struct TotalStatistics {
 };
 } // namespace dmx
 
-#endif // DMXSTATISTICS_H_
+#endif // LIB_DMX_INCLUDE_DMXSTATISTICS_H_

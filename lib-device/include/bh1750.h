@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BH1750_H_
-#define BH1750_H_
+#ifndef LIB_DEVICE_INCLUDE_BH1750_H_
+#define LIB_DEVICE_INCLUDE_BH1750_H_
 
 #include <cstdint>
 
@@ -72,4 +72,4 @@ class BH1750 : I2c {
 };
 } // namespace sensor
 
-#endif // BH1750_H_
+#endif // LIB_DEVICE_INCLUDE_BH1750_H_

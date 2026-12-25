@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_DMX_H_
-#define GD32_DMX_H_
+#ifndef LIB_DMX_INCLUDE_GD32_DMX_H_
+#define LIB_DMX_INCLUDE_GD32_DMX_H_
 
 #include <cstdint>
 #include <span>
@@ -230,4 +230,4 @@ void Dmx::SetTransmitDataWithoutSC(uint32_t port_index, const uint8_t* pData, ui
 }
 
 #undef DMX_HANDLE_SEND_CASE
-#endif // GD32_DMX_H_
+#endif // LIB_DMX_INCLUDE_GD32_DMX_H_

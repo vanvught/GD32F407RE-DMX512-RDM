@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILE_H_
-#define SHOWFILE_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILE_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILE_H_
 
 #include <cstdio>
 
@@ -32,12 +32,12 @@
 #include "showfiletftp.h"
 #include "showfileformat.h"
 #include "showfileprotocol.h"
-#if defined(CONFIG_SHOWFILE_ENABLE_OSC)
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC
 #include "showfileosc.h"
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
 #if defined(OUTPUT_DMX_PIXEL) || defined(OUTPUT_DMX_PIXEL_MULTI)
 #define CONFIG_SHOWFILE_ENABLE_MASTER
-#endif
+#endif // defined(OUTPUT_DMX_PIXEL) || defined(OUTPUT_DMX_PIXEL_MULTI)
 #include "showfile_debug.h"
 
 namespace showfile {
@@ -47,11 +47,11 @@ bool FilenameCheck(const char* show_file_name, int32_t& show_file_number);
 
 class ShowFile final : public ShowFileFormat {
    public:
-#if defined(CONFIG_SHOWFILE_ENABLE_OSC)
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC
     explicit ShowFile(uint16_t port_incoming = osc::port::kDefaultIncoming, uint16_t port_outgoing = osc::port::kDefaultOutgoing);
 #else
     ShowFile();
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
 
     ShowFile(const ShowFile&) = delete;
     ShowFile& operator=(const ShowFile&) = delete;
@@ -111,7 +111,7 @@ class ShowFile final : public ShowFileFormat {
         SHOWFILE_DEBUG_EXIT();
     }
 
-#if !defined(CONFIG_SHOWFILE_DISABLE_RECORD)
+#ifndef CONFIG_SHOWFILE_DISABLE_RECORD
     void Record() {
         SHOWFILE_DEBUG_ENTRY();
 
@@ -129,7 +129,7 @@ class ShowFile final : public ShowFileFormat {
 
         SHOWFILE_DEBUG_EXIT();
     }
-#endif
+#endif // CONFIG_SHOWFILE_DISABLE_RECORD
 
     void Run() { ShowFileFormat::ShowFileRun(status_ == showfile::Status::kPlaying); }
 
@@ -142,13 +142,13 @@ class ShowFile final : public ShowFileFormat {
             puts(" Auto play");
         }
         printf(" %s\n", m_bDoLoop ? "Looping" : "Not looping");
-#if defined(CONFIG_SHOWFILE_DISABLE_RECORD)
+#ifdef CONFIG_SHOWFILE_DISABLE_RECORD
         puts(" Recorder is disabled.");
-#endif
+#endif // CONFIG_SHOWFILE_DISABLE_RECORD
         ShowFileFormat::ShowFilePrint();
-#if defined(CONFIG_SHOWFILE_ENABLE_OSC)
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC
         showfile_osc_.Print();
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
     }
 
     showfile::Mode GetMode() const { return mode_; }
@@ -171,9 +171,9 @@ class ShowFile final : public ShowFileFormat {
 
     void SetPlayerShowFileCurrent(int32_t show_file_number);
 
-#if !defined(CONFIG_SHOWFILE_DISABLE_RECORD)
+#ifndef CONFIG_SHOWFILE_DISABLE_RECORD
     void SetRecorderShowFileCurrent(int32_t show_file_number);
-#endif
+#endif // CONFIG_SHOWFILE_DISABLE_RECORD
 
     const char* GetShowFileNameCurrent() const { return static_cast<const char*>(showfile_name_current_); }
 
@@ -209,16 +209,16 @@ class ShowFile final : public ShowFileFormat {
     bool IsSyncDisabled() { return ShowFileFormat::IsSyncDisabled(); }
 
     void BlackOut() {
-#if defined(CONFIG_SHOWFILE_ENABLE_MASTER)
+#ifdef CONFIG_SHOWFILE_ENABLE_MASTER
         Stop();
         ShowFileFormat::BlackOut();
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_MASTER
     }
 
     void SetMaster([[maybe_unused]] uint32_t master) {
-#if defined(CONFIG_SHOWFILE_ENABLE_MASTER)
+#ifdef CONFIG_SHOWFILE_ENABLE_MASTER
         ShowFileFormat::SetMaster(master);
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_MASTER
     }
 
     /*
@@ -228,25 +228,25 @@ class ShowFile final : public ShowFileFormat {
     void EnableTFTP(bool enable_tftp);
 
     bool IsTFTPEnabled() const {
-#if !defined(CONFIG_SHOWFILE_DISABLE_TFTP)
+#ifndef CONFIG_SHOWFILE_DISABLE_TFTP
         return enable_tftp_;
 #else
         return false;
-#endif
+#endif // CONFIG_SHOWFILE_DISABLE_TFTP
     }
 
     /*
      * OSC
      */
 
-#if defined(CONFIG_SHOWFILE_ENABLE_OSC)
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC
     void SetOscPortIncoming(uint16_t port_incoming) { showfile_osc_.SetPortIncoming(port_incoming); }
     uint16_t GetOscPortIncoming() const { return showfile_osc_.GetPortIncoming(); }
 
     void SetOscPortOutgoing(uint16_t port_outgoing) { showfile_osc_.SetPortOutgoing(port_outgoing); }
 
     uint16_t GetOscPortOutgoing() const { return showfile_osc_.GetPortOutgoing(); }
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
 
     static ShowFile& Instance() {
         assert(s_this != nullptr); // Ensure that s_this is valid
@@ -258,20 +258,20 @@ class ShowFile final : public ShowFileFormat {
     bool AddShow(int32_t show_file_number);
 
    private:
-#if defined(CONFIG_SHOWFILE_ENABLE_OSC)
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC
     ShowFileOSC showfile_osc_;
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
     showfile::Mode mode_{showfile::Mode::kPlayer};
     showfile::Status status_{showfile::Status::kIdle};
     char showfile_name_current_[showfile::kFileNameLength + 1]; // Including '\0'
     uint32_t shows_{0};
     int32_t show_file_number_[showfile::kFileMaxNumber + 1];
     bool auto_play_{false};
-#if !defined(CONFIG_SHOWFILE_DISABLE_TFTP)
+#ifndef CONFIG_SHOWFILE_DISABLE_TFTP
     bool enable_tftp_{false};
     ShowFileTFTP* showfile_tftp_{nullptr};
-#endif
+#endif // CONFIG_SHOWFILE_DISABLE_TFTP
     static inline ShowFile* s_this;
 };
 
-#endif // SHOWFILE_H_
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILE_H_

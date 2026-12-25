@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_CONFIG_H_
-#define SPI_CONFIG_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_CONFIG_CONFIG_LCD_H_
+#define LIB_DISPLAY_INCLUDE_SPI_CONFIG_CONFIG_LCD_H_
 
 #include <cstdint>
 
@@ -79,4 +79,4 @@ inline constexpr uint32_t kHeight = 160;
 #endif // SPI_LCD_HAVE_CS_GPIO
 #endif // H3
 
-#endif // SPI_CONFIG_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_CONFIG_CONFIG_LCD_H_

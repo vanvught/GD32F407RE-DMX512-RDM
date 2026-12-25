@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef UBOOTHEADER_H_
-#define UBOOTHEADER_H_
+#ifndef LIB_FLASHCODEINSTALL_INCLUDE_UBOOTHEADER_H_
+#define LIB_FLASHCODEINSTALL_INCLUDE_UBOOTHEADER_H_
 
 #include <cstdint>
 
@@ -73,4 +73,4 @@ class UBootHeader {
     bool is_compressed_{false};
 };
 
-#endif  // UBOOTHEADER_H_
+#endif // LIB_FLASHCODEINSTALL_INCLUDE_UBOOTHEADER_H_

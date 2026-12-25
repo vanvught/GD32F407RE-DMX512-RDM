@@ -30,7 +30,7 @@
 #include "configstore.h"
 #include "firmware/utc.h"
 #include "firmware/global.h"
-#include "remoteconfig.h"
+#include "../debug.h"
 
 namespace json {
 
@@ -57,15 +57,15 @@ void GlobalParams::SetUtcOffset(std::string_view value) {
 }
 
 void GlobalParams::Store(std::string_view buffer) {
-    ParseJsonWithTable(buffer,kGlobalKeys);
+    ParseJsonWithTable(buffer, kGlobalKeys);
     ConfigStore::Instance().Store(&store_global, &ConfigurationStore::global);
 
     Dump();
 }
 
 void GlobalParams::Set() {
-    int32_t hours;
-    uint32_t minutes;
+    int32_t hours{};
+    uint32_t minutes{};
 
     utc::SplitOffset(store_global.utc_offset, hours, minutes);
     global::SetUtcOffsetIfValid(hours, minutes);
@@ -74,11 +74,11 @@ void GlobalParams::Set() {
 }
 
 void GlobalParams::Dump() {
-    if constexpr (kDebugRemoteConfigEnabled) {
+    if constexpr (remoteconfig::kDebugEnabled) {
         printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::GlobalParamsConst::kFileName);
 
-        int32_t hours;
-        uint32_t minutes;
+        int32_t hours{};
+        uint32_t minutes{};
         utc::SplitOffset(store_global.utc_offset, hours, minutes);
         printf("  %s=%d:%u [%d]\n", GlobalParamsConst::kUtcOffset.name, static_cast<int>(hours), static_cast<unsigned>(minutes), static_cast<unsigned>(store_global.utc_offset));
     }

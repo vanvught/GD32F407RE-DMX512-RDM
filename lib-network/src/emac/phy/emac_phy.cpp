@@ -24,19 +24,18 @@
 
 #include <cstdint>
 #include <cstdio>
-#include <cassert>
 
 #include "common/utils/utils_string.h"
 #include "emac/emac.h"
 #include "emac/emac_phy.h"
 #include "core/netif.h"
 #include "emac/mmi.h"
-#include "emac/emac_debug.h"
+#include "../debug.h"
 #include "firmware/debug/debug_printbits.h"
 #include "softwaretimers.h"
 
 namespace network::global {
-extern emac::phy::Link link_state;
+extern ::emac::phy::Link link_state;
 }
 
 namespace emac::phy {

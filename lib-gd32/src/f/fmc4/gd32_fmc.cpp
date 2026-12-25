@@ -28,7 +28,7 @@
 #include <cassert>
 
 #include "gd32_fmc.h"
-#include "gd32_debug.h"
+#include "../../debug.h"
 #include "gd32.h" // IWYU pragma: keep
 
 namespace {

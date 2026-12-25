@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_DISPLAY_H_
-#define NETWORK_DISPLAY_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_DISPLAY_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_DISPLAY_H_
 
 #include "core/protocol/dhcp.h"
 
@@ -33,4 +33,4 @@ void Hostname();
 void DhcpStatus(network::dhcp::State);
 } // namespace network::display
 
-#endif // NETWORK_DISPLAY_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_DISPLAY_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CONFIG_NET_CONFIG_H_
-#define CONFIG_NET_CONFIG_H_
+#ifndef LIB_NETWORK_CONFIG_NET_CONFIG_H_
+#define LIB_NETWORK_CONFIG_NET_CONFIG_H_
 
 // Valid hostnames (as per RFC 1123) must consist only of ASCII letters (a-z, A-Z), digits (0-9), and hyphens (-). 
 // Labels must be 1-63 characters, with a maximum total length of 253 characters. 
@@ -82,4 +82,4 @@
 # error
 #endif // TCP_MAX_TCBS_ALLOWED
 
-#endif // CONFIG_NET_CONFIG_H_
+#endif // LIB_NETWORK_CONFIG_NET_CONFIG_H_

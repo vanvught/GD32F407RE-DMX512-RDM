@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef EMAC_PHY_RTL8201F_H_
-#define EMAC_PHY_RTL8201F_H_
+#ifndef LIB_NETWORK_INCLUDE_EMAC_PHY_RTL8201F_H_
+#define LIB_NETWORK_INCLUDE_EMAC_PHY_RTL8201F_H_
 
 #include <cstdint>
 
@@ -34,4 +34,4 @@ void SetTxtiming(uint32_t tx_timing);
 void GetTimings(uint32_t& rx_timing, uint32_t& tx_timing);
 } // namespace net::phy::rtl8201f
 
-#endif // EMAC_PHY_RTL8201F_H_
+#endif // LIB_NETWORK_INCLUDE_EMAC_PHY_RTL8201F_H_

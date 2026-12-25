@@ -23,30 +23,33 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILECONST_H_
-#define SHOWFILECONST_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILECONST_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILECONST_H_
 
 namespace showfile {
-enum class Status { 
-	kIdle, 
-	kPlaying, 
-	kStopped, 
-	kEnded, 
-	kRecording, 
-	kUndefined
+enum class Status {
+    kIdle,
+    kPlaying,
+    kStopped,
+    kEnded,
+    kRecording, //
+    kUndefined, //
 };
 
 inline const char kStatus[static_cast<int>(showfile::Status::kUndefined)][12] = {
-	"Idle", 
-	"Playing", 
-	"Stopped", 
-	"Ended", 
-	"Recording"
+    "Idle",      //
+    "Playing",   //
+    "Stopped",   //
+    "Ended",     //
+    "Recording", //
 };
 
 enum class Mode { kPlayer, kRecorder, kUndefined };
 
-inline constexpr char kMode[static_cast<int>(showfile::Mode::kUndefined)][10] = {"Player", "Recorder"};
+inline constexpr char kMode[static_cast<int>(showfile::Mode::kUndefined)][10] = {
+    "Player",   //
+    "Recorder", //
+};
 } // namespace showfile
 
-#endif // SHOWFILECONST_H_
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILECONST_H_

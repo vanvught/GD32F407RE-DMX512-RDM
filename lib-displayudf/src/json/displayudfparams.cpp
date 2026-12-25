@@ -33,28 +33,8 @@
 #include "configurationstore.h"
 #include "common/utils/utils_flags.h"
 #include "common/utils/utils_array.h"
-#include "firmware/debug/debug_debug.h"
+#include "../debug.h"
 #include "displayudf.h"
-
-#ifdef DEBUG_DISPLAYUDFPARAMS
-#define DISPLAYUDFPARAMS_DEBUG_ENTRY() DEBUG_ENTRY()
-#define DISPLAYUDFPARAMS_DEBUG_EXIT() DEBUG_EXIT()
-#define DISPLAYUDFPARAMS_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define DISPLAYUDFPARAMS_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define DISPLAYUDFPARAMS_DEBUG_ENTRY() \
-    do {                               \
-    } while (false)
-#define DISPLAYUDFPARAMS_DEBUG_EXIT() \
-    do {                              \
-    } while (false)
-#define DISPLAYUDFPARAMS_DEBUG_PRINTF(...) \
-    do {                                   \
-    } while (false)
-#define DISPLAYUDFPARAMS_DEBUG_PUTS(...) \
-    do {                                 \
-    } while (false)
-#endif // DEBUG_DISPLAYUDFPARAMS
 
 using common::SetFlagValue;
 using common::store::displayudf::Flags;
@@ -91,7 +71,7 @@ void DisplayUdfParams::SetLabel(std::string_view key, std::string_view value) {
         return;
     }
 
-    DISPLAYUDFPARAMS_DEBUG_PRINTF("%.*s ->%.*s", static_cast<int>(key.size()), key.data(), static_cast<int>(value.size()), value.data());
+    DISPLAYUDF_DEBUG_PRINTF("%.*s ->%.*s", static_cast<int>(key.size()), key.data(), static_cast<int>(value.size()), value.data());
 
     const uint32_t kHash = Fnv1a32(key);
     bool matched = false;
@@ -119,9 +99,7 @@ void DisplayUdfParams::Store(std::string_view buffer) {
     ParseJsonWithTable(buffer, kDisplayUdfKeys);
     ConfigStore::Instance().Store(&store_displayudf, &ConfigurationStore::display_udf);
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 }
 
 void DisplayUdfParams::SetAndShow() {
@@ -136,25 +114,25 @@ void DisplayUdfParams::SetAndShow() {
         if (kLabelIndex != 0) {
             displayudf.Set(kLabelIndex, static_cast<displayudf::Labels>(i));
         } else {
-            displayudf.Set(255, static_cast<displayudf::Labels>(i));
+            displayudf.Set(UINT8_MAX, static_cast<displayudf::Labels>(i));
         }
     }
 
     displayudf.Show();
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 }
 
 void DisplayUdfParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::DisplayUdfParamsConst::kFileName);
-    printf(" %s=%u\n", DisplayUdfParamsConst::kIntensity.name, static_cast<unsigned>(store_displayudf.intensity));
-    printf(" %s=%u\n", DisplayUdfParamsConst::kSleepTimeout.name, static_cast<unsigned>(store_displayudf.sleep_timeout));
-    printf(" %s=%u\n", DisplayUdfParamsConst::kFlipVertically.name, static_cast<unsigned>(common::IsFlagSet(store_displayudf.flags, Flags::Flag::kFlipVertically)));
+    if constexpr (displayudf::kDebugEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::DisplayUdfParamsConst::kFileName);
+        printf(" %s=%u\n", DisplayUdfParamsConst::kIntensity.name, static_cast<unsigned>(store_displayudf.intensity));
+        printf(" %s=%u\n", DisplayUdfParamsConst::kSleepTimeout.name, static_cast<unsigned>(store_displayudf.sleep_timeout));
+        printf(" %s=%u\n", DisplayUdfParamsConst::kFlipVertically.name, static_cast<unsigned>(common::IsFlagSet(store_displayudf.flags, Flags::Flag::kFlipVertically)));
 
-    for (uint32_t i = 0; i < common::ArraySize(DisplayUdfParamsConst::kLabels); ++i) {
-        printf(" %s=%u\n", DisplayUdfParamsConst::kLabels[i].name, static_cast<unsigned>(store_displayudf.label_index[i]));
+        for (uint32_t i = 0; i < common::ArraySize(DisplayUdfParamsConst::kLabels); ++i) {
+            printf(" %s=%u\n", DisplayUdfParamsConst::kLabels[i].name, static_cast<unsigned>(store_displayudf.label_index[i]));
+        }
     }
 }
 } // namespace json

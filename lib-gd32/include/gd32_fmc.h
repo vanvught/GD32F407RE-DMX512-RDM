@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_FMC_H_
-#define GD32_FMC_H_
+#ifndef LIB_GD32_INCLUDE_GD32_FMC_H_
+#define LIB_GD32_INCLUDE_GD32_FMC_H_
 
 #include <cstdint>
 #include <span>
@@ -49,4 +49,4 @@ bool Erase(uint32_t offset, uint32_t length, Result& result);
 bool Write(uint32_t offset, std::span<const uint8_t> buffer, Result& result);
 } // namespace gd32::fmc
 
-#endif // GD32_FMC_H_
+#endif // LIB_GD32_INCLUDE_GD32_FMC_H_

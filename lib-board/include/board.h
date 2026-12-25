@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BOARD_H_
-#define BOARD_H_
+#ifndef LIB_BOARD_INCLUDE_BOARD_H_
+#define LIB_BOARD_INCLUDE_BOARD_H_
 
 #include <cstdint>
 #include <string_view>
@@ -59,4 +59,4 @@ const char* Website();
 #include "linux_board.h"
 #endif // GD32
 
-#endif // BOARD_H_
+#endif // LIB_BOARD_INCLUDE_BOARD_H_

@@ -1,5 +1,5 @@
 /**
- * @file rdm_debug.h
+ * @file debug.h
  *
  */
 /* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,8 +23,10 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_DEBUG_H_
-#define RDM_DEBUG_H_
+#ifndef LIB_RDM_INCLUDE_RDM_DEBUG_H_
+#define LIB_RDM_INCLUDE_RDM_DEBUG_H_
+
+#include "firmware/debug/debug_debug.h"
 
 namespace rdm {
 inline constexpr bool kDebugEnabled =
@@ -32,41 +34,42 @@ inline constexpr bool kDebugEnabled =
     true;
 #else
     false;
-#endif
-namespace device {
+#endif // DEBUG_RDM
+
+inline constexpr bool kShowMessageEnabled =
+#ifdef DEBUG_RDM_SHOW_MESSAGE
+    true;
+#else
+    false;
+#endif // DEBUG_RDM_SHOW_MESSAGE
+} // namespace rdm
+
+namespace rdm::device {
 inline constexpr bool kDebugEnabled =
 #ifdef DEBUG_RDM_DEVICE
     true;
 #else
     false;
-#endif
-} // namespace device
-namespace discovery {
+#endif // DEBUG_RDM_DEVICE
+} // namespace rdm::device
+
+namespace rdm::discovery {
 inline constexpr bool kDebugEnabled =
 #ifdef DEBUG_RDM_DISCOVERY
     true;
 #else
     false;
-#endif
-} // namespace discovery
-namespace llrp {
+#endif // DEBUG_RDM_DISCOVERY
+} // namespace rdm::discovery
+
+namespace rdm::llrp {
 inline constexpr bool kDebugEnabled =
 #ifdef DEBUG_RDM_LLRP
     true;
 #else
     false;
-#endif
-} // namespace llrp
-} // namespace rdm
-
-namespace llrp::device {
-inline constexpr bool kDebugEnabled =
-#ifdef DEBUG_LLRP_DEVICE
-    true;
-#else
-    false;
-#endif
-} // namespace llrp::device
+#endif // DEBUG_RDM_LLRP
+} // namespace rdm::llrp
 
 namespace rdmnet {
 inline constexpr bool kDebugEnabled =
@@ -74,142 +77,164 @@ inline constexpr bool kDebugEnabled =
     true;
 #else
     false;
-#endif
+#endif // DEBUG_RDMNET
 } // namespace rdmnet
 
-inline constexpr bool kShowRdmMessageEnabled =
-#ifdef DEBUG_RDM_SHOW_MESSAGE
+namespace rdm::device::params {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_RDM_DEVICE_PARAMS
     true;
 #else
     false;
-#endif // DEBUG_RDM_SHOW_MESSAGE
-
-#include "firmware/debug/debug_debug.h" // IWYU pragma: keep
-
-#ifdef DEBUG_RDM
-inline constexpr bool kDebugRdmEnabled = true;
-#define RDM_DEBUG_ENTRY() DEBUG_ENTRY()
-#define RDM_DEBUG_EXIT() DEBUG_EXIT()
-#define RDM_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define RDM_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-inline constexpr bool kDebugRdmEnabled = false;
-#define RDM_DEBUG_ENTRY() \
-    do {                  \
-    } while (false)
-#define RDM_DEBUG_EXIT() \
-    do {                 \
-    } while (false)
-#define RDM_DEBUG_PRINTF(...) \
-    do {                      \
-    } while (false)
-#define RDM_DEBUG_PUTS(...) \
-    do {                    \
-    } while (false)
-#endif // DEBUG_RDM
-
-#ifdef DEBUG_RDM_DEVICE_PARAMS
-inline constexpr bool kDebugRdmDeviceParamsEnabled = true;
-#define RDM_DEVICE_PARAMS_DEBUG_ENTRY() DEBUG_ENTRY()
-#define RDM_DEVICE_PARAMS_DEBUG_EXIT() DEBUG_EXIT()
-#define RDM_DEVICE_PARAMS_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define RDM_DEVICE_PARAMS_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-inline constexpr bool kDebugRdmDeviceParamsEnabled = false;
-#define RDM_DEVICE_PARAMS_DEBUG_ENTRY() \
-    do {                                \
-    } while (false)
-#define RDM_DEVICE_PARAMS_DEBUG_EXIT() \
-    do {                               \
-    } while (false)
-#define RDM_DEVICE_PARAMS_DEBUG_PRINTF(...) \
-    do {                                    \
-    } while (false)
-#define RDM_DEVICE_PARAMS_DEBUG_PUTS(...) \
-    do {                                  \
-    } while (false)
 #endif // DEBUG_RDM_DEVICE_PARAMS
+} // namespace rdm::device::params
 
-#ifdef DEBUG_RDM_DISCOVERY
-inline constexpr bool kDebugRdmDiscoveryEnabled = true;
-#define RDM_DISCOVERY_DEBUG_ENTRY() DEBUG_ENTRY()
-#define RDM_DISCOVERY_DEBUG_EXIT() DEBUG_EXIT()
-#define RDM_DISCOVERY_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define RDM_DISCOVERY_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-inline constexpr bool kDebugRdmDiscoveryEnabled = false;
-#define RDM_DISCOVERY_DEBUG_ENTRY() \
-    do {                            \
+#define RDM_DEBUG_ENTRY()                   \
+    do {                                    \
+        if constexpr (rdm::kDebugEnabled) { \
+            DEBUG_ENTRY();                  \
+        }                                   \
     } while (false)
-#define RDM_DISCOVERY_DEBUG_EXIT() \
-    do {                           \
-    } while (false)
-#define RDM_DISCOVERY_DEBUG_PRINTF(...) \
-    do {                                \
-    } while (false)
-#define RDM_DISCOVERY_DEBUG_PUTS(...) \
-    do {                              \
-    } while (false)
-#endif // DEBUG_RDM_DISCOVERY
 
-#ifdef DEBUG_RDMNET
-#define RDMNET_DEBUG_ENTRY() DEBUG_ENTRY()
-#define RDMNET_DEBUG_EXIT() DEBUG_EXIT()
-#define RDMNET_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define RDMNET_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define RDMNET_DEBUG_ENTRY() \
-    do {                     \
+#define RDM_DEBUG_EXIT()                    \
+    do {                                    \
+        if constexpr (rdm::kDebugEnabled) { \
+            DEBUG_EXIT();                   \
+        }                                   \
     } while (false)
-#define RDMNET_DEBUG_EXIT() \
-    do {                    \
-    } while (false)
-#define RDMNET_DEBUG_PRINTF(...) \
-    do {                         \
-    } while (false)
-#define RDMNET_DEBUG_PUTS(...) \
-    do {                       \
-    } while (false)
-#endif // DEBUG_RDMNET
 
-#ifdef DEBUG_RDM_LLRP
-#define RDM_LLRP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define RDM_LLRP_DEBUG_EXIT() DEBUG_EXIT()
-#define RDM_LLRP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define RDM_LLRP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define RDM_LLRP_DEBUG_ENTRY() \
-    do {                       \
+#define RDM_DEBUG_PRINTF(...)               \
+    do {                                    \
+        if constexpr (rdm::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);      \
+        }                                   \
     } while (false)
-#define RDM_LLRP_DEBUG_EXIT() \
-    do {                      \
-    } while (false)
-#define RDM_LLRP_DEBUG_PRINTF(...) \
-    do {                           \
-    } while (false)
-#define RDM_LLRP_DEBUG_PUTS(...) \
-    do {                         \
-    } while (false)
-#endif // DEBUG_RDM_LLRP
 
-#ifdef DEBUG_LLRP_DEVICE
-#define LLRP_DEVICE_DEBUG_ENTRY() DEBUG_ENTRY()
-#define LLRP_DEVICE_DEBUG_EXIT() DEBUG_EXIT()
-#define LLRP_DEVICE_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define LLRP_DEVICE_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define LLRP_DEVICE_DEBUG_ENTRY() \
-    do {                          \
+#define RDM_DEBUG_PUTS(...)                 \
+    do {                                    \
+        if constexpr (rdm::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);        \
+        }                                   \
     } while (false)
-#define LLRP_DEVICE_DEBUG_EXIT() \
-    do {                         \
-    } while (false)
-#define LLRP_DEVICE_DEBUG_PRINTF(...) \
-    do {                              \
-    } while (false)
-#define LLRP_DEVICE_DEBUG_PUTS(...) \
-    do {                            \
-    } while (false)
-#endif // DEBUG_LLRP_DEVICE
 
-#endif // RDM_DEBUG_H_
+//---
+
+#define RDM_DEVICE_PARAMS_DEBUG_ENTRY()                     \
+    do {                                                    \
+        if constexpr (rdm::device::params::kDebugEnabled) { \
+            DEBUG_ENTRY();                                  \
+        }                                                   \
+    } while (false)
+
+#define RDM_DEVICE_PARAMS_DEBUG_EXIT()                      \
+    do {                                                    \
+        if constexpr (rdm::device::params::kDebugEnabled) { \
+            DEBUG_EXIT();                                   \
+        }                                                   \
+    } while (false)
+
+#define RDM_DEVICE_PARAMS_DEBUG_PRINTF(...)                 \
+    do {                                                    \
+        if constexpr (rdm::device::params::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);                      \
+        }                                                   \
+    } while (false)
+
+#define RDM_DEVICE_PARAMS_DEBUG_PUTS(...)                   \
+    do {                                                    \
+        if constexpr (rdm::device::params::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);                        \
+        }                                                   \
+    } while (false)
+
+//---
+
+#define RDM_DISCOVERY_DEBUG_ENTRY()                    \
+    do {                                               \
+        if constexpr (rdm::discovery::kDebugEnabled) { \
+            DEBUG_ENTRY();                             \
+        }                                              \
+    } while (false)
+
+#define RDM_DISCOVERY_DEBUG_EXIT()                     \
+    do {                                               \
+        if constexpr (rdm::discovery::kDebugEnabled) { \
+            DEBUG_EXIT();                              \
+        }                                              \
+    } while (false)
+
+#define RDM_DISCOVERY_DEBUG_PRINTF(...)                \
+    do {                                               \
+        if constexpr (rdm::discovery::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);                 \
+        }                                              \
+    } while (false)
+
+#define RDM_DISCOVERY_DEBUG_PUTS(...)                  \
+    do {                                               \
+        if constexpr (rdm::discovery::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);                   \
+        }                                              \
+    } while (false)
+
+//---
+
+#define RDMNET_DEBUG_ENTRY()                   \
+    do {                                       \
+        if constexpr (rdmnet::kDebugEnabled) { \
+            DEBUG_ENTRY();                     \
+        }                                      \
+    } while (false)
+
+#define RDMNET_DEBUG_EXIT()                    \
+    do {                                       \
+        if constexpr (rdmnet::kDebugEnabled) { \
+            DEBUG_EXIT();                      \
+        }                                      \
+    } while (false)
+
+#define RDMNET_DEBUG_PRINTF(...)               \
+    do {                                       \
+        if constexpr (rdmnet::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);         \
+        }                                      \
+    } while (false)
+
+#define RDMNET_DEBUG_PUTS(...)                 \
+    do {                                       \
+        if constexpr (rdmnet::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);           \
+        }                                      \
+    } while (false)
+
+//---
+
+#define RDM_LLRP_DEBUG_ENTRY()                    \
+    do {                                          \
+        if constexpr (rdm::llrp::kDebugEnabled) { \
+            DEBUG_ENTRY();                        \
+        }                                         \
+    } while (false)
+
+#define RDM_LLRP_DEBUG_EXIT()                     \
+    do {                                          \
+        if constexpr (rdm::llrp::kDebugEnabled) { \
+            DEBUG_EXIT();                         \
+        }                                         \
+    } while (false)
+
+#define RDM_LLRP_DEBUG_PRINTF(...)                \
+    do {                                          \
+        if constexpr (rdm::llrp::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);            \
+        }                                         \
+    } while (false)
+
+#define RDM_LLRP_DEBUG_PUTS(...)                  \
+    do {                                          \
+        if constexpr (rdm::llrp::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);              \
+        }                                         \
+    } while (false)
+
+#endif // LIB_RDM_INCLUDE_RDM_DEBUG_H_

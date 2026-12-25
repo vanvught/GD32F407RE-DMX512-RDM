@@ -26,7 +26,7 @@
 #include <cstdio>
 
 #include "json/dmxsendparams.h"
-#include "dmx_debug.h"
+#include "../debug.h"
 #include "json/dmxsendparamsconst.h"
 #include "json/json_parser.h"
 #include "json/json_parsehelper.h"
@@ -100,7 +100,7 @@ void DmxSendParams::Set() {
 }
 
 void DmxSendParams::Dump() {
-    if constexpr (kDebugDmxEnabled) {
+    if constexpr (dmx::kDebugEnabled) {
         printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::DmxSendParamsConst::kFileName);
         printf(" %s=%u\n", DmxSendParamsConst::kBreakTime.name, store_dmx_send.break_time);
         printf(" %s=%u\n", DmxSendParamsConst::kMabTime.name, store_dmx_send.mab_time);

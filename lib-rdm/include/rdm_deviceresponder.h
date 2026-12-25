@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_DEVICERESPONDER_H_
-#define RDM_DEVICERESPONDER_H_
+#ifndef LIB_RDM_INCLUDE_RDM_DEVICERESPONDER_H_
+#define LIB_RDM_INCLUDE_RDM_DEVICERESPONDER_H_
 
 #include <cstdint>
 #include <cstring>
@@ -353,4 +353,4 @@ class DeviceResponder {
     static inline DeviceResponder* s_this;
 };
 } // namespace rdm
-#endif // RDM_DEVICERESPONDER_H_
+#endif // LIB_RDM_INCLUDE_RDM_DEVICERESPONDER_H_

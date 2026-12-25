@@ -3,8 +3,8 @@
  */
 /* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org */
 
-#ifndef JSON_SHOWFILEPARAMS_H_
-#define JSON_SHOWFILEPARAMS_H_
+#ifndef LIB_SHOWFILE_INCLUDE_JSON_SHOWFILEPARAMS_H_
+#define LIB_SHOWFILE_INCLUDE_JSON_SHOWFILEPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/json_key.h"
@@ -41,10 +41,10 @@ class ShowFileParams : public JsonParamsBase<ShowFileParams> {
         MakeKey(SetShow, ShowFileParamsConst::kShow),                     //
         MakeKey(SetOptionAutoPlay, ShowFileParamsConst::kOptionAutoPlay), //
         MakeKey(SetOptionLoop, ShowFileParamsConst::kOptionLoop),         //
-#if defined(CONFIG_SHOWFILE_ENABLE_OSC)                                   //
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC                                   //
         MakeKey(SetIncomingPort, OscParamsConst::kIncomingPort),          //
         MakeKey(SetOutgoingPort, OscParamsConst::kOutgoingPort),
-#endif
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
     };
 
     inline static common::store::ShowFile store_showfile;
@@ -53,4 +53,4 @@ class ShowFileParams : public JsonParamsBase<ShowFileParams> {
 };
 } // namespace json
 
-#endif // JSON_SHOWFILEPARAMS_H_
+#endif // LIB_SHOWFILE_INCLUDE_JSON_SHOWFILEPARAMS_H_

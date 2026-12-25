@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BWSPILCD_H_
-#define BWSPILCD_H_
+#ifndef LIB_DEVICE_INCLUDE_BWSPILCD_H_
+#define LIB_DEVICE_INCLUDE_BWSPILCD_H_
 
 #include <cstdint>
 
@@ -105,4 +105,4 @@ class BwSpiLcd : BwSpi {
     uint32_t write_us_ = timing::Micros();
 };
 
-#endif // BWSPILCD_H_
+#endif // LIB_DEVICE_INCLUDE_BWSPILCD_H_

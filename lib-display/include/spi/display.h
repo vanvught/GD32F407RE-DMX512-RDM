@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_DISPLAY_H_
-#define SPI_DISPLAY_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_DISPLAY_H_
+#define LIB_DISPLAY_INCLUDE_SPI_DISPLAY_H_
 
 #ifndef CONFIG_DISPLAY_USE_SPI
 #error
@@ -49,7 +49,7 @@
 #ifdef CONFIG_USE_ILI9341
 #include "spi/ili9341.h"
 using LcdDriver = ILI9341;
-#elif defined(CONFIG_USE_ST7735S)
+#elifdef CONFIG_USE_ST7735S
 #include "spi/st7735s.h"
 using LcdDriver = ST7735S;
 #else
@@ -62,7 +62,6 @@ using LcdDriver = ST7789;
 #ifdef DISPLAYTIMEOUT_GPIO
 #include "gpio.h"
 #endif // DISPLAYTIMEOUT_GPIO
-#include "display_debug.h"
 
 #ifdef SPI_LCD_HAVE_CS_GPIO
 inline constexpr uint32_t CS_GPIO = SPI_LCD_CS_GPIO;
@@ -73,8 +72,6 @@ inline constexpr uint32_t CS_GPIO = 0;
 class Display : public LcdDriver {
    public:
     Display(uint32_t cs = CS_GPIO) : LcdDriver(cs) {
-        DISPLAY_DEBUG_ENTRY();
-
         s_this = this;
 
         SetBackLight(1);
@@ -89,10 +86,9 @@ class Display : public LcdDriver {
 #endif // DISPLAYTIMEOUT_GPIO
 
         PrintInfo();
-        DISPLAY_DEBUG_EXIT();
     }
 
-    ~Display() {}
+    ~Display() = default;
 
     bool IsDetected() const { return true; }
 
@@ -130,11 +126,11 @@ class Display : public LcdDriver {
         }
     }
 
-	void PutString(const char* p) {
-	    while (*p != '\0') {
-	        PutChar(static_cast<int>(*p++));
-	    }
-	}
+    void PutString(const char* p) {
+        while (*p != '\0') {
+            PutChar(static_cast<int>(*p++));
+        }
+    }
 
     void ClearLine(uint32_t nLine) {
         if (__builtin_expect((!(nLine <= rows_)), 0)) {
@@ -214,10 +210,10 @@ class Display : public LcdDriver {
         Write(rows_, text);
     }
 
-	void TextStatus(const char* text, ansi::Colours::Colour colour) {
-	    TextStatus(text);
-		printf("%s%s%s\n", ansi::Colours::Foreground(colour), text, ansi::Colours::Fg::kDefault);
-	}
+    void TextStatus(const char* text, ansi::Colours::Colour colour) {
+        TextStatus(text);
+        printf("%s%s%s\n", ansi::Colours::Foreground(colour), text, ansi::Colours::Fg::kDefault);
+    }
 
     void Progress() {
         static constexpr char kSymbols[] = {'/', '-', '\\', '|'};
@@ -314,4 +310,4 @@ class Display : public LcdDriver {
 #endif // defined(CONFIG_SPI_LCD_OPTIMIZE_O2) || defined(CONFIG_SPI_LCD_OPTIMIZE_O3)
 #endif // defined(__GNUC__) && !defined(__clang__)
 
-#endif // SPI_DISPLAY_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_DISPLAY_H_

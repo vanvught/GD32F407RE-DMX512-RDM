@@ -47,12 +47,10 @@ void RdmDeviceParams::SetLabel(std::string_view value) {
 }
 
 void RdmDeviceParams::Store(std::string_view buffer) {
-    ParseJsonWithTable(buffer,kRdmDeviceKeys);
+    ParseJsonWithTable(buffer, kRdmDeviceKeys);
     ConfigStore::Instance().Store(&store_rdmdevice, &ConfigurationStore::rdm_device);
 
-#ifdef DEBUG_RDM_DEVICE_PARAMS
     Dump();
-#endif // DEBUG_RDM_DEVICE_PARAMS
 }
 
 void RdmDeviceParams::Set() {
@@ -63,14 +61,15 @@ void RdmDeviceParams::Set() {
 
     rdmdevice.SetLabel(&info_data);
 
-#ifdef DEBUG_RDM_DEVICE_PARAMS
     Dump();
-#endif // DEBUG_RDM_DEVICE_PARAMS
+
     RDM_DEVICE_PARAMS_DEBUG_EXIT();
 }
 
 void RdmDeviceParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, RdmDeviceParamsConst::kFileName);
-    printf(" %s=%.*s\n", RdmDeviceParamsConst::kLabel.name, store_rdmdevice.device_root_label_length, store_rdmdevice.device_root_label);
+    if constexpr (rdm::device::params::kDebugEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, RdmDeviceParamsConst::kFileName);
+        printf(" %s=%.*s\n", RdmDeviceParamsConst::kLabel.name, store_rdmdevice.device_root_label_length, store_rdmdevice.device_root_label);
+    }
 }
 } // namespace json

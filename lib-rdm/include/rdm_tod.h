@@ -23,17 +23,17 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_TOD_H_
-#define RDM_TOD_H_
+#ifndef LIB_RDM_INCLUDE_RDM_TOD_H_
+#define LIB_RDM_INCLUDE_RDM_TOD_H_
 
 #include <cstdint>
 #include <cstring>
 #include <cassert>
 #include <cstdio>
 
-#include "rdm_debug.h"
 #include "rdmconst.h"
 #include "common/utils/utils_hex.h"
+#include "rdm_debug.h"
 
 namespace rdm {
 inline constexpr uint32_t kUidStringLength = 13;
@@ -246,7 +246,7 @@ class Tod {
     }
 
     void Dump([[maybe_unused]] uint32_t count) const {
-        if constexpr (kDebugRdmDiscoveryEnabled) {
+        if constexpr (rdm::discovery::kDebugEnabled) {
             if (count > kTableSize) {
                 count = kTableSize;
             }
@@ -259,7 +259,7 @@ class Tod {
     }
 
     void Dump() const {
-        if constexpr (kDebugRdmDiscoveryEnabled) {
+        if constexpr (rdm::discovery::kDebugEnabled) {
             Dump(entries_);
         }
     }
@@ -275,4 +275,4 @@ class Tod {
 };
 } // namespace rdm
 
-#endif // RDM_TOD_H_
+#endif // LIB_RDM_INCLUDE_RDM_TOD_H_

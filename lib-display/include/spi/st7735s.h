@@ -32,15 +32,14 @@
  * 2011/11
  */
 
-#ifndef SPI_ST7735S_H_
-#define SPI_ST7735S_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_ST7735S_H_
+#define LIB_DISPLAY_INCLUDE_SPI_ST7735S_H_
 
 #include <cstdint>
 #include <cassert>
 
 #include "spi/config/config_lcd.h"
 #include "spi/st77xx.h"
-#include "display_debug.h"
 
 namespace st7735s {
 namespace cmd {
@@ -62,7 +61,7 @@ inline constexpr uint32_t kRotation2ShiftX = 0;
 inline constexpr uint32_t kRotation2ShiftY = 0;
 inline constexpr uint32_t kRotation3ShiftX = 1;
 inline constexpr uint32_t kRotation3ShiftY = 1;
-#elif defined(SPI_LCD_160X80)
+#elifdef SPI_LCD_160X80
 inline constexpr uint32_t kRotation0ShiftX = 0;
 inline constexpr uint32_t kRotation0ShiftY = 0;
 inline constexpr uint32_t kRotation1ShiftX = 0;
@@ -77,8 +76,6 @@ inline constexpr uint32_t kRotation3ShiftY = 24;
 class ST7735S : public ST77XX {
    public:
     explicit ST7735S(uint32_t cs) : ST77XX(cs) {
-        DISPLAY_DEBUG_ENTRY();
-
         if (s_instance == 0) {
             HardwareReset();
         }
@@ -103,7 +100,6 @@ class ST7735S : public ST77XX {
 
         for (uint32_t i = 0; i < sizeof(kConfig); i += (arg_length + 2)) {
             arg_length = kConfig[i];
-            DISPLAY_DEBUG_PRINTF("i=%u, arg_length=%u", i, arg_length);
             WriteCommand(&kConfig[i + 1], arg_length);
         }
 
@@ -111,16 +107,11 @@ class ST7735S : public ST77XX {
 
         WriteCommand(st77xx::cmd::kSlpout); ///< Sleep Out
         WriteCommand(st77xx::cmd::kDispon); ///< Display On
-
-        DISPLAY_DEBUG_EXIT();
     }
 
     ~ST7735S() override {};
 
     void SetRotation(uint32_t rotation) {
-        DISPLAY_DEBUG_ENTRY();
-        DISPLAY_DEBUG_PRINTF("rotation=%u", rotation);
-
         WriteCommand(st77xx::cmd::kMadctl);
 
         switch (rotation) {
@@ -159,12 +150,10 @@ class ST7735S : public ST77XX {
         }
 
         rotate_ = rotation;
-
-        DISPLAY_DEBUG_EXIT();
     }
 
    private:
     static inline uint32_t s_instance;
 };
 
-#endif // SPI_ST7735S_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_ST7735S_H_

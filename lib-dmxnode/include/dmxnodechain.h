@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODECHAIN_H_
-#define DMXNODECHAIN_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODECHAIN_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODECHAIN_H_
 
 #include <cstdint>
 #include <algorithm>
@@ -246,4 +246,4 @@ class DmxNodeChain {
     uint16_t dmx_footprint_{0};
 };
 
-#endif // DMXNODECHAIN_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODECHAIN_H_

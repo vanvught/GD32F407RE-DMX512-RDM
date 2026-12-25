@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MAX7219MATRIX_H_
-#define MAX7219MATRIX_H_
+#ifndef LIB_DEVICE_INCLUDE_MAX7219MATRIX_H_
+#define LIB_DEVICE_INCLUDE_MAX7219MATRIX_H_
 
 #include <cstdint>
 
@@ -59,4 +59,4 @@ class Max7219Matrix : public MAX7219 {
     uint16_t count_{4};
 };
 
-#endif // MAX7219MATRIX_H_
+#endif // LIB_DEVICE_INCLUDE_MAX7219MATRIX_H_

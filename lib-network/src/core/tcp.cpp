@@ -64,36 +64,16 @@
 #include "net_config.h"
 #include "core/protocol/ieee.h"
 #include "core/protocol/tcp.h"
-#include "network_private.h"
+#include "private.h"
 #include "timing.h"
 #include "network_tcp.h"
 #include "core/protocol/ethernet.h"
 #include "core/ip4/arp.h"
 #include "core/protocol/ip4.h"
-#include "network_memory.h"
-#include "network_tcp_datasegmentqueue.h"
+#include "memory.h"
+#include "tcp_datasegmentqueue.h"
 #include "common/utils/utils_print.h"
-
-#ifdef DEBUG_TCP
-#include "firmware/debug/debug_debug.h"
-#define TCP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define TCP_DEBUG_EXIT() DEBUG_EXIT()
-#define TCP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define TCP_DEBUG_PUTS(...) TCP_DEBUG_PUTS(__VA_ARGS__)
-#else
-#define TCP_DEBUG_ENTRY() \
-    do {                  \
-    } while (false)
-#define TCP_DEBUG_EXIT() \
-    do {                 \
-    } while (false)
-#define TCP_DEBUG_PRINTF(...) \
-    do {                      \
-    } while (false)
-#define TCP_DEBUG_PUTS(...) \
-    do {                    \
-    } while (false)
-#endif // DEBUG_TCP
+#include "debug.h"
 
 namespace network::tcp {
 static constexpr auto kAdvertisedRxWnd = kTcpDataMss;

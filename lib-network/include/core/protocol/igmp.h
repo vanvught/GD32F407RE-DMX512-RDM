@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_IGMP_H_
-#define CORE_PROTOCOL_IGMP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IGMP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IGMP_H_
 
 #include <cstdint>
 
@@ -65,4 +65,4 @@ inline constexpr uint32_t kIPv4IgmpReportHeadersSize = (sizeof(struct Header) - 
 inline constexpr uint32_t kReportPacketSize = sizeof(struct Header);
 } // namespace network::igmp
 
-#endif // CORE_PROTOCOL_IGMP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IGMP_H_

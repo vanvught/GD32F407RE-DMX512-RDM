@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef EMAC_EMAC_H_
-#define EMAC_EMAC_H_
+#ifndef LIB_NETWORK_INCLUDE_EMAC_EMAC_H_
+#define LIB_NETWORK_INCLUDE_EMAC_EMAC_H_
 
 #include <cstdint>
 
@@ -44,4 +44,4 @@ void Shutdown();
 } // namespace display
 } // namespace emac
 
-#endif // EMAC_EMAC_H_
+#endif // LIB_NETWORK_INCLUDE_EMAC_EMAC_H_

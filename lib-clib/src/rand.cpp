@@ -1,5 +1,5 @@
 /**
- * @file random.cpp
+ * @file rand.cpp
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org

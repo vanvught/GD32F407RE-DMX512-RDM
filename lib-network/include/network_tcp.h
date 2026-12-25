@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_TCP_H_
-#define NETWORK_TCP_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_TCP_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_TCP_H_
 
 #include <cstdint>
 
@@ -55,4 +55,4 @@ int32_t Close(ConnHandle conn_handle); // graceful FIN
 void Abort(ConnHandle conn_handle);    // RST
 } // namespace network::tcp
 
-#endif // NETWORK_TCP_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_TCP_H_

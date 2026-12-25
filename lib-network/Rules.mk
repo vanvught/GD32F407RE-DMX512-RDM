@@ -2,10 +2,13 @@ $(info $$MAKE_FLAGS [${MAKE_FLAGS}])
 $(info $$DEFINES [${DEFINES}])
 
 EXTRA_INCLUDES+=../lib-hwclock/include ../lib-display/include
-
+EXTRA_SRCDIR+=src/display
 COND=
 
 ifneq ($(MAKE_FLAGS),)
+  ifeq ($(findstring DISPLAYUDF,$(MAKE_FLAGS)), DISPLAYUDF)
+  	EXTRA_INCLUDES+=../lib-displayudf/include
+  endif
 	ifeq ($(findstring ESP8266,$(MAKE_FLAGS)), ESP8266)
 		EXTRA_SRCDIR+=src/esp8266 src/json
 		COND=1

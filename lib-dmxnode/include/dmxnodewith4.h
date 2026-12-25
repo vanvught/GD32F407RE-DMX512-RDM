@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODEWITH4_H_
-#define DMXNODEWITH4_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODEWITH4_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODEWITH4_H_
 
 #include <cstdint>
 
@@ -208,4 +208,4 @@ class DmxNodeWith4 {
     static inline DmxNodeWith4* s_this;
 };
 
-#endif // DMXNODEWITH4_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODEWITH4_H_

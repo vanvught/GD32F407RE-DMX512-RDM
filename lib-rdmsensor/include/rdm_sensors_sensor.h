@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_SENSORS_SENSOR_H_
-#define RDM_SENSORS_SENSOR_H_
+#ifndef LIB_RDMSENSOR_INCLUDE_RDM_SENSORS_SENSOR_H_
+#define LIB_RDMSENSOR_INCLUDE_RDM_SENSORS_SENSOR_H_
 
 #include <cstdint>
 #include <cstring>
@@ -102,4 +102,4 @@ static_assert(Saturate(40000.0f) == 32767);
 static_assert(Saturate(-40000.0f) == -32768);
 } // namespace rdm::sensors::sensor
 
-#endif // RDM_SENSORS_SENSOR_H_
+#endif // LIB_RDMSENSOR_INCLUDE_RDM_SENSORS_SENSOR_H_

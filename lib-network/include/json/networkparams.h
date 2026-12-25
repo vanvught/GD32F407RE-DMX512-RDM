@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_NETWORKPARAMS_H_
-#define JSON_NETWORKPARAMS_H_
+#ifndef LIB_NETWORK_INCLUDE_JSON_NETWORKPARAMS_H_
+#define LIB_NETWORK_INCLUDE_JSON_NETWORKPARAMS_H_
 
 #include <cstdint>
 
@@ -73,4 +73,4 @@ class NetworkParams : public JsonParamsBase<NetworkParams> {
 };
 } // namespace json
 
-#endif // JSON_NETWORKPARAMS_H_
+#endif // LIB_NETWORK_INCLUDE_JSON_NETWORKPARAMS_H_

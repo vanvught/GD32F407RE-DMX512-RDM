@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETDISPLAY_H_
-#define ARTNETDISPLAY_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETDISPLAY_H_
+#define LIB_ARTNET_INCLUDE_ARTNETDISPLAY_H_
 
 #include <cstdint>
 
@@ -41,4 +41,4 @@ void RdmEnabled(uint32_t port_index, bool is_enabled);
 void Failsafe(uint8_t failsafe);
 } // namespace artnet::display
 
-#endif // ARTNETDISPLAY_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETDISPLAY_H_

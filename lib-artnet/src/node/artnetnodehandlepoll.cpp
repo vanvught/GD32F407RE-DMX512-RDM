@@ -38,7 +38,7 @@
 #include "network_udp.h"
 #include "network_config.h"
 #include "network_iface.h"
-#include "artnet_debug.h"
+#include "../debug.h"
 
 namespace {
 // Table 3 – NodeReport Codes
@@ -187,7 +187,7 @@ void ArtNetNode::SendPollReply(uint32_t port_index, uint32_t destination_ip, art
 #endif // (ARTNET_VERSION >= 4)
 
     if (queue != nullptr) {
-        if (!((node_.port[port_index].port_address >= queue->art_poll_reply.target_port_address_bottom) && (node_.port[port_index].port_address <= queue->art_poll_reply.target_port_address_top))) {
+        if ((node_.port[port_index].port_address < queue->art_poll_reply.target_port_address_bottom) || (node_.port[port_index].port_address > queue->art_poll_reply.target_port_address_top)) {
             ARTNET_POLL_DEBUG_PRINTF("NOT: 	%u >= %u && %u <= %u", node_.port[port_index].port_address, queue->art_poll_reply.target_port_address_bottom, node_.port[port_index].port_address, queue->art_poll_reply.target_port_address_top);
             return;
         }

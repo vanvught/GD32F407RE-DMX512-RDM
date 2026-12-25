@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_RDMDEVICEPARAMS_H_
-#define JSON_RDMDEVICEPARAMS_H_
+#ifndef LIB_RDM_INCLUDE_JSON_RDMDEVICEPARAMS_H_
+#define LIB_RDM_INCLUDE_JSON_RDMDEVICEPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/rdmdeviceparamsconst.h"
@@ -60,4 +60,4 @@ class RdmDeviceParams : public JsonParamsBase<RdmDeviceParams> {
 };
 } // namespace json
 
-#endif // JSON_RDMDEVICEPARAMS_H_
+#endif // LIB_RDM_INCLUDE_JSON_RDMDEVICEPARAMS_H_

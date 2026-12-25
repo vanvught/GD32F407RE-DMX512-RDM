@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODENODE_H_
-#define DMXNODENODE_H_
+#ifndef LIB_DMXNODE_INCLUDE_DMXNODENODE_H_
+#define LIB_DMXNODE_INCLUDE_DMXNODENODE_H_
 
 #include "dmxnode_nodetype.h"
 #include "json/dmxnodeparams.h"
@@ -59,4 +59,4 @@ class DmxNodeNode final : public DmxNodeNodeType {
     }
 };
 
-#endif // DMXNODENODE_H_
+#endif // LIB_DMXNODE_INCLUDE_DMXNODENODE_H_

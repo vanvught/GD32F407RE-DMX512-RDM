@@ -33,7 +33,7 @@
 #include "flashcodeinstall.h"
 #include "firmware.h"
 #include "display.h"
-#include "firmware/debug/debug_debug.h"
+#include "../debug.h"
 
 static uint8_t s_tftp_buffer[FIRMWARE_MAX_SIZE];
 

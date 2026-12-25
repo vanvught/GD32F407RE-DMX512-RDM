@@ -63,7 +63,7 @@
 #endif // DISABLE_RTC
 #include "timing.h"
 #include "board_statusled.h"
-#include "artnet_debug.h"
+#include "../debug.h"
 
 #ifdef ARTNET_SHOWFILE
 namespace showfile {
@@ -904,7 +904,7 @@ void ArtNetNode::SetPortProtocol4(uint32_t port_index, artnet::PortProtocol port
 
     ARTNET_DEBUG_EXIT();
 }
-#endif
+#endif // (ARTNET_VERSION >= 4)
 
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC push_options

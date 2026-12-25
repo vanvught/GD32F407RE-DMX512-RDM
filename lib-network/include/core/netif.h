@@ -23,12 +23,12 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_NETIF_H_
-#define CORE_NETIF_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_NETIF_H_
+#define LIB_NETWORK_INCLUDE_CORE_NETIF_H_
 
 #include <cstdint>
 
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 
 #ifndef NETIF_MAX_HWADDR_LEN
 #define NETIF_MAX_HWADDR_LEN 6U
@@ -141,4 +141,4 @@ inline bool IsLinkUp() {
 }
 } // namespace netif
 
-#endif // CORE_NETIF_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_NETIF_H_

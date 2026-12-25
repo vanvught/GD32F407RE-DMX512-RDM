@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#if !defined(CONFIG_TIME_USE_TIMER)
+#ifndef CONFIG_TIME_USE_TIMER
 #error
 #endif // CONFIG_TIME_USE_TIMER
 
@@ -37,13 +37,12 @@
 
 #include "gd32.h" // IWYU pragma: keep
 #include "gd32_timers.h"
-#include "gd32_debug.h"
 
 // H7xx  		-> TIMER16
 // F10x/F30x	-> TIMER0
 // other 		-> TIMER7 / TIMER7_UP_TIMER12_IRQn
 
-#if defined(GD32H7XX)
+#ifdef GD32H7XX
 #define TIMERx TIMER16
 #define RCU_TIMERx RCU_TIMER16
 #define TIMERx_IRQn TIMER16_IRQn
@@ -62,7 +61,7 @@
 #endif // defined(GD32F10X) || defined(GD32F30X)
 #endif // GD32H7XX
 
-#if defined(CONFIG_TIME_USE_TIMER) // Include IRQ handler when used only
+#ifdef CONFIG_TIME_USE_TIMER // Include IRQ handler when used only
 extern "C" void TIMERx_IRQ_HANDLER() {
     const auto kIntFlag = TIMER_INTF(TIMERx);
 
@@ -76,8 +75,6 @@ extern "C" void TIMERx_IRQ_HANDLER() {
 
 namespace gd32::timers::timer_time {
 void Start() {
-    GD32_TIMERS_DEBUG_ENTRY();
-
     gv_seconds.timeval = 0;
 
     rcu_periph_clock_enable(RCU_TIMERx);
@@ -102,8 +99,6 @@ void Start() {
     NVIC_EnableIRQ(TIMERx_IRQn);
 
     timer_enable(TIMERx);
-
-    GD32_TIMERS_DEBUG_EXIT();
 }
 } // namespace gd32::timers::timer_time
 

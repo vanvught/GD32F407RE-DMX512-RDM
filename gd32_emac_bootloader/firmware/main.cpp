@@ -47,7 +47,7 @@ int main() {
     rcu_periph_clock_enable(KEY_BOOTLOADER_TFTP_RCU_GPIOx);
 #if defined(GD32F4XX) || defined(GD32H7XX)
     rcu_periph_clock_enable(RCU_PMU);
-#if defined(GD32F4XX)
+#ifdef GD32F4XX
     pmu_backup_ldo_config(PMU_BLDOON_ON);
 #endif // GD32F4XX
     rcu_periph_clock_enable(RCU_BKPSRAM);

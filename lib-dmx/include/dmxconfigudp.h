@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXCONFIGUDP_H_
-#define DMXCONFIGUDP_H_
+#ifndef LIB_DMX_INCLUDE_DMXCONFIGUDP_H_
+#define LIB_DMX_INCLUDE_DMXCONFIGUDP_H_
 
 #include <cstdint>
 #include <string_view>
@@ -34,7 +34,44 @@
 #include "dmxconst.h"
 #include "network_udp.h"
 #include "dmx.h" // IWYU pragma: keep
-#include "dmx_debug.h"
+#include "firmware/debug/debug_debug.h"
+
+namespace dmxconfigudp {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_DMXCONFIGUDP
+    true;
+#else
+    false;
+#endif // DEBUG_DMXCONFIGUDP
+} // namespace dmxconfigudp
+
+#define DMXCONFIGUDP_DEBUG_ENTRY()                   \
+    do {                                             \
+        if constexpr (dmxconfigudp::kDebugEnabled) { \
+            DEBUG_ENTRY();                           \
+        }                                            \
+    } while (false)
+
+#define DMXCONFIGUDP_DEBUG_EXIT()                    \
+    do {                                             \
+        if constexpr (dmxconfigudp::kDebugEnabled) { \
+            DEBUG_EXIT();                            \
+        }                                            \
+    } while (false)
+
+#define DMXCONFIGUDP_DEBUG_PRINTF(...)               \
+    do {                                             \
+        if constexpr (dmxconfigudp::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);               \
+        }                                            \
+    } while (false)
+
+#define DMXCONFIGUDP_DEBUG_PUTS(...)                 \
+    do {                                             \
+        if constexpr (dmxconfigudp::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);                 \
+        }                                            \
+    } while (false)
 
 class DmxConfigUdp {
     static constexpr uint32_t kMinSize = 10;   ///< Minimum valid size for a UDP packet.
@@ -163,4 +200,4 @@ class DmxConfigUdp {
     static inline DmxConfigUdp* s_this;
 };
 
-#endif // DMXCONFIGUDP_H_
+#endif // LIB_DMX_INCLUDE_DMXCONFIGUDP_H_

@@ -3,8 +3,8 @@
  */
 /* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org */
 
-#ifndef JSON_ARTNETPARAMS_H_
-#define JSON_ARTNETPARAMS_H_
+#ifndef LIB_ARTNET_INCLUDE_JSON_ARTNETPARAMS_H_
+#define LIB_ARTNET_INCLUDE_JSON_ARTNETPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/artnetparamsconst.h"
@@ -81,4 +81,4 @@ class ArtNetParams : public JsonParamsBase<ArtNetParams> {
 };
 } // namespace json
 
-#endif // JSON_ARTNETPARAMS_H_
+#endif // LIB_ARTNET_INCLUDE_JSON_ARTNETPARAMS_H_

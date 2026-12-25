@@ -23,8 +23,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef ARTNETRDM_H_
-#define ARTNETRDM_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETRDM_H_
+#define LIB_ARTNET_INCLUDE_ARTNETRDM_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -74,4 +74,4 @@ static_assert(kPacketCapacity == 256);
 
 } // namespace artnet::rdm
 
-#endif // ARTNETRDM_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETRDM_H_

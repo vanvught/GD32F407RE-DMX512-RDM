@@ -24,8 +24,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef HTTPD_HTTPD_H_
-#define HTTPD_HTTPD_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_HTTPD_HTTPD_H_
+#define LIB_REMOTECONFIG_INCLUDE_HTTPD_HTTPD_H_
 
 #include <cstdint>
 
@@ -83,4 +83,4 @@ class HttpDaemon {
     bool is_listening_{false};
 };
 
-#endif // HTTPD_HTTPD_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_HTTPD_HTTPD_H_

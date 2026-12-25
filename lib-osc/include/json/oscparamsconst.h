@@ -22,8 +22,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef JSON_OSCPARAMSCONST_H_
-#define JSON_OSCPARAMSCONST_H_
+#ifndef LIB_OSC_INCLUDE_JSON_OSCPARAMSCONST_H_
+#define LIB_OSC_INCLUDE_JSON_OSCPARAMSCONST_H_
 
 #include "json/json_key.h"
 
@@ -34,4 +34,4 @@ struct OscParamsConst {
 };
 } // namespace json
 
-#endif // JSON_OSCPARAMSCONST_H_
+#endif // LIB_OSC_INCLUDE_JSON_OSCPARAMSCONST_H_

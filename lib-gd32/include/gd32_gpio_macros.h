@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_GPIO_MACROS_H_
-#define GD32_GPIO_MACROS_H_
+#ifndef LIB_GD32_INCLUDE_GD32_GPIO_MACROS_H_
+#define LIB_GD32_INCLUDE_GD32_GPIO_MACROS_H_
 
 using GD32_Port_TypeDef = enum T_GD32_Port { 
   GD32_GPIO_PORTA = 0, 
@@ -62,4 +62,4 @@ constexpr uint8_t GpioToNumber(uint32_t gpio) {
 #define GD32_GPIO_TO_NUMBER(g) gd32::GpioToNumber((g))
 #endif // __cplusplus
 
-#endif // GD32_GPIO_MACROS_H_
+#endif // LIB_GD32_INCLUDE_GD32_GPIO_MACROS_H_

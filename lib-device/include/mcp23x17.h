@@ -21,8 +21,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP23X17_H_
-#define MCP23X17_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP23X17_H_
+#define LIB_DEVICE_INCLUDE_MCP23X17_H_
 
 #include <cstdint>
 
@@ -63,4 +63,4 @@ inline constexpr uint8_t SPI_CMD_WRITE = 0x40;
 inline constexpr uint8_t SPI_CMD_READ = 0x41;
 } // namespace mcp23x17
 
-#endif // MCP23X17_H_
+#endif // LIB_DEVICE_INCLUDE_MCP23X17_H_

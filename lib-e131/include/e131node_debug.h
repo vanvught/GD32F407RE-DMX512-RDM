@@ -23,38 +23,46 @@
  * THE SOFTWARE.
  */
 
-#ifndef E131NODE_DEBUG_H_
-#define E131NODE_DEBUG_H_
+#ifndef LIB_E131_INCLUDE_E131NODE_DEBUG_H_
+#define LIB_E131_INCLUDE_E131NODE_DEBUG_H_
 
-namespace e131 {
+#include "firmware/debug/debug_debug.h"
+
+namespace e131node {
 inline constexpr bool kDebugEnabled =
 #ifdef DEBUG_E131NODE
     true;
 #else
     false;
 #endif // DEBUG_E131NODE
-} // namespace e131
+} // namespace e131node
 
-#include "firmware/debug/debug_debug.h" // IWYU pragma: keep
+#define E131NODE_DEBUG_ENTRY()                   \
+    do {                                         \
+        if constexpr (e131node::kDebugEnabled) { \
+            DEBUG_ENTRY();                       \
+        }                                        \
+    } while (false)
 
-#ifdef DEBUG_E131NODE
-#define E131NODE_DEBUG_ENTRY() DEBUG_ENTRY()
-#define E131NODE_DEBUG_EXIT() DEBUG_EXIT()
-#define E131NODE_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define E131NODE_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define E131NODE_DEBUG_ENTRY() \
-    do {                       \
+#define E131NODE_DEBUG_EXIT()                    \
+    do {                                         \
+        if constexpr (e131node::kDebugEnabled) { \
+            DEBUG_EXIT();                        \
+        }                                        \
     } while (false)
-#define E131NODE_DEBUG_EXIT() \
-    do {                      \
-    } while (false)
-#define E131NODE_DEBUG_PRINTF(...) \
-    do {                           \
-    } while (false)
-#define E131NODE_DEBUG_PUTS(...) \
-    do {                         \
-    } while (false)
-#endif // DEBUG_E131NODE
 
-#endif // E131NODE_DEBUG_H_
+#define E131NODE_DEBUG_PRINTF(...)               \
+    do {                                         \
+        if constexpr (e131node::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);           \
+        }                                        \
+    } while (false)
+
+#define E131NODE_DEBUG_PUTS(...)                 \
+    do {                                         \
+        if constexpr (e131node::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);             \
+        }                                        \
+    } while (false)
+
+#endif // LIB_E131_INCLUDE_E131NODE_DEBUG_H_

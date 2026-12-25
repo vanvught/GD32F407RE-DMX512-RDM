@@ -25,7 +25,9 @@
 #include <cstdint>
 
 #include "showfile.h"
+#ifdef CONFIG_SHOWFILE_ENABLE_OSC
 #include "json/oscparamsconst.h"
+#endif // CONFIG_SHOWFILE_ENABLE_OSC
 #include "json/showfileparams.h"
 #include "json/showfileparamsconst.h"
 #include "json/json_parser.h"
@@ -33,6 +35,7 @@
 #include "configstore.h"
 #include "configurationstore.h"
 #include "common/utils/utils_flags.h"
+#include "showfile_debug.h"
 
 using common::store::showfile::Flags;
 
@@ -78,7 +81,7 @@ void ShowFileParams::SetOutgoingPort(std::string_view value) {
 }
 
 void ShowFileParams::Store(std::string_view buffer) {
-    ParseJsonWithTable(buffer,kShowFileKeys);
+    ParseJsonWithTable(buffer, kShowFileKeys);
     ConfigStore::Instance().Store(&store_showfile, &ConfigurationStore::show_file);
 }
 
@@ -98,19 +101,19 @@ void ShowFileParams::Set() {
         showfile.Play();
     }
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 }
 
 void ShowFileParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::ShowFileParamsConst::kFileName);
-    printf(" %s=%u\n", json::ShowFileParamsConst::kShow.name, store_showfile.show);
-    printf(" %s=%u\n", json::ShowFileParamsConst::kOptionAutoPlay.name, common::IsFlagSet(store_showfile.flags, Flags::Flag::kOptionAutoPlay));
-    printf(" %s=%u\n", json::ShowFileParamsConst::kOptionLoop.name, common::IsFlagSet(store_showfile.flags, Flags::Flag::kOptionLoop));
+    if constexpr (showfile::kDebugEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::ShowFileParamsConst::kFileName);
+        printf(" %s=%u\n", json::ShowFileParamsConst::kShow.name, store_showfile.show);
+        printf(" %s=%u\n", json::ShowFileParamsConst::kOptionAutoPlay.name, common::IsFlagSet(store_showfile.flags, Flags::Flag::kOptionAutoPlay));
+        printf(" %s=%u\n", json::ShowFileParamsConst::kOptionLoop.name, common::IsFlagSet(store_showfile.flags, Flags::Flag::kOptionLoop));
 #ifdef CONFIG_SHOWFILE_ENABLE_OSC
-    printf(" %s=%u\n", OscParamsConst::kIncomingPort.name, store_showfile.osc_port_incoming);
-    printf(" %s=%u\n", OscParamsConst::kOutgoingPort.name, store_showfile.osc_port_outgoing);
+        printf(" %s=%u\n", OscParamsConst::kIncomingPort.name, store_showfile.osc_port_incoming);
+        printf(" %s=%u\n", OscParamsConst::kOutgoingPort.name, store_showfile.osc_port_outgoing);
 #endif // CONFIG_SHOWFILE_ENABLE_OSC
+    }
 }
 } // namespace json

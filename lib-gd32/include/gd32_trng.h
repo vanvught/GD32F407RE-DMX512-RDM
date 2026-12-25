@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_TRNG_H_
-#define GD32_TRNG_H_
+#ifndef LIB_GD32_INCLUDE_GD32_TRNG_H_
+#define LIB_GD32_INCLUDE_GD32_TRNG_H_
 
 #if defined(GD32F10X) || defined(GD32F30X)
 #errror MCU is not supported
@@ -37,4 +37,4 @@ bool Init();
 bool Get(uint32_t& out);
 } // namespace gd32::trng
 
-#endif // GD32_TRNG_H_
+#endif // LIB_GD32_INCLUDE_GD32_TRNG_H_

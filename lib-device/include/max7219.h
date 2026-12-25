@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MAX7219_H_
-#define MAX7219_H_
+#ifndef LIB_DEVICE_INCLUDE_MAX7219_H_
+#define LIB_DEVICE_INCLUDE_MAX7219_H_
 
 #include <cstdint>
 
@@ -80,4 +80,4 @@ class MAX7219 : public Spi {
     }
 };
 
-#endif // MAX7219_H_
+#endif // LIB_DEVICE_INCLUDE_MAX7219_H_

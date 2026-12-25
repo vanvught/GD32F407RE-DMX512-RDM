@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCSIMPLEMESSAGE_H_
-#define OSCSIMPLEMESSAGE_H_
+#ifndef LIB_OSC_INCLUDE_OSCSIMPLEMESSAGE_H_
+#define LIB_OSC_INCLUDE_OSCSIMPLEMESSAGE_H_
 
 #include <cstdint>
 
@@ -68,4 +68,4 @@ class OscSimpleMessage {
     bool is_valid_{false};
 };
 
-#endif // OSCSIMPLEMESSAGE_H_
+#endif // LIB_OSC_INCLUDE_OSCSIMPLEMESSAGE_H_

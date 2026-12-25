@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_IDENTIFY_H_
-#define RDM_IDENTIFY_H_
+#ifndef LIB_RDM_INCLUDE_RDM_IDENTIFY_H_
+#define LIB_RDM_INCLUDE_RDM_IDENTIFY_H_
 
 #include <cstdint>
 #include <cassert>
@@ -94,4 +94,4 @@ class Identify {
     static inline Identify* s_this;
 };
 } // namespace rdm
-#endif // RDM_IDENTIFY_H_
+#endif // LIB_RDM_INCLUDE_RDM_IDENTIFY_H_

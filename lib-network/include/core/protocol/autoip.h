@@ -23,10 +23,10 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_AUTOIP_H_
-#define CORE_PROTOCOL_AUTOIP_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_AUTOIP_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_AUTOIP_H_
 
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 
 namespace network::autoip {
 // RFC 3927 Section 2.1
@@ -37,4 +37,4 @@ inline constexpr auto kRangeEnd = network::ConvertToUint(169, 254, 254, 255);
 enum class State { kOff, kChecking, kBound };
 } // namespace network::autoip
 
-#endif // CORE_PROTOCOL_AUTOIP_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_AUTOIP_H_

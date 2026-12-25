@@ -23,8 +23,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef GD32_UNIQUE_ID_H_
-#define GD32_UNIQUE_ID_H_
+#ifndef LIB_GD32_INCLUDE_GD32_UNIQUE_ID_H_
+#define LIB_GD32_INCLUDE_GD32_UNIQUE_ID_H_
 
 #include <cstdint>
 
@@ -54,4 +54,4 @@ inline uint32_t Word2() {
 }
 } // namespace gd32::uid
 
-#endif // GD32_UNIQUE_ID_H_
+#endif // LIB_GD32_INCLUDE_GD32_UNIQUE_ID_H_

@@ -37,30 +37,11 @@
 #include "core/ip4/autoip.h"
 #include "core/protocol/autoip.h"
 #include "core/ip4/acd.h"
-#include "firmware/debug/debug_debug.h"
-
-#ifdef DEBUG_NETWORK_AUTOIP
-#define AUTOIP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define AUTOIP_DEBUG_EXIT() DEBUG_EXIT()
-#define AUTOIP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define AUTOIP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define AUTOIP_DEBUG_ENTRY() \
-    do {                     \
-    } while (false)
-#define AUTOIP_DEBUG_EXIT() \
-    do {                    \
-    } while (false)
-#define AUTOIP_DEBUG_PRINTF(...) \
-    do {                         \
-    } while (false)
-#define AUTOIP_DEBUG_PUTS(...) \
-    do {                       \
-    } while (false)
-#endif // DEBUG_NETWORK_AUTOIP
+#include "debug.h"
 
 namespace network::autoip {
-static void Bind() {
+namespace {
+void Bind() {
     auto* autoip = reinterpret_cast<struct autoip::Autoip*>(netif::global::netif_default.autoip);
     assert(autoip != nullptr);
 
@@ -75,7 +56,7 @@ static void Bind() {
     netif::SetAddr(autoip->llipaddr, sn_mask, gw_addr);
 }
 
-static void Restart() {
+void Restart() {
     auto* autoip = reinterpret_cast<struct autoip::Autoip*>(netif::global::netif_default.autoip);
     assert(autoip != nullptr);
 
@@ -83,7 +64,7 @@ static void Restart() {
     autoip::Start();
 }
 
-static void ConflictCallback(network::acd::Callback state) {
+void ConflictCallback(network::acd::Callback state) {
     auto* autoip = reinterpret_cast<struct autoip::Autoip*>(netif::global::netif_default.autoip);
     assert(autoip != nullptr);
 
@@ -106,7 +87,7 @@ static void ConflictCallback(network::acd::Callback state) {
     }
 }
 
-static void CreateAddr(uint32_t& ipaddr) {
+void CreateAddr(uint32_t& ipaddr) {
     auto* autoip = reinterpret_cast<struct autoip::Autoip*>(netif::global::netif_default.autoip);
     assert(autoip != nullptr);
 
@@ -130,6 +111,7 @@ static void CreateAddr(uint32_t& ipaddr) {
 
     AUTOIP_DEBUG_PRINTF(IPSTR, IP2STR(ipaddr));
 }
+} // namespace
 
 /*
  * Public interface

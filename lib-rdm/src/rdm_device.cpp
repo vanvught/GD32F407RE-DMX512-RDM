@@ -24,10 +24,10 @@
  */
 
 #include "rdm_device.h"
-#include "firmware/debug/debug_debug.h"
+#include "rdm_debug.h"
 
 namespace rdm::device {
 __attribute__((weak)) void SetFactoryDefaults() {
-    DEBUG_PUTS("Not implemented.");
+    RDM_DEBUG_PUTS("Not implemented.");
 }
 } // namespace rdm::device

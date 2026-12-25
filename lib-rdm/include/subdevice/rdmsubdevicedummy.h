@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SUBDEVICE_RDMSUBDEVICEDUMMY_H_
-#define SUBDEVICE_RDMSUBDEVICEDUMMY_H_
+#ifndef LIB_RDM_INCLUDE_SUBDEVICE_RDMSUBDEVICEDUMMY_H_
+#define LIB_RDM_INCLUDE_SUBDEVICE_RDMSUBDEVICEDUMMY_H_
 
 #include <cstdint>
 
@@ -44,4 +44,4 @@ class RDMSubDeviceDummy : public rdm::SubDevice {
     void UpdateEvent(rdm::SubDeviceUpdateEvent update_event) override;
 };
 
-#endif // SUBDEVICE_RDMSUBDEVICEDUMMY_H_
+#endif // LIB_RDM_INCLUDE_SUBDEVICE_RDMSUBDEVICEDUMMY_H_

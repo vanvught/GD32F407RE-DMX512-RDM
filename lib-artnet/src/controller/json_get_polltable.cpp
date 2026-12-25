@@ -28,32 +28,25 @@
 #include <cassert>
 
 #include "artnetcontroller.h"
-#include "artnet.h"
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 
-namespace remoteconfig::artnet::controller
-{
-static uint32_t GetPort(const struct ::artnet::NodeEntryUniverse* art_net_node_entry_universe, char* out_buffer, uint32_t out_buffer_size)
-{
-    const auto kLength = static_cast<uint32_t>(
-        snprintf(out_buffer, out_buffer_size, "{\"name\":\"%s\",\"universe\":%u},", art_net_node_entry_universe->ShortName, art_net_node_entry_universe->universe));
+namespace remoteconfig::artnet::controller {
+static uint32_t GetPort(const struct ::artnet::NodeEntryUniverse* art_net_node_entry_universe, char* out_buffer, uint32_t out_buffer_size) {
+    const auto kLength = static_cast<uint32_t>(snprintf(out_buffer, out_buffer_size, "{\"name\":\"%s\",\"universe\":%u},", art_net_node_entry_universe->ShortName, art_net_node_entry_universe->universe));
 
-    if (kLength <= out_buffer_size)
-    {
+    if (kLength <= out_buffer_size) {
         return kLength;
     }
 
     return 0;
 }
 
-static uint32_t GetEntry(uint32_t index, char* out_buffer, uint32_t out_buffer_size)
-{
+static uint32_t GetEntry(uint32_t index, char* out_buffer, uint32_t out_buffer_size) {
     const auto* poll_table = ArtNetController::Get()->GetPollTable();
-    auto length = static_cast<uint32_t>(snprintf(out_buffer, out_buffer_size, "{\"name\":\"%s\",\"ip\":\"" IPSTR "\",\"mac\":\"" MACSTR "\",\"ports\":[",
-                                                  poll_table[index].long_name, IP2STR(poll_table[index].IPAddress), MAC2STR(poll_table[index].Mac)));
+    auto length = static_cast<uint32_t>(
+        snprintf(out_buffer, out_buffer_size, "{\"name\":\"%s\",\"ip\":\"" IPSTR "\",\"mac\":\"" MACSTR "\",\"ports\":[", poll_table[index].long_name, IP2STR(poll_table[index].IPAddress), MAC2STR(poll_table[index].Mac)));
 
-    for (uint32_t universe = 0; universe < poll_table[index].universes_count; universe++)
-    {
+    for (uint32_t universe = 0; universe < poll_table[index].universes_count; universe++) {
         const auto* art_net_node_entry_universe = &poll_table[index].Universe[universe];
         length += GetPort(art_net_node_entry_universe, &out_buffer[length], length);
     }
@@ -61,33 +54,27 @@ static uint32_t GetEntry(uint32_t index, char* out_buffer, uint32_t out_buffer_s
     length--;
     length += static_cast<uint32_t>(snprintf(&out_buffer[length], out_buffer_size - length, "]},"));
 
-    if (length <= out_buffer_size)
-    {
+    if (length <= out_buffer_size) {
         return length;
     }
 
     return 0;
 }
 
-uint32_t JsonGetPolltable(char* out_buffer, uint32_t out_buffer_size)
-{
+uint32_t JsonGetPolltable(char* out_buffer, uint32_t out_buffer_size) {
     const auto kBufferSize = out_buffer_size - 2U;
     out_buffer[0] = '[';
 
     auto length = 1U;
 
-    for (uint32_t index = 0; (index < ArtNetController::Get()->GetPollTableEntries()) && (length < out_buffer_size); index++)
-    {
+    for (uint32_t index = 0; (index < ArtNetController::Get()->GetPollTableEntries()) && (length < out_buffer_size); index++) {
         const auto kSize = kBufferSize - length;
         length += GetEntry(index, &out_buffer[length], kSize);
     }
 
-    if (length != 1)
-    {
+    if (length != 1) {
         out_buffer[length - 1] = ']';
-    }
-    else
-    {
+    } else {
         out_buffer[1] = ']';
         length = 2;
     }

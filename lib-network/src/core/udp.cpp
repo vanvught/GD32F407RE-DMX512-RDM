@@ -41,30 +41,10 @@
 #include "core/protocol/udp.h"
 #include "core/ip4/arp.h"
 #include "network_udp.h"
-#include "network_private.h"
-#include "network_memcpy.h"
-#include "firmware/debug/debug_debug.h"
+#include "private.h"
+#include "memcpy.h"
+#include "debug.h"
 #include "common/utils/utils_print.h"
-
-#ifdef DEBUG_UDP
-#define UDP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define UDP_DEBUG_EXIT() DEBUG_EXIT()
-#define UDP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define UDP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define UDP_DEBUG_ENTRY() \
-    do {                  \
-    } while (false)
-#define UDP_DEBUG_EXIT() \
-    do {                 \
-    } while (false)
-#define UDP_DEBUG_PRINTF(...) \
-    do {                      \
-    } while (false)
-#define UDP_DEBUG_PUTS(...) \
-    do {                    \
-    } while (false)
-#endif // DEBUG_UDP
 
 namespace network::udp {
 struct PortInfo {

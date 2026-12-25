@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCSERVERMSGCONST_H_
-#define OSCSERVERMSGCONST_H_
+#ifndef LIB_OSC_INCLUDE_OSCSERVERMSGCONST_H_
+#define LIB_OSC_INCLUDE_OSCSERVERMSGCONST_H_
 
 struct OscServerMsgConst {
     static inline const char kParams[] = "Configuring OSC Server";
@@ -32,4 +32,4 @@ struct OscServerMsgConst {
     static inline const char kStarted[] = "OSC Server started";
 };
 
-#endif /* OSCSERVERMSGCONST_H_ */
+#endif // LIB_OSC_INCLUDE_OSCSERVERMSGCONST_H_

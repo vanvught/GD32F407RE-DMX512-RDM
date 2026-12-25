@@ -28,7 +28,7 @@
 
 #include "dmxnode_scenes.h"
 #include "flashcode.h"
-#include "dmxnode_debug.h"
+#include "../../debug.h"
 
 namespace dmxnode::scenes {
 

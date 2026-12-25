@@ -23,11 +23,11 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_UUID_H_
-#define GD32_UUID_H_
+#ifndef LIB_GD32_INCLUDE_UUID_H_
+#define LIB_GD32_INCLUDE_UUID_H_
 
 #include <uuid/uuid.h>
 
 void UuidCopy(uuid_t out);
 
-#endif // GD32_UUID_H_
+#endif // LIB_GD32_INCLUDE_UUID_H_

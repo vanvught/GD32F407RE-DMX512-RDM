@@ -23,12 +23,12 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_DNS_H_
-#define CORE_PROTOCOL_DNS_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_DNS_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_DNS_H_
 
 #include <cstdint>
 
-#include "ip4/ip4_address.h"
+#include "ip4/address.h"
 
 namespace network::dns {
 inline constexpr uint32_t kSizeofDnsHdr = 12;
@@ -82,4 +82,4 @@ inline constexpr uint32_t kMulticastMessageSize = 512; ///< The 1987 DNS specifi
 inline constexpr uint32_t kMulticastAddress = network::ConvertToUint(224, 0, 0, 251);
 } // namespace network::dns
 
-#endif // CORE_PROTOCOL_DNS_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_DNS_H_

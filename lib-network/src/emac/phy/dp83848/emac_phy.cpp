@@ -31,7 +31,7 @@
 
 #include "emac/emac_phy.h"
 #include "emac/mmi.h"
-#include "emac/emac_debug.h"
+#include "../../debug.h"
 
 #define PHY_REG_MICR 0x11U
 #define PHY_REG_MISR 0x12U

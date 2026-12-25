@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CORE_PROTOCOL_IANA_H_
-#define CORE_PROTOCOL_IANA_H_
+#ifndef LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IANA_H_
+#define LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IANA_H_
 
 #include <cstdint>
 
@@ -40,4 +40,4 @@ struct Ports {
 };
 } // namespace network::iana
 
-#endif // CORE_PROTOCOL_IANA_H_
+#endif // LIB_NETWORK_INCLUDE_CORE_PROTOCOL_IANA_H_

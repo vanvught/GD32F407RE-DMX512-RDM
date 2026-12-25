@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef CONFIGSTOREDEVICE_H_
-#define CONFIGSTOREDEVICE_H_
+#ifndef LIB_CONFIGSTORE_INCLUDE_CONFIGSTOREDEVICE_H_
+#define LIB_CONFIGSTORE_INCLUDE_CONFIGSTOREDEVICE_H_
 
 #include <cstdint>
 #include <span>
@@ -58,4 +58,4 @@ class StoreDevice {
     bool detected_{false};
 };
 
-#endif // CONFIGSTOREDEVICE_H_
+#endif // LIB_CONFIGSTORE_INCLUDE_CONFIGSTOREDEVICE_H_

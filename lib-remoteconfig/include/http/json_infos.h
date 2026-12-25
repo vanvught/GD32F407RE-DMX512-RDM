@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef HTTP_JSON_INFOS_H_
-#define HTTP_JSON_INFOS_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_HTTP_JSON_INFOS_H_
+#define LIB_REMOTECONFIG_INCLUDE_HTTP_JSON_INFOS_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -75,4 +75,4 @@ inline void CheckHashCollisions() {
 }
 } // namespace json
 
-#endif // HTTP_JSON_INFOS_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_HTTP_JSON_INFOS_H_

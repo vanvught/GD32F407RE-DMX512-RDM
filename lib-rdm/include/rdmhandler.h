@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDMHANDLER_H_
-#define RDMHANDLER_H_
+#ifndef LIB_RDM_INCLUDE_RDMHANDLER_H_
+#define LIB_RDM_INCLUDE_RDMHANDLER_H_
 
 #include <cstdint>
 #include <cstddef>
@@ -94,14 +94,14 @@ inline constexpr auto kController =
     true;
 #else
     false;
-#endif
+#endif // RDM_CONTROLLER
 
 inline constexpr auto kResponder =
 #ifdef RDM_RESPONDER
     true;
 #else
     false;
-#endif
+#endif // RDM_RESPONDER
 
 static_assert(!(kController && kResponder), "kController and kResponder cannot both be true");
 
@@ -111,14 +111,14 @@ inline constexpr auto kQueudMessages =
     true;
 #else
     false;
-#endif
+#endif // ENABLE_RDM_QUEUED_MSG
 
 inline constexpr auto kManufacturerPids =
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
     true;
 #else
     false;
-#endif
+#endif // CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
 } // namespace enable
 } // namespace rdmhandler
 
@@ -267,4 +267,4 @@ class RDMHandler {
 #endif // CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
 };
 
-#endif // RDMHANDLER_H_
+#endif // LIB_RDM_INCLUDE_RDMHANDLER_H_

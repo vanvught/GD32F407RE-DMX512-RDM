@@ -25,7 +25,6 @@
 // Understanding Cache-Control and ETag for efficient web caching
 // https://dev.to/andreasbergstrom/understanding-cache-control-and-etag-for-efficient-web-caching-2nf5
 
-#include <string_view>
 #if defined(__GNUC__) && !defined(__clang__)
 #ifndef CONFIG_HTTPD_OPTIMIZE_NONE
 #pragma GCC push_options
@@ -42,6 +41,7 @@
 #include <cstring>
 #include <cassert>
 #include <utility>
+#include <string_view>
 #include <strings.h>
 
 #include "http/http.h"
@@ -51,13 +51,14 @@
 #include "http/json_infos.h"
 #include "network_tcp.h"
 #include "network_iface.h"
+#include "firmware/debug/debug_dump.h"
+#include "common/utils/utils_string.h"
+#include "debug.h"
 #ifdef CONFIG_HTTPD_ENABLE_UPLOAD
 #include "firmware.h"
 #include "flashcodeinstall.h"
 #include "display.h" // IWYU pragma: keep
-#endif               // CONFIG_HTTPD_ENABLE_UPLOAD
-#include "firmware/debug/debug_dump.h"
-#include "httpd/httpd_debug.h"
+#endif // CONFIG_HTTPD_ENABLE_UPLOAD
 
 namespace board {
 void Reboot();

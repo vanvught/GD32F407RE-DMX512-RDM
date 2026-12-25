@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETTRIGGER_H_
-#define ARTNETTRIGGER_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETTRIGGER_H_
+#define LIB_ARTNET_INCLUDE_ARTNETTRIGGER_H_
 
 #include <cstdint>
 
@@ -54,4 +54,4 @@ struct ArtNetTrigger {
 
 typedef void (*ArtTriggerCallbackFunctionPtr)(const struct ArtNetTrigger*);
 
-#endif // ARTNETTRIGGER_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETTRIGGER_H_

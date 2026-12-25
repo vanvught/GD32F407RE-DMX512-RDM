@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_PTP_H_
-#define GD32_PTP_H_
+#ifndef LIB_GD32_INCLUDE_GD32_PTP_H_
+#define LIB_GD32_INCLUDE_GD32_PTP_H_
 
 #include <cstdint>
 
@@ -95,4 +95,4 @@ void Gd32PtpSetTime(const gd32::ptp::ptptime* ptp_time);
 void Gd32PtpUpdateTime(const gd32::ptp::time_t* ptp_time);
 bool Gd32AdjFrequency(int32_t adjust_pbb);
 
-#endif // GD32_PTP_H_
+#endif // LIB_GD32_INCLUDE_GD32_PTP_H_

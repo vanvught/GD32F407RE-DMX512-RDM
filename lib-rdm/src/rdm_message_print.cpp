@@ -27,11 +27,10 @@
 #include <cstring>
 #include <cstdio>
 #include <span>
-#include <limits>
 
 #include "e120.h"
 #include "rdm_e120.h"
-#include "firmware/debug/debug_debug.h"
+#include "rdm_debug.h"
 
 namespace rdm::message {
 namespace {
@@ -45,8 +44,11 @@ void PrintRaw(std::span<const uint8_t> data) {
 } // namespace
 
 void Print(std::span<const uint8_t> rdm_data) {
+    if constexpr (!rdm::kShowMessageEnabled) {
+        return;
+    }
     if (rdm_data.empty()) {
-        DEBUG_PUTS("No RDM data");
+        RDM_DEBUG_PUTS("No RDM data");
         return;
     }
 
@@ -133,6 +135,10 @@ void Print(std::span<const uint8_t> rdm_data) {
 }
 
 void PrintNoStartcode(std::span<const uint8_t> rdm_data_no_sc) {
+    if constexpr (!rdm::kShowMessageEnabled) {
+        return;
+    }
+    
     if (rdm_data_no_sc.size() < e120::kMessageLengthMin - 1U) {
         printf("Truncated RDM data without start code: %u bytes -> ", rdm_data_no_sc.size());
         PrintRaw(rdm_data_no_sc);

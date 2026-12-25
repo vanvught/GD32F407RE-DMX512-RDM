@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef NETWORK_EVENT_H_
-#define NETWORK_EVENT_H_
+#ifndef LIB_NETWORK_INCLUDE_NETWORK_EVENT_H_
+#define LIB_NETWORK_INCLUDE_NETWORK_EVENT_H_
 
 namespace network::event {
 void LinkUp();
@@ -34,4 +34,4 @@ void Ipv4NetmaskChanged();
 void Ipv4GatewayChanged();
 } // namespace network::event
 
-#endif // NETWORK_EVENT_H_
+#endif // LIB_NETWORK_INCLUDE_NETWORK_EVENT_H_

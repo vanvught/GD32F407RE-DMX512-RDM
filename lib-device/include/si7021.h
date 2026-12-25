@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SI7021_H_
-#define SI7021_H_
+#ifndef LIB_DEVICE_INCLUDE_SI7021_H_
+#define LIB_DEVICE_INCLUDE_SI7021_H_
 
 #include <cstdint>
 
@@ -92,4 +92,4 @@ class SI7021 : I2c {
 };
 } // namespace sensor
 
-#endif // SI7021_H_
+#endif // LIB_DEVICE_INCLUDE_SI7021_H_

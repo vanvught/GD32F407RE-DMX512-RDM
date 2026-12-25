@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_PAINT_H_
-#define SPI_PAINT_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_PAINT_H_
+#define LIB_DISPLAY_INCLUDE_SPI_PAINT_H_
 
 #include <cstdint>
 #include <cstdlib>
@@ -33,14 +33,10 @@
 #include "spi/lcd_font.h"
 #include "spi/spilcd.h"
 #include "spi/config/config_lcd.h"
-#include "display_debug.h"
 
 class Paint : public SpiLcd {
    public:
-    explicit Paint(uint32_t cs) : SpiLcd(cs) {
-        DISPLAY_DEBUG_ENTRY();
-        DISPLAY_DEBUG_EXIT();
-    }
+    explicit Paint(uint32_t cs) : SpiLcd(cs) {}
     virtual ~Paint() = default;
 
     uint32_t GetWidth() const { return width_; }
@@ -48,8 +44,6 @@ class Paint : public SpiLcd {
     uint32_t GetHeight() const { return height_; }
 
     void FillColour(uint16_t colour) {
-        DISPLAY_DEBUG_PRINTF("colour=0x%x", colour);
-
         SetAddressWindow(0, 0, width_ - 1, height_ - 1);
 
         FillFramebuffer(colour);
@@ -237,4 +231,4 @@ class Paint : public SpiLcd {
     static inline uint16_t s_frame_buffer[config::lcd::kWidth * kFrameBufferRows];
 };
 
-#endif // SPI_PAINT_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_PAINT_H_

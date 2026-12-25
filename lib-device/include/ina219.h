@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef INA219_H_
-#define INA219_H_
+#ifndef LIB_DEVICE_INCLUDE_INA219_H_
+#define LIB_DEVICE_INCLUDE_INA219_H_
 
 #include <cstdint>
 
@@ -211,4 +211,4 @@ class INA219 : I2c {
 };
 } // namespace sensor
 
-#endif // INA219_H_
+#endif // LIB_DEVICE_INCLUDE_INA219_H_

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef RDM_RESPONDER_H_
-#define RDM_RESPONDER_H_
+#ifndef LIB_RDM_INCLUDE_RDM_RESPONDER_H_
+#define LIB_RDM_INCLUDE_RDM_RESPONDER_H_
 
 #include <cstdint>
 #include <cassert>
@@ -36,9 +36,7 @@
 #include "dmxreceiver.h"
 #include "dmxnode_outputtype.h"
 #include "rdm_message_print.h"
-#include "rdm_debug.h"
 #include "e120.h"
-#include "firmware/debug/debug_debug.h"
 
 #ifdef NODE_RDMNET_LLRP_ONLY
 #error "Cannot be both RDMNet Device and RDM Responder"
@@ -102,9 +100,7 @@ class Responder final : DMXReceiver, public rdm::DeviceResponder {
             return rdm::responder::kNoData;
         }
 
-        if constexpr (kDebugRdmEnabled) {
-            rdm::message::Print(kRdmDataIn.data);
-        }
+        rdm::message::Print(kRdmDataIn.data);
 
         if (kDataReceived[0] == E120_SC_RDM) {
             assert(kRdmDataIn.data.size() >= rdm::kMessageMinimumSize + rdm::kMessageChecksumSize);
@@ -174,7 +170,7 @@ class Responder final : DMXReceiver, public rdm::DeviceResponder {
             }
         }
 
-        if constexpr (kDebugRdmEnabled) {
+        if constexpr (rdm::kDebugEnabled) {
             if (!response_data.empty()) {
                 rdm::message::Print(response_data);
             }
@@ -198,4 +194,4 @@ class Responder final : DMXReceiver, public rdm::DeviceResponder {
     static inline Responder* s_this;
 };
 } // namespace rdm
-#endif // RDM_RESPONDER_H_
+#endif // LIB_RDM_INCLUDE_RDM_RESPONDER_H_

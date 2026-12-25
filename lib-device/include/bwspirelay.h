@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef BWSPIRELAY_H_
-#define BWSPIRELAY_H_
+#ifndef LIB_DEVICE_INCLUDE_BWSPIRELAY_H_
+#define LIB_DEVICE_INCLUDE_BWSPIRELAY_H_
 
 #include <cstdint>
 
@@ -57,4 +57,4 @@ class BwSpiRelay : BwSpi {
     bool IsConnected() { return connected_; }
 };
 
-#endif // BWSPIRELAY_H_
+#endif // LIB_DEVICE_INCLUDE_BWSPIRELAY_H_

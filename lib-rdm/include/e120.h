@@ -23,8 +23,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef E120_H_
-#define E120_H_
+#ifndef LIB_RDM_INCLUDE_E120_H_
+#define LIB_RDM_INCLUDE_E120_H_
 
 #include <cstdint>
 
@@ -92,4 +92,4 @@ static_assert(sizeof(Message) == 24);
 } // namespace discovery
 } // namespace e120
 
-#endif // E120_H_
+#endif // LIB_RDM_INCLUDE_E120_H_

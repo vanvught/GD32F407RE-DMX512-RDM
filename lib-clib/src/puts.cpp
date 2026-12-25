@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#if defined(CONFIG_CLIB_USE_UART0)
+#ifdef CONFIG_CLIB_USE_UART0
 namespace uart0 {
 void Puts(const char* s);
 } // namespace uart0

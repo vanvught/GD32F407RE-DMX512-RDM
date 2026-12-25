@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP23X08_H_
-#define MCP23X08_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP23X08_H_
+#define LIB_DEVICE_INCLUDE_MCP23X08_H_
 
 #include <cstdint>
 
@@ -42,4 +42,4 @@ static constexpr uint8_t REG_GPIO = 0x09;
 static constexpr uint8_t REG_OLAT = 0x0A;
 } // namespace mcp23x08
 
-#endif // MCP23X08_H_
+#endif // LIB_DEVICE_INCLUDE_MCP23X08_H_

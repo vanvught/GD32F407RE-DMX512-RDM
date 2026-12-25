@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETRDMCONTROLLER_H_
-#define ARTNETRDMCONTROLLER_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETRDMCONTROLLER_H_
+#define LIB_ARTNET_INCLUDE_ARTNETRDMCONTROLLER_H_
 
 #include <cstdint>
 
@@ -95,4 +95,4 @@ class ArtNetRdmController final : rdm::Discovery {
     void TodDump(uint32_t port_index) { rdm::Discovery::TodDump(port_index); }
 };
 
-#endif // ARTNETRDMCONTROLLER_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETRDMCONTROLLER_H_

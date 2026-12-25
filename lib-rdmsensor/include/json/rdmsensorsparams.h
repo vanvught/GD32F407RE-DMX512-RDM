@@ -23,8 +23,8 @@
 * THE SOFTWARE.
 */
 
-#ifndef JSON_RDMSENSORSPARAMS_H_
-#define JSON_RDMSENSORSPARAMS_H_
+#ifndef LIB_RDMSENSOR_INCLUDE_JSON_RDMSENSORSPARAMS_H_
+#define LIB_RDMSENSOR_INCLUDE_JSON_RDMSENSORSPARAMS_H_
 
 #include <string_view>
 
@@ -78,4 +78,4 @@ class RdmSensorsParams : public JsonParamsBase<RdmSensorsParams> {
 };
 } // namespace json
 
-#endif // JSON_RDMSENSORSPARAMS_H_
+#endif // LIB_RDMSENSOR_INCLUDE_JSON_RDMSENSORSPARAMS_H_

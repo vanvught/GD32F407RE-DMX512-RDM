@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_DMX_VALIDATE_H_
-#define GD32_DMX_VALIDATE_H_
+#ifndef LIB_DMX_INCLUDE_GD32_DMX_VALIDATE_H_
+#define LIB_DMX_INCLUDE_GD32_DMX_VALIDATE_H_
 
 #include <cstdint>
 
@@ -117,4 +117,4 @@ inline constexpr uint32_t kMaxPorts = 8;
 static_assert(DMX_MAX_PORTS <= kMaxPorts, "Too many ports defined");
 } // namespace dmx::validate
 
-#endif // GD32_DMX_VALIDATE_H_
+#endif // LIB_DMX_INCLUDE_GD32_DMX_VALIDATE_H_

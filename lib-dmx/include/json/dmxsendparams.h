@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef JSON_DMXSENDPARAMS_H_
-#define JSON_DMXSENDPARAMS_H_
+#ifndef LIB_DMX_INCLUDE_JSON_DMXSENDPARAMS_H_
+#define LIB_DMX_INCLUDE_JSON_DMXSENDPARAMS_H_
 
 #include <string_view>
 
@@ -69,4 +69,4 @@ class DmxSendParams : public JsonParamsBase<DmxSendParams> {
 };
 } // namespace json
 
-#endif // JSON_DMXSENDPARAMS_H_
+#endif // LIB_DMX_INCLUDE_JSON_DMXSENDPARAMS_H_

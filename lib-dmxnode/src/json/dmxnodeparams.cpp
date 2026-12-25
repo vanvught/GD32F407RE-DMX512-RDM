@@ -32,7 +32,7 @@
 #include "json/json_parsehelper.h"
 #include "dmxnode.h"
 #include "dmxnode_nodetype.h"
-#include "dmxnode_debug.h"
+#include "../debug.h"
 #include "configstore.h"
 #include "configurationstore.h"
 #include "common/utils/utils_flags.h"
@@ -150,7 +150,7 @@ void DmxNodeParams::Set() {
 }
 
 void DmxNodeParams::Dump() {
-    if constexpr (kDebugDmxNodeEnabled) {
+    if constexpr (dmxnode::kDebugEnabled) {
         printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::DmxNodeParamsConst::kFileName);
         printf(" %s=%s\n", json::DmxNodeParamsConst::kNodeName.name, store_dmxnode.node_name);
         const auto kFailsafeString = dmxnode::GetFailsafe(static_cast<dmxnode::FailSafe>(store_dmxnode.fail_safe));

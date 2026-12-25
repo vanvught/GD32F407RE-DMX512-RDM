@@ -23,21 +23,17 @@
  * THE SOFTWARE.
  */
 
-#ifndef SPI_SPILCD_H_
-#define SPI_SPILCD_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_SPILCD_H_
+#define LIB_DISPLAY_INCLUDE_SPI_SPILCD_H_
 
 #include "timing.h"
 #include "spi/config/config_lcd.h"
 #include "spi.h"
 #include "gpio.h"
-#include "display_debug.h"
 
 class SpiLcd {
    public:
     explicit SpiLcd(uint32_t chip_select = 0) : cs_(chip_select) {
-        DISPLAY_DEBUG_ENTRY();
-        DISPLAY_DEBUG_PRINTF("chip_select=%u", static_cast<unsigned>(chip_select));
-
         spi::Begin();
         spi::ChipSelect(spi::kCsNone);
         spi::SetSpeedHz(20000000);
@@ -51,8 +47,6 @@ class SpiLcd {
 #ifdef SPI_LCD_HAVE_CS_GPIO
         gpio::Fsel(cs_, gpio::Select::kOutput);
 #endif // SPI_LCD_HAVE_CS_GPIO
-
-        DISPLAY_DEBUG_EXIT();
     }
 
     void HardwareReset() {
@@ -134,4 +128,4 @@ class SpiLcd {
     uint32_t cs_;
 };
 
-#endif // SPI_SPILCD_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_SPILCD_H_

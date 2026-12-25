@@ -23,34 +23,34 @@
  * THE SOFTWARE.
  */
 
-#ifndef SHOWFILETFTP_H_
-#define SHOWFILETFTP_H_
+#ifndef LIB_SHOWFILE_INCLUDE_SHOWFILETFTP_H_
+#define LIB_SHOWFILE_INCLUDE_SHOWFILETFTP_H_
 
 #include <cstdio>
 
 #include "apps/tftpdaemon.h"
-#include "firmware/debug/debug_debug.h"
+#include "showfile_debug.h"
 
 class ShowFileTFTP final : public TFTPDaemon {
    public:
     ShowFileTFTP() {
-        DEBUG_ENTRY();
+        SHOWFILE_DEBUG_ENTRY();
 
-        DEBUG_EXIT();
+        SHOWFILE_DEBUG_EXIT();
     }
 
     bool FileOpen(const char* file_name, tftp::Mode mode) override;
     bool FileCreate(const char* file_name, tftp::Mode mode) override;
 
     bool FileClose() override {
-        DEBUG_ENTRY();
+        SHOWFILE_DEBUG_ENTRY();
 
         if (file_ != nullptr) {
             fclose(file_);
             file_ = nullptr;
         }
 
-        DEBUG_EXIT();
+        SHOWFILE_DEBUG_EXIT();
         return true;
     }
 
@@ -64,4 +64,4 @@ class ShowFileTFTP final : public TFTPDaemon {
     FILE* file_{nullptr};
 };
 
-#endif // SHOWFILETFTP_H_
+#endif // LIB_SHOWFILE_INCLUDE_SHOWFILETFTP_H_

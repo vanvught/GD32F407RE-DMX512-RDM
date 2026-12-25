@@ -23,15 +23,11 @@
  * THE SOFTWARE.
  */
 
-#if defined(DEBUG_ENET)
-#undef NDEBUG
-#endif // DEBUG_ENET
-
 #include "gd32.h" // IWYU pragma: keep
 #include "firmware/debug/debug_debug.h"
 
 // Needed for older GD32F firmware
-#if !defined(GPIO_OSPEED_MAX)
+#ifndef GPIO_OSPEED_MAX
 #define GPIO_OSPEED_MAX GPIO_OSPEED_200MHZ
 #endif // GPIO_OSPEED_MAX
 
@@ -49,7 +45,7 @@ void EnetGpioConfig() {
     rcu_osci_on(RCU_PLL2_CK);
     rcu_osci_stab_wait(RCU_PLL2_CK);
     /* get 50MHz from CK_PLL2 on CKOUT0 pin (PA8) to clock the PHY */
-#if defined(GD32F10X_CL)
+#ifdef GD32F10X_CL
     rcu_ckout0_config(RCU_CKOUT0SRC_CKPLL2);
 #else
     rcu_ckout0_config(RCU_CKOUT0SRC_CKPLL2, RCU_CKOUT0_DIV1);

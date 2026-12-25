@@ -44,7 +44,7 @@ static constexpr char kResume[] = "resume";
 static constexpr char kShow[] = "show";
 static constexpr char kLoop[] = "loop";
 static constexpr char kBlackout[] = "blackout";
-#if defined(CONFIG_SHOWFILE_ENABLE_MASTER)
+#ifdef CONFIG_SHOWFILE_ENABLE_MASTER
 static constexpr char kMaster[] = "master";
 #endif // CONFIG_SHOWFILE_ENABLE_MASTER
 static constexpr char kTftp[] = "tftp";
@@ -61,7 +61,7 @@ static constexpr uint32_t kResume = sizeof(cmd::kResume) - 1;
 static constexpr uint32_t kShow = sizeof(cmd::kShow) - 1;
 static constexpr uint32_t kLoop = sizeof(cmd::kLoop) - 1;
 static constexpr uint32_t kBo = sizeof(cmd::kBlackout) - 1;
-#if defined(CONFIG_SHOWFILE_ENABLE_MASTER)
+#ifdef CONFIG_SHOWFILE_ENABLE_MASTER
 static constexpr uint32_t kMaster = sizeof(cmd::kMaster) - 1;
 #endif // CONFIG_SHOWFILE_ENABLE_MASTER
 static constexpr uint32_t kTftp = sizeof(cmd::kTftp) - 1;
@@ -141,7 +141,7 @@ void ShowFileOSC::Process() {
         return;
     }
 
-#if defined(CONFIG_SHOWFILE_ENABLE_MASTER)
+#ifdef CONFIG_SHOWFILE_ENABLE_MASTER
     if (memcmp(&buffer_[showfileosc::kPathLength], cmd::kMaster, length::kMaster) == 0) {
         OscSimpleMessage msg(buffer_, bytes_received_);
 

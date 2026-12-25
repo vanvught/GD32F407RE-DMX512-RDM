@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETCONTROLLER_H_
-#define ARTNETCONTROLLER_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETCONTROLLER_H_
+#define LIB_ARTNET_INCLUDE_ARTNETCONTROLLER_H_
 
 #include <cstdint>
 
@@ -147,4 +147,4 @@ class ArtNetController : public ArtNetPollTable {
     static inline ArtNetController* s_this;
 };
 
-#endif // ARTNETCONTROLLER_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETCONTROLLER_H_

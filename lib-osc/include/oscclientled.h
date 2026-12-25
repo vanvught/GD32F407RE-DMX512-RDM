@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef OSCCLIENTLED_H_
-#define OSCCLIENTLED_H_
+#ifndef LIB_OSC_INCLUDE_OSCCLIENTLED_H_
+#define LIB_OSC_INCLUDE_OSCCLIENTLED_H_
 
 #include <cstdint>
 
@@ -35,4 +35,4 @@ class OscClientLed {
     virtual void SetLed(uint32_t led, bool on) = 0;
 };
 
-#endif // OSCCLIENTLED_H_
+#endif // LIB_OSC_INCLUDE_OSCCLIENTLED_H_

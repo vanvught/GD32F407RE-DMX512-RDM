@@ -30,12 +30,12 @@
 #include "json/oscparamsconst.h"
 #include "json/json_parser.h"
 #include "json/json_parsehelper.h"
-#include "ip4/ip4_helpers.h"
+#include "ip4/helpers.h"
 #include "configstore.h"
 #include "configurationstore.h"
 #include "common/utils/utils_flags.h"
-#include "ip4/ip4_address.h"
-#include "osc_debug.h"
+#include "ip4/address.h"
+#include "../../debug.h"
 #include "oscclient.h"
 
 using common::store::osc::client::Flags;
@@ -146,7 +146,7 @@ void OscClientParams::Set() {
 }
 
 void OscClientParams::Dump() {
-    if constexpr (kDebugOscClientEnabled) {
+    if constexpr (osc::client::kDebugEnabled) {
         printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::OscClientParamsConst::kFileName);
         printf(" %s=" IPSTR "\n", OscClientParamsConst::kServerIp.name, IP2STR(store_oscclient.server_ip));
         printf(" %s=%u\n", OscParamsConst::kOutgoingPort.name, static_cast<unsigned>(store_oscclient.outgoing_port));

@@ -23,12 +23,12 @@
  * THE SOFTWARE.
  */
  
-#ifndef GD32_SERIALNUMBER_H_
-#define GD32_SERIALNUMBER_H_
+#ifndef LIB_GD32_INCLUDE_SERIALNUMBER_H_
+#define LIB_GD32_INCLUDE_SERIALNUMBER_H_
 
 #include <cstdint>
 
 inline constexpr uint32_t kSnSize = 4;
 void SerialNumber(uint8_t serial_number[kSnSize]);
 
-#endif // GD32_SERIALNUMBER_H_
+#endif // LIB_GD32_INCLUDE_SERIALNUMBER_H_

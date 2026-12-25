@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_DMA_MEMCPY32_H_
-#define GD32_DMA_MEMCPY32_H_
+#ifndef LIB_GD32_INCLUDE_GD32_DMA_MEMCPY32_H_
+#define LIB_GD32_INCLUDE_GD32_DMA_MEMCPY32_H_
 
 #include <cstdint>
 #include <cassert>
@@ -77,4 +77,4 @@ inline bool IsActive() {
 }
 } // namespace dma::memcpy32
 
-#endif // GD32_DMA_MEMCPY32_H_
+#endif // LIB_GD32_INCLUDE_GD32_DMA_MEMCPY32_H_

@@ -31,7 +31,7 @@
 #include <cstdint>
 #include "formats/showfileformatola.h"
 
-#if defined (CONFIG_SHOWFILE_PROTOCOL_NODE_ARTNET)
+#ifdef CONFIG_SHOWFILE_PROTOCOL_NODE_ARTNET
 #include "artnet.h"
 
 namespace showfile {
@@ -44,9 +44,9 @@ void Record([[maybe_unused]] const struct artnet::ArtSync *pArtSync, [[maybe_unu
 	// Nothng to do here
 }
 }  // namespace showfile
-#endif // defined (CONFIG_SHOWFILE_PROTOCOL_NODE_ARTNET)
+#endif // CONFIG_SHOWFILE_PROTOCOL_NODE_ARTNET
 
-#if defined (CONFIG_SHOWFILE_PROTOCOL_NODE_E131)
+#ifdef CONFIG_SHOWFILE_PROTOCOL_NODE_E131
 #include "e131.h"
 
 namespace showfile {
@@ -61,4 +61,4 @@ void record([[maybe_unused]] const struct e131::SynchronizationPacket *pE131Sync
 	// Nothing to do here
 }
 }  // namespace showfile
-#endif // defined (CONFIG_SHOWFILE_PROTOCOL_NODE_E131)
+#endif // CONFIG_SHOWFILE_PROTOCOL_NODE_E131

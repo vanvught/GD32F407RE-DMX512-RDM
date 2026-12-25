@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GD32_TIMING_H_
-#define GD32_TIMING_H_
+#ifndef LIB_GD32_INCLUDE_TIMING_H_
+#define LIB_GD32_INCLUDE_TIMING_H_
 
 #include <cstdint>
 
@@ -75,4 +75,4 @@ inline void DelayUs(uint32_t micros, CpuTicks start_ticks) {
 }
 } // namespace timing
 
-#endif // GD32_TIMING_H_
+#endif // LIB_GD32_INCLUDE_TIMING_H_

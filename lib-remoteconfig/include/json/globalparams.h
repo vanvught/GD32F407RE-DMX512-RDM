@@ -3,8 +3,8 @@
  */
 /* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org */
 
-#ifndef JSON_GLOBALPARAMS_H_
-#define JSON_GLOBALPARAMS_H_
+#ifndef LIB_REMOTECONFIG_INCLUDE_JSON_GLOBALPARAMS_H_
+#define LIB_REMOTECONFIG_INCLUDE_JSON_GLOBALPARAMS_H_
 
 #include "configurationstore.h"
 #include "json/globalparamsconst.h"
@@ -42,4 +42,4 @@ class GlobalParams : public JsonParamsBase<GlobalParams> {
 };
 } // namespace json
 
-#endif // JSON_GLOBALPARAMS_H_
+#endif // LIB_REMOTECONFIG_INCLUDE_JSON_GLOBALPARAMS_H_

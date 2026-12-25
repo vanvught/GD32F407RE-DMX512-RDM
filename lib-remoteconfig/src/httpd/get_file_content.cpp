@@ -24,11 +24,11 @@
  */
 
 #include <cstdint>
-#include <cstring>
-#include "httpd/httpd_debug.h"
+#include "debug.h"
 
 #ifdef CONFIG_HTTP_CONTENT_FS
 #include <cstdio>
+#include <cstring>
 
 #include "httpd/httpd.h"
 
@@ -133,7 +133,7 @@ const uint8_t* GetFileContent(const char* file_name, uint32_t& size, http::Conte
 
     const auto kHash = Fnv1a32(std::string_view{file_name});
 
-    HTTPD_DEBUG_PRINTF("%.*s:%x", static_cast<int>(file_name.size()), file_name.data(), static_cast<unsigned>(kHash));
+//    HTTPD_DEBUG_PRINTF("%.*s:%x", static_cast<int>(file_name.size()), file_name.data(), static_cast<unsigned>(kHash));
 
     for (const auto& content : kHttpContent) {
         if (kHash == content.hash) {

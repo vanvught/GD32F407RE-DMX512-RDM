@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef SI5351A_H_
-#define SI5351A_H_
+#ifndef LIB_DEVICE_INCLUDE_SI5351A_H_
+#define LIB_DEVICE_INCLUDE_SI5351A_H_
 
 #include <cstdint>
 
@@ -46,4 +46,4 @@ class SI5351A : I2c {
    bool connected_{false};
 };
 
-#endif // SI5351A_H_
+#endif // LIB_DEVICE_INCLUDE_SI5351A_H_

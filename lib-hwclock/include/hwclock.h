@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef HWCLOCK_H_
-#define HWCLOCK_H_
+#ifndef LIB_HWCLOCK_INCLUDE_HWCLOCK_H_
+#define LIB_HWCLOCK_INCLUDE_HWCLOCK_H_
 
 #include <cstdint>
 #include <ctime>
@@ -143,4 +143,4 @@ inline bool Get(struct tm* rtc_time) {
 }
 } // namespace rtc
 
-#endif // HWCLOCK_H_
+#endif // LIB_HWCLOCK_INCLUDE_HWCLOCK_H_

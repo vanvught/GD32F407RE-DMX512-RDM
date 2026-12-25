@@ -24,8 +24,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef GPIO_H_
-#define GPIO_H_
+#ifndef LIB_GD32_INCLUDE_GPIO_H_
+#define LIB_GD32_INCLUDE_GPIO_H_
 
 #include <cstdint>
 
@@ -84,4 +84,4 @@ inline void Write(uint32_t pin, uint32_t value) {
 }
 } // namespace gpio
 
-#endif // GPIO_H_
+#endif // LIB_GD32_INCLUDE_GPIO_H_

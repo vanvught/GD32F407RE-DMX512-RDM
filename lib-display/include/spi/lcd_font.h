@@ -1,5 +1,5 @@
-#ifndef SPI_LCD_FONT_H_
-#define SPI_LCD_FONT_H_
+#ifndef LIB_DISPLAY_INCLUDE_SPI_LCD_FONT_H_
+#define LIB_DISPLAY_INCLUDE_SPI_LCD_FONT_H_
 
 /*!
     \file  lcd_font.h
@@ -55,4 +55,4 @@ extern sFONT Font8x8;
 
 #define LINE(x) ((x) * (((sFONT*)lcd_font_get())->kHeight))
 
-#endif // SPI_LCD_FONT_H_
+#endif // LIB_DISPLAY_INCLUDE_SPI_LCD_FONT_H_

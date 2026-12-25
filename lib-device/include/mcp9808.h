@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef MCP9808_H_
-#define MCP9808_H_
+#ifndef LIB_DEVICE_INCLUDE_MCP9808_H_
+#define LIB_DEVICE_INCLUDE_MCP9808_H_
 
 #include <cstdint>
 
@@ -80,4 +80,4 @@ class MCP9808 : I2c {
 };
 } // namespace sensor
 
-#endif // MCP9808_H_
+#endif // LIB_DEVICE_INCLUDE_MCP9808_H_

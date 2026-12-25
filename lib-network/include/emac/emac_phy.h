@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef EMAC_EMAC_PHY_H_
-#define EMAC_EMAC_PHY_H_
+#ifndef LIB_NETWORK_INCLUDE_EMAC_EMAC_PHY_H_
+#define LIB_NETWORK_INCLUDE_EMAC_EMAC_PHY_H_
 
 #include <cstdint>
 
@@ -94,4 +94,4 @@ void PinPoll();
 } // namespace link
 } // namespace emac::phy
 
-#endif // EMAC_EMAC_PHY_H_
+#endif // LIB_NETWORK_INCLUDE_EMAC_EMAC_PHY_H_

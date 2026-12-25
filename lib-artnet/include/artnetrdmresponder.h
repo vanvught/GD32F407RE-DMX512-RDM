@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef ARTNETRDMRESPONDER_H_
-#define ARTNETRDMRESPONDER_H_
+#ifndef LIB_ARTNET_INCLUDE_ARTNETRDMRESPONDER_H_
+#define LIB_ARTNET_INCLUDE_ARTNETRDMRESPONDER_H_
 
 #include <cstdint>
 #include <cstring>
@@ -35,7 +35,6 @@
 #include "e120.h"
 #include "rdm_message_print.h"
 #include "firmware/debug/debug_debug.h"
-#include "rdm_debug.h"
 
 class ArtNetRdmResponder final : public rdm::DeviceResponder {
    public:
@@ -81,9 +80,7 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
             return {};
         }
 
-        if constexpr (kShowRdmMessageEnabled) {
-            rdm::message::PrintNoStartcode(rdm_data_no_sc);
-        }
+        rdm::message::PrintNoStartcode(rdm_data_no_sc);
 
         RDMHandler::Instance().HandleData(rdm_data_no_sc.data(), reinterpret_cast<uint8_t*>(&s_rdm_command), RDMHandler::Type::kTypeRdm);
 
@@ -94,9 +91,7 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
 
         const std::span<const uint8_t> kResponse{reinterpret_cast<const uint8_t*>(&s_rdm_command), s_rdm_command.message_length + rdm::kMessageChecksumSize};
 
-        if constexpr (kShowRdmMessageEnabled) {
-            rdm::message::Print(kResponse);
-        }
+        rdm::message::Print(kResponse);
 
         DEBUG_EXIT();
 
@@ -107,4 +102,4 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
     static inline e120::Message s_rdm_command;
 };
 
-#endif // ARTNETRDMRESPONDER_H_
+#endif // LIB_ARTNET_INCLUDE_ARTNETRDMRESPONDER_H_

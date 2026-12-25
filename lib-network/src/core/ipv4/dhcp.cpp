@@ -32,36 +32,16 @@
 #include "softwaretimers.h" // IWYU pragma: keep
 #include "emac/network.h"
 #include "core/netif.h"
-#include "../src/core/network_memcpy.h"
-#include "../src/core/network_private.h"
+#include "../memcpy.h"
+#include "../private.h"
 #include "core/ip4/dhcp.h"
 #include "core/protocol/dhcp.h"
 #include "core/protocol/iana.h"
 #ifdef CONFIG_NET_DHCP_USE_ACD
 #include "core/ip4/acd.h"
 #endif // CONFIG_NET_DHCP_USE_ACD
-#include "firmware/debug/debug_debug.h"
+#include "debug.h"
 #include "common/utils/utils_print.h"
-
-#ifdef DEBUG_NETWORK_DHCP
-#define DHCP_DEBUG_ENTRY() DEBUG_ENTRY()
-#define DHCP_DEBUG_EXIT() DEBUG_EXIT()
-#define DHCP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define DHCP_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-#define DHCP_DEBUG_ENTRY() \
-    do {                   \
-    } while (false)
-#define DHCP_DEBUG_EXIT() \
-    do {                  \
-    } while (false)
-#define DHCP_DEBUG_PRINTF(...) \
-    do {                       \
-    } while (false)
-#define DHCP_DEBUG_PUTS(...) \
-    do {                     \
-    } while (false)
-#endif // DEBUG_NETWORK_DHCP
 
 #define REBOOT_TRIES 2
 

@@ -38,7 +38,7 @@ namespace dhcp {
 enum class Mode : uint8_t {
     kInactive = 0x00, ///< The IP address was not obtained via DHCP
     kActive = 0x01,   ///< The IP address was obtained via DHCP
-    kUnknown = 0x02   ///< The system cannot determine if the address was obtained via DHCP
+    kUnknown = 0x02,  ///< The system cannot determine if the address was obtained via DHCP
 };
 } // namespace dhcp
 
