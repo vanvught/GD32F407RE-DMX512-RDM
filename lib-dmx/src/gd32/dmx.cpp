@@ -41,7 +41,7 @@
 #include "dmxconst.h"
 #include "dmx_internal.h"
 #include "dmx/dmx_config.h"
-#include "dmx_debug.h"
+#include "../debug.h"
 #include "e120.h"
 #include "rdmconst.h"
 #include "rdm_e120.h"
@@ -54,9 +54,7 @@
 #include "gd32_dma.h"
 #include "gd32_uart.h"
 #include "gd32_gpio.h"
-#ifdef LOGIC_ANALYZER
 #include "logic_analyzer.h" // IWYU pragma: keep
-#endif                      // LOGIC_ANALYZER
 
 static_assert(dmx::buffer::kSize % 4 == 0); // multiple of uint32_t
 static_assert(dmx::buffer::kSize >= 513);   // 512 with Start Code
@@ -95,12 +93,18 @@ struct DmxTxDataPacket {
     uint32_t length;
 };
 
+enum class PendingState : uint8_t {
+    kEmpty,   // No pending packet
+    kWriting, // Application is copying data
+    kStaged,  // Complete packet awaiting SYNC
+    kReady,   // Complete, authorised packet
+};
+
 struct DmxTxPacket {
     DmxTxDataPacket data[2];
-    uint32_t write_index;
-    uint32_t read_index;
-    bool data_pending;
-    bool transmit_pending;
+    volatile uint32_t write_index;
+    volatile uint32_t read_index;
+    volatile PendingState pending_state;
 };
 
 // data_pending  transmit_pending  Meaning
@@ -313,7 +317,7 @@ void IrqHandlerDmxRdmInput() {
     if (kIsFlagRxNotEmpty || kIsFlagIdleFrame || (errors != 0)) {
         rx_byte = static_cast<uint8_t>(GET_BITS(USART_RDATA(kUsartPeripheral), 0U, 8U));
     }
-#endif
+#endif // GD32H7XX
 
     // A closed discovery reception belongs to the consumer.
     // UART flags have been acknowledged, but the result is immutable.
@@ -500,6 +504,7 @@ void IrqHandlerRdmOutput() {
     }
 }
 
+// Configure and enable DMA hardware
 template <uint32_t kUsartPeripheral, uint32_t kDmaController, dma_channel_enum kDmaChannel>
 void DmaStartTx(const uint8_t* data, uint32_t length) {
     auto dma_chctl = DMA_CHCTL(kDmaController, kDmaChannel);
@@ -518,20 +523,36 @@ void DmaStartTx(const uint8_t* data, uint32_t length) {
     USART_CTL2(kUsartPeripheral) |= USART_TRANSMIT_DMA_ENABLE;
 }
 
-template <uint32_t kUsartPeripheral, uint32_t kDmaController, dma_channel_enum kDmaChannel, typename TxBufferType>
-void DmaRestartDmxTx(TxBufferType& tx_buffer) {
+// Pending state	DELTA	         CONSTANT
+// -------------    -----            --------
+// kEmpty	        Return false	 Repeat active
+// kWriting	        Return false	 Repeat active
+// kStaged	        Return false	 Repeat active
+// kReady	        Acquire pending	 Acquire pending
+template <typename TxBufferType>
+bool AcquireDmxTxBuffer(TxBufferType& tx_buffer) {
     auto& dmx = tx_buffer.dmx;
 
-    if (dmx.read_index != dmx.write_index) {
-        dmx.read_index ^= 1;
+    if (dmx.pending_state == dmx::PendingState::kReady) {
+        __DMB();
+
+        dmx.read_index = dmx.write_index;
+        dmx.pending_state = dmx::PendingState::kEmpty;
+
+        return true;
     }
 
+    return tx_buffer.output_style == dmx::OutputStyle::kConstant;
+}
+
+// Start DMA using the already committed DMX buffer.
+template <uint32_t kUsartPeripheral, uint32_t kDmaController, dma_channel_enum kDmaChannel, typename TxBufferType>
+void DmaStartCommittedDmxTx(TxBufferType& tx_buffer) {
+    const auto& dmx = tx_buffer.dmx;
     const auto& packet = dmx.data[dmx.read_index];
 
     DmaStartTx<kUsartPeripheral, kDmaController, kDmaChannel>(packet.data, packet.length);
 }
-
-#define DMA_RESTART_DMX_TX(PORT_INDEX, USARTx, DMAx, CHx) DmaRestartDmxTx<USARTx, DMAx, CHx>(s_DmxTxBuffer[PORT_INDEX])
 
 template <uint32_t kUsartPeripheral, uint32_t kDmaController, dma_channel_enum kDmaChannel, typename TxBufferType>
 void DmaStartRdmTx(TxBufferType& tx_buffer) {
@@ -628,9 +649,23 @@ void TIMER1_IRQHandler() {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
                     [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(USART0)) {
+                            TIMER_CH0CV(TIMER1) = TIMER_CNT(TIMER1) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
                         Gd32GpioModeOutput<USART0_GPIOx, USART0_TX_GPIO_PINx>();
                         GPIO_BC(USART0_GPIOx) = USART0_TX_GPIO_PINx;
-                        s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
                         TIMER_CH0CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
                     }
                     break;
@@ -645,7 +680,7 @@ void TIMER1_IRQHandler() {
 
                 case dmx::TxRxState::kDmxMab:
                     [[likely]] {
-                        DMA_RESTART_DMX_TX(kPortIndex, USART0, USART0_DMAx, USART0_TX_DMA_CHx);
+                        DmaStartCommittedDmxTx<USART0, USART0_DMAx, USART0_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
                     }
                     break;
 
@@ -698,9 +733,23 @@ void TIMER1_IRQHandler() {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
                     [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(USART1)) {
+                            TIMER_CH1CV(TIMER1) = TIMER_CNT(TIMER1) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
                         Gd32GpioModeOutput<USART1_GPIOx, USART1_TX_GPIO_PINx>();
                         GPIO_BC(USART1_GPIOx) = USART1_TX_GPIO_PINx;
-                        s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
                         TIMER_CH1CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
                     }
                     break;
@@ -715,7 +764,7 @@ void TIMER1_IRQHandler() {
 
                 case dmx::TxRxState::kDmxMab:
                     [[likely]] {
-                        DMA_RESTART_DMX_TX(kPortIndex, USART1, USART1_DMAx, USART1_TX_DMA_CHx);
+                        DmaStartCommittedDmxTx<USART1, USART1_DMAx, USART1_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
                     }
 
                     break;
@@ -769,9 +818,23 @@ void TIMER1_IRQHandler() {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
                     [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(USART2)) {
+                            TIMER_CH2CV(TIMER1) = TIMER_CNT(TIMER1) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
                         Gd32GpioModeOutput<USART2_GPIOx, USART2_TX_GPIO_PINx>();
                         GPIO_BC(USART2_GPIOx) = USART2_TX_GPIO_PINx;
-                        s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
                         TIMER_CH2CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
                     }
                     break;
@@ -786,7 +849,7 @@ void TIMER1_IRQHandler() {
 
                 case dmx::TxRxState::kDmxMab:
                     [[likely]] {
-                        DMA_RESTART_DMX_TX(kPortIndex, USART2, USART2_DMAx, USART2_TX_DMA_CHx);
+                        DmaStartCommittedDmxTx<USART2, USART2_DMAx, USART2_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
                     }
                     break;
 
@@ -820,6 +883,7 @@ void TIMER1_IRQHandler() {
                         const auto kSent = sv_total_statistics[kPortIndex].rdm.sent.classes + 1;
                         sv_total_statistics[kPortIndex].rdm.sent.classes = kSent;
 #endif // CONFIG_DMX_DISABLE_STATISTICS
+                        logic_analyzer::Ch1Clear();
                     }
                     break;
 
@@ -840,9 +904,23 @@ void TIMER1_IRQHandler() {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
                     [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(UART3)) {
+                            TIMER_CH3CV(TIMER1) = TIMER_CNT(TIMER1) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
                         Gd32GpioModeOutput<UART3_GPIOx, UART3_TX_GPIO_PINx>();
                         GPIO_BC(UART3_GPIOx) = UART3_TX_GPIO_PINx;
-                        s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
                         TIMER_CH3CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
                     }
                     break;
@@ -855,7 +933,7 @@ void TIMER1_IRQHandler() {
                     break;
                 case dmx::TxRxState::kDmxMab:
                     [[likely]] {
-                        DMA_RESTART_DMX_TX(kPortIndex, UART3, UART3_DMAx, UART3_TX_DMA_CHx);
+                        DmaStartCommittedDmxTx<UART3, UART3_DMAx, UART3_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
                     }
                     break;
                 default:
@@ -912,9 +990,23 @@ void TIMER4_IRQHandler() {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
                     [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(UART4)) {
+                            TIMER_CH0CV(TIMER4) = TIMER_CNT(TIMER4) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
                         Gd32GpioModeOutput<UART4_TX_GPIOx, UART4_TX_GPIO_PINx>();
                         GPIO_BC(UART4_TX_GPIOx) = UART4_TX_GPIO_PINx;
-                        s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
                         TIMER_CH0CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
                     }
                     break;
@@ -932,7 +1024,7 @@ void TIMER4_IRQHandler() {
 #ifdef UART4_NO_DMA_CHANNEL
                         assert(false && "Not implemented");
 #else
-                        DMA_RESTART_DMX_TX(kPortIndex, UART4, UART4_DMAx, UART4_TX_DMA_CHx);
+                        DmaStartCommittedDmxTx<UART4, UART4_DMAx, UART4_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
 #endif // UART4_NO_DMA_CHANNEL
                     }
                     break;
@@ -996,9 +1088,23 @@ void TIMER4_IRQHandler() {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
                     [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(USART5)) {
+                            TIMER_CH1CV(TIMER4) = TIMER_CNT(TIMER4) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
                         Gd32GpioModeOutput<USART5_GPIOx, USART5_TX_GPIO_PINx>();
                         GPIO_BC(USART5_GPIOx) = USART5_TX_GPIO_PINx;
-                        s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
                         TIMER_CH1CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
                     }
                     break;
@@ -1013,7 +1119,7 @@ void TIMER4_IRQHandler() {
 
                 case dmx::TxRxState::kDmxMab:
                     [[likely]] {
-                        DMA_RESTART_DMX_TX(kPortIndex, USART5, USART5_DMAx, USART5_TX_DMA_CHx);
+                        DmaStartCommittedDmxTx<USART5, USART5_DMAx, USART5_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
                     }
                     break;
 
@@ -1066,18 +1172,36 @@ void TIMER4_IRQHandler() {
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
-                    Gd32GpioModeOutput<UART6_GPIOx, UART6_TX_GPIO_PINx>();
-                    GPIO_BC(UART6_GPIOx) = UART6_TX_GPIO_PINx;
-                    s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
-                    TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+                    [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(UART6)) {
+                            TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
+                        Gd32GpioModeOutput<UART6_GPIOx, UART6_TX_GPIO_PINx>();
+                        GPIO_BC(UART6_GPIOx) = UART6_TX_GPIO_PINx;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
+                        TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+                    }
                     break;
+
                 case dmx::TxRxState::kDmxBreak:
                     Gd32GpioModeAf<UART6_GPIOx, UART6_TX_GPIO_PINx, UART6>();
                     s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxMab;
                     TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.mab_time;
                     break;
+
                 case dmx::TxRxState::kDmxMab: {
-                    DMA_RESTART_DMX_TX(kPortIndex, UART6, UART6_DMAx, UART6_TX_DMA_CHx);
+                    DmaStartCommittedDmxTx<UART6, UART6_DMAx, UART6_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
                 } break;
                 default:
                     break;
@@ -1127,19 +1251,38 @@ void TIMER4_IRQHandler() {
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
             switch (s_DmxTxBuffer[kPortIndex].state) {
                 case dmx::TxRxState::kDmxInter:
-                    Gd32GpioModeOutput<UART7_GPIOx, UART7_TX_GPIO_PINx>();
-                    GPIO_BC(UART7_GPIOx) = UART7_TX_GPIO_PINx;
-                    s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
-                    TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+                    [[likely]] {
+                        if (!gd32::UartFlagGet<USART_FLAG_TC>(UART7)) {
+                            TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + dmx::kSlotTime;
+                            break;
+                        }
+
+                        auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+
+                        if ((sv_port_state[kPortIndex] != dmx::PortState::kTx) || !AcquireDmxTxBuffer(tx_buffer)) {
+                            tx_buffer.state = dmx::TxRxState::kIdle;
+                            break;
+                        }
+
+                        Gd32GpioModeOutput<UART7_GPIOx, UART7_TX_GPIO_PINx>();
+                        GPIO_BC(UART7_GPIOx) = UART7_TX_GPIO_PINx;
+
+                        tx_buffer.state = dmx::TxRxState::kDmxBreak;
+
+                        TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+                    }
                     break;
+
                 case dmx::TxRxState::kDmxBreak:
                     Gd32GpioModeAf<UART7_GPIOx, UART7_TX_GPIO_PINx, UART7>();
                     s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxMab;
                     TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.mab_time;
                     break;
+
                 case dmx::TxRxState::kDmxMab: {
-                    DMA_RESTART_DMX_TX(kPortIndex, UART7, UART7_DMAx, UART7_TX_DMA_CHx);
+                    DmaStartCommittedDmxTx<UART7, UART7_DMAx, UART7_TX_DMA_CHx>(s_DmxTxBuffer[kPortIndex]);
                 } break;
+
                 default:
                     break;
             }
@@ -1213,11 +1356,13 @@ void DMA1_Channel7_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(USART0);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH0CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH0CV(TIMER1) = TIMER_CNT(TIMER1) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1239,11 +1384,13 @@ void DMA0_Channel3_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(USART0);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH0CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH0CV(TIMER1) = TIMER_CNT(TIMER1) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1268,11 +1415,13 @@ void DMA0_Channel6_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(USART1);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH1CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH1CV(TIMER1) = TIMER_CNT(TIMER1) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1297,11 +1446,13 @@ void DMA0_Channel3_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(USART2);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH2CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH2CV(TIMER1) = TIMER_CNT(TIMER1) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1323,11 +1474,13 @@ void DMA0_Channel1_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(USART2);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH2CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH2CV(TIMER1) = TIMER_CNT(TIMER1) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1353,11 +1506,13 @@ void DMA0_Channel4_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(UART3);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH3CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH3CV(TIMER1) = TIMER_CNT(TIMER1) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1383,11 +1538,13 @@ void DMA1_Channel4_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(UART3);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH3CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH3CV(TIMER1) = TIMER_CNT(TIMER1) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1413,11 +1570,13 @@ void DMA1_Channel3_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(UART4);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH0CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH0CV(TIMER4) = TIMER_CNT(TIMER4) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1440,11 +1599,13 @@ void DMA0_Channel7_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(UART4);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH0CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH0CV(TIMER4) = TIMER_CNT(TIMER4) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1474,11 +1635,13 @@ void DMA1_Channel6_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(USART5);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH1CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH1CV(TIMER4) = TIMER_CNT(TIMER4) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1500,25 +1663,28 @@ void DMA1_Channel4_IRQHandler() {
     if (Gd32DmaInterruptFlagGet<DMA1, DMA_CH4, DMA_INTERRUPT_FLAG_GET>()) {
         Gd32DmaInterruptDisable<DMA1, DMA_CH4, DMA_INTERRUPT_DISABLE>();
 
-        if (s_DmxTxBuffer[dmx::config::kUart6Port].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[dmx::config::kUart6Port].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[dmx::config::kUart6Port].state = dmx::TxRxState::kIdle;
+        constexpr auto kPortIndex = GetPortByUart(UART6);
+
+        if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[dmx::config::kUart6Port].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
-            const auto kSent = sv_total_statistics[dmx::config::kUart6Port].dmx.sent + 1;
-            sv_total_statistics[dmx::config::kUart6Port].dmx.sent = kSent;
+            const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
+            sv_total_statistics[kPortIndex].dmx.sent = kSent;
 #endif // CONFIG_DMX_DISABLE_STATISTICS
-        } else if (s_RdmTxBuffer[dmx::config::kUart6Port].state != dmx::RdmTxState::kIdle) {
+        } else if (s_RdmTxBuffer[kPortIndex].state != dmx::RdmTxState::kIdle) {
             TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + rdm::transmit::kDirectionTime;
-            s_RdmTxBuffer[dmx::config::kUart6Port].state = dmx::RdmTxState::kDirection;
+            s_RdmTxBuffer[kPortIndex].state = dmx::RdmTxState::kDirection;
         }
     }
-}
 
-Gd32DmaInterruptFlagClear<DMA1, DMA_CH4, DMA_INTERRUPT_FLAG_CLEAR>();
+    Gd32DmaInterruptFlagClear<DMA1, DMA_CH4, DMA_INTERRUPT_FLAG_CLEAR>();
 }
 #endif // GD32F20X
 #if defined(GD32F4XX) || defined(GD32H7XX)
@@ -1529,11 +1695,13 @@ void DMA0_Channel1_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(UART6);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1556,19 +1724,24 @@ void DMA1_Channel3_IRQHandler() {
     if (Gd32DmaInterruptFlagGet<DMA1, DMA_CH3, DMA_INTERRUPT_FLAG_GET>()) {
         Gd32DmaInterruptDisable<DMA1, DMA_CH3, DMA_INTERRUPT_DISABLE>();
 
-        if (s_DmxTxBuffer[dmx::config::kUart7Port].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[dmx::config::kUart7Port].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[dmx::config::kUart7Port].state = dmx::TxRxState::kIdle;
+        constexpr auto kPortIndex = GetPortByUart(UART7);
+
+        if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[dmx::config::kUart7Port].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
-            sv_total_statistics[dmx::config::kUart7Port].dmx.sent++;
+            const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
+            sv_total_statistics[kPortIndex].dmx.sent = kSent;
 #endif // CONFIG_DMX_DISABLE_STATISTICS
-        } else if (s_RdmTxBuffer[dmx::config::kUart7Port].state != dmx::RdmTxState::kIdle) {
+        } else if (s_RdmTxBuffer[kPortIndex].state != dmx::RdmTxState::kIdle) {
             TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + rdm::transmit::kDirectionTime;
-            s_RdmTxBuffer[dmx::config::kUart7Port].state = dmx::RdmTxState::kDirection;
+            s_RdmTxBuffer[kPortIndex].state = dmx::RdmTxState::kDirection;
         }
     }
 
@@ -1583,11 +1756,13 @@ void DMA0_Channel0_IRQHandler() {
         constexpr auto kPortIndex = GetPortByUart(UART7);
 
         if (s_DmxTxBuffer[kPortIndex].state != dmx::TxRxState::kIdle) [[likely]] {
-            if (s_DmxTxBuffer[kPortIndex].output_style == dmx::OutputStyle::kDelta) {
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kIdle;
+            auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
+            if ((tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.dmx.pending_state != dmx::PendingState::kReady)) {
+                tx_buffer.state = dmx::TxRxState::kIdle;
             } else {
-                TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.inter_time;
-                s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxInter;
+                tx_buffer.state = dmx::TxRxState::kDmxInter;
+
+                TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + std::max(s_dmx_transmit.inter_time, dmx::kSlotTime);
             }
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
             const auto kSent = sv_total_statistics[kPortIndex].dmx.sent + 1;
@@ -1665,8 +1840,13 @@ void Dmx::SetPortDirection() {
 }
 
 void Dmx::DataEnable(uint32_t port_index) {
-    DMX_DEBUG_PRINTF("port_index=%u", port_index);
     DMX_CHECK_PORT_INDEX_VOID(port_index);
+    DMX_DEBUG_PRINTF("port_index=%u, state=%u, ipsr=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(sv_port_state[port_index]), static_cast<unsigned>(__get_IPSR()));
+
+    if (sv_port_state[port_index] != dmx::PortState::kIdle) [[unlikely]] {
+        printf("DataEnable: port=%u, state=%u, ipsr=%u\n", static_cast<unsigned>(port_index), static_cast<unsigned>(sv_port_state[port_index]), static_cast<unsigned>(__get_IPSR()));
+    }
+
     assert(sv_port_state[port_index] == dmx::PortState::kIdle);
 
     if (port_direction_[port_index] == dmx::Direction::kOutput) {
@@ -1710,26 +1890,28 @@ void Dmx::DataEnable(uint32_t port_index) {
 
 void Dmx::DataDisable(uint32_t port_index) {
     DMX_CHECK_PORT_INDEX_VOID(port_index);
+    DMX_DEBUG_PRINTF("port_index=%u, state=%u, ipsr=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(sv_port_state[port_index]), static_cast<unsigned>(__get_IPSR()));
 
     if (sv_port_state[port_index] == dmx::PortState::kIdle) {
         return;
     }
+
+    assert(__get_IPSR() == 0);
 
     sv_port_state[port_index] = dmx::PortState::kIdle;
 
     const auto kUart = std::to_underlying(kDirGpio[port_index].uart);
 
     if (port_direction_[port_index] == dmx::Direction::kOutput) {
-        do {
-            if (s_DmxTxBuffer[port_index].state == dmx::TxRxState::kDmxInter) {
-                gd32::UartFlagClear<USART_FLAG_TC>(kUart);
-                do {
-                    __DMB();
-                } while (!gd32::UartFlagGet<USART_FLAG_TC>(kUart));
+        // Wait for the DMA/timer ISR to finish DMX transmission.
+        while (s_DmxTxBuffer[port_index].state != dmx::TxRxState::kIdle) {
+            __DMB();
+        }
 
-                s_DmxTxBuffer[port_index].state = dmx::TxRxState::kIdle;
-            }
-        } while (s_DmxTxBuffer[port_index].state != dmx::TxRxState::kIdle);
+        // DMA completion does not imply USART transmission completion.
+        while (!gd32::UartFlagGet<USART_FLAG_TC>(kUart)) {
+            __DMB();
+        }
 
         return;
     }
@@ -1737,19 +1919,40 @@ void Dmx::DataDisable(uint32_t port_index) {
     if (port_direction_[port_index] == dmx::Direction::kInput) {
         gd32::UartInterruptDisable<USART_INT_RBNE>(kUart);
         gd32::UartInterruptDisable<USART_INT_FLAG_IDLE>(kUart);
+
         sv_rx_buffer[port_index].state = dmx::TxRxState::kIdle;
+
         return;
     }
 
     assert(false && "Not reachable");
 }
 
+namespace {
+void InitializeDmxTxData(uint32_t port_index, uint8_t value) {
+    auto& tx_buffer = s_DmxTxBuffer[port_index];
+    auto& dmx = tx_buffer.dmx;
+
+    assert(tx_buffer.state == dmx::TxRxState::kIdle);
+    assert(sv_port_state[port_index] == dmx::PortState::kIdle);
+
+    dmx.pending_state = dmx::PendingState::kEmpty;
+
+    for (auto& packet : dmx.data) {
+        __builtin_memset(packet.data, value, dmx::buffer::kSize);
+        packet.data[0] = dmx::kStartCode;
+        packet.length = dmx::kSlotsMax;
+    }
+
+    dmx.read_index = 0;
+    dmx.write_index = 1;
+}
+} // namespace
+
 void Dmx::ClearData(uint32_t port_index) {
     assert(port_index < dmx::config::max::kPorts);
 
-    auto* data = &s_DmxTxBuffer[port_index].dmx.data[0];
-    data->length = dmx::kSlotsMax; // Including START Code
-    __builtin_memset(data->data, 0, dmx::buffer::kSize);
+    InitializeDmxTxData(port_index, 0);
 }
 
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
@@ -1765,7 +1968,12 @@ void Dmx::Blackout() {
     for (uint32_t port_index = 0; port_index < dmx::config::max::kPorts; port_index++) {
         if (port_direction_[port_index] == dmx::Direction::kOutput) {
             DataDisable(port_index);
+
             ClearData(port_index);
+
+            __DMB();
+            s_DmxTxBuffer[port_index].dmx.pending_state = dmx::PendingState::kReady;
+
             DataEnable(port_index);
         }
     }
@@ -1780,15 +1988,10 @@ void Dmx::FullOn() {
         if (port_direction_[port_index] == dmx::Direction::kOutput) {
             DataDisable(port_index);
 
-            auto* __restrict__ data = &s_DmxTxBuffer[port_index].dmx.data[0];
-            auto* __restrict__ p32 = reinterpret_cast<uint32_t*>(data->data);
+            InitializeDmxTxData(port_index, UINT8_MAX);
 
-            for (auto i = 0; i < dmx::buffer::kSize / 4; i++) {
-                *p32++ = UINT32_MAX;
-            }
-
-            data->data[0] = dmx::kStartCode;
-            data->length = dmx::kSlotsMax;
+            __DMB();
+            s_DmxTxBuffer[port_index].dmx.pending_state = dmx::PendingState::kReady;
 
             DataEnable(port_index);
         }
@@ -1817,9 +2020,11 @@ bool Dmx::IsReceiveOngoing(uint32_t port_index) {
             (kState != dmx::TxRxState::kRdmDiscoveryWait)) || //
            ((rx_buffer.rdm.index & dmx::kRdmSlotsCompleteFlag) != 0U);
 }
+
 // DMX Send
 template <uint32_t kPortIndex, bool kHasStartCode, dmx::SendStyle kSendStyle>
 void Dmx::SetSendDataInternal(const uint8_t* data, uint32_t length) {
+    logic_analyzer::Ch0Set();
     static_assert(kPortIndex < dmx::config::max::kPorts);
 
     if constexpr (kDirGpio[kPortIndex].usage == dmx::port::Usage::kRxOnly) {
@@ -1827,14 +2032,12 @@ void Dmx::SetSendDataInternal(const uint8_t* data, uint32_t length) {
     }
 
     auto& tx_buffer = s_DmxTxBuffer[kPortIndex];
-    const auto kHasDataPending = tx_buffer.dmx.read_index != tx_buffer.dmx.write_index;
+    tx_buffer.dmx.pending_state = dmx::PendingState::kWriting;
 
-    if (!kHasDataPending) {
-        // No pending data — switch to the other buffer
-        tx_buffer.dmx.write_index ^= 1;
-    }
+    __DMB();
 
-    const auto kWriteIndex = tx_buffer.dmx.write_index;
+    const auto kWriteIndex = tx_buffer.dmx.read_index ^ 1U;
+    tx_buffer.dmx.write_index = kWriteIndex;
 
     auto* dst_data = tx_buffer.dmx.data[kWriteIndex].data;
 
@@ -1860,34 +2063,36 @@ void Dmx::SetSendDataInternal(const uint8_t* data, uint32_t length) {
     }
 
     if constexpr (kSendStyle == dmx::SendStyle::kDirect) {
-        tx_buffer.dmx.data_pending = false;
-        tx_buffer.dmx.transmit_pending = (tx_buffer.output_style == dmx::OutputStyle::kDelta);
+        __DMB();
+
+        tx_buffer.dmx.pending_state = dmx::PendingState::kReady;
 
         StartSendStyleDirect(kPortIndex);
     } else {
-        tx_buffer.dmx.data_pending = true;
-        tx_buffer.dmx.transmit_pending = false;
+        __DMB();
+
+        tx_buffer.dmx.pending_state = dmx::PendingState::kStaged;
     }
+
+    logic_analyzer::Ch0Clear();
 }
 
+// Decide whether DELTA transmission can start.
 void Dmx::StartSendStyleDirect(uint32_t port_index) {
     DMX_CHECK_PORT_INDEX_VOID(port_index);
 
     auto& tx_buffer = s_DmxTxBuffer[port_index];
 
-    if (!tx_buffer.dmx.transmit_pending) {
+    if (tx_buffer.dmx.pending_state != dmx::PendingState::kReady) {
         return;
     }
 
-    if ((sv_port_state[port_index] == dmx::PortState::kTx) &&   //
-        (tx_buffer.output_style == dmx::OutputStyle::kDelta) && //
-        (tx_buffer.state == dmx::TxRxState::kIdle)) {
-        tx_buffer.dmx.transmit_pending = false;
-
+    if ((sv_port_state[port_index] == dmx::PortState::kTx) && (tx_buffer.output_style == dmx::OutputStyle::kDelta) && (tx_buffer.state == dmx::TxRxState::kIdle)) {
         StartDmxOutput(port_index);
     }
 }
 
+// Wait for USART TC and generate BREAK
 template <uint32_t kPortIndex>
 void StartDmxOutputBreak() {
     if constexpr ((kDirGpio[kPortIndex].port == 0) && (kDirGpio[kPortIndex].pin == 0)) {
@@ -1896,10 +2101,13 @@ void StartDmxOutputBreak() {
 
     constexpr auto kUsartPeripheral = std::to_underlying(kDirGpio[kPortIndex].uart);
 
-    // USART_FLAG_TC is set after power on.
-    // The flag is cleared by DMA interrupt when maximum slots - 1 are transmitted.
-    // TODO(a): Do we need a timeout just to be safe?
+    // Wait for physical USART transmission completion before generating BREAK.
+    // TODO(a): Consider a timeout for fault recovery.
     while (!gd32::UartFlagGet<USART_FLAG_TC>(kUsartPeripheral)) {
+    }
+
+    if (!AcquireDmxTxBuffer(s_DmxTxBuffer[kPortIndex])) {
+        return;
     }
 
     switch (kUsartPeripheral) {
@@ -1909,6 +2117,7 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<USART0_GPIOx, USART0_TX_GPIO_PINx>();
             GPIO_BC(USART0_GPIOx) = USART0_TX_GPIO_PINx;
             TIMER_CH0CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
             break;
@@ -1918,6 +2127,7 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<USART1_GPIOx, USART1_TX_GPIO_PINx>();
             GPIO_BC(USART1_GPIOx) = USART1_TX_GPIO_PINx;
             TIMER_CH1CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
             break;
@@ -1927,6 +2137,7 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<USART2_GPIOx, USART2_TX_GPIO_PINx>();
             GPIO_BC(USART2_GPIOx) = USART2_TX_GPIO_PINx;
             TIMER_CH2CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
             break;
@@ -1936,9 +2147,9 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<UART3_GPIOx, UART3_TX_GPIO_PINx>();
             GPIO_BC(UART3_GPIOx) = UART3_TX_GPIO_PINx;
             TIMER_CH3CV(TIMER1) = TIMER_CNT(TIMER1) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
-            break;
 #endif // DMX_USE_UART3
 // TIMER 4
 #ifdef DMX_USE_UART4
@@ -1946,6 +2157,7 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<UART4_TX_GPIOx, UART4_TX_GPIO_PINx>();
             GPIO_BC(UART4_TX_GPIOx) = UART4_TX_GPIO_PINx;
             TIMER_CH0CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
             break;
@@ -1955,6 +2167,7 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<USART5_GPIOx, USART5_TX_GPIO_PINx>();
             GPIO_BC(USART5_GPIOx) = USART5_TX_GPIO_PINx;
             TIMER_CH1CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
             break;
@@ -1964,6 +2177,7 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<UART6_GPIOx, UART6_TX_GPIO_PINx>();
             GPIO_BC(UART6_GPIOx) = UART6_TX_GPIO_PINx;
             TIMER_CH2CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
             break;
@@ -1973,6 +2187,7 @@ void StartDmxOutputBreak() {
             Gd32GpioModeOutput<UART7_GPIOx, UART7_TX_GPIO_PINx>();
             GPIO_BC(UART7_GPIOx) = UART7_TX_GPIO_PINx;
             TIMER_CH3CV(TIMER4) = TIMER_CNT(TIMER4) + s_dmx_transmit.break_time;
+
             s_DmxTxBuffer[kPortIndex].state = dmx::TxRxState::kDmxBreak;
             return;
             break;
@@ -1985,6 +2200,7 @@ void StartDmxOutputBreak() {
     assert(false && "Not reachable");
 }
 
+// Compile-time port validation
 template <uint32_t kPortIndex>
 void StartDmxOutputPort() {
     if constexpr (kPortIndex < dmx::config::max::kPorts) {
@@ -1994,6 +2210,7 @@ void StartDmxOutputPort() {
     }
 }
 
+// Runtime port dispatch
 void Dmx::StartDmxOutput(uint32_t port_index) {
     assert(port_index < dmx::config::max::kPorts);
 
@@ -2078,6 +2295,7 @@ void Dmx::RdmTransmit(uint32_t port_index, const uint8_t* data, uint32_t length,
 
 template <uint32_t kPortIndex>
 void Dmx::RdmSendDataInternal(const uint8_t* data, uint32_t length, dmx::rdm::rx::Mode mode) {
+    logic_analyzer::Ch1Set();
     static_assert(kPortIndex < dmx::config::max::kPorts);
 
     if constexpr (kDirGpio[kPortIndex].usage == dmx::port::Usage::kRxOnly) {
@@ -2116,7 +2334,7 @@ void StartRdmOutput() {
 
     constexpr auto kUsartPeripheral = std::to_underlying(kDirGpio[kPortIndex].uart);
 
-    DMX_DEBUG_PRINTF("port_index=%u, uart=%p", kPortIndex, reinterpret_cast<void*>(kUsartPeripheral));
+    DMX_DEBUG_PRINTF("port_index=%u, uart=%p", static_cast<unsigned>(kPortIndex), reinterpret_cast<void*>(kUsartPeripheral));
     // USART_FLAG_TC is set after power on.
     // The flag is cleared by DMA interrupt when maximum slots - 1 are transmitted.
     // TODO(a): Do we need a timeout just to be safe?
@@ -2271,25 +2489,23 @@ void Dmx::StartRdmOutput(uint32_t port_index) {
 
 // DMX Output Synchronization
 void Dmx::Sync() {
+    logic_analyzer::Ch2Set();
+
     for (uint32_t port_index = 0; port_index < dmx::config::max::kPorts; port_index++) {
         auto& tx_buffer = s_DmxTxBuffer[port_index];
 
-        if (!tx_buffer.dmx.data_pending) {
+        if (tx_buffer.dmx.pending_state != dmx::PendingState::kStaged) {
             continue;
         }
 
-        tx_buffer.dmx.data_pending = false;
+        __DMB();
 
-        if (tx_buffer.output_style == dmx::OutputStyle::kDelta) {
-            tx_buffer.dmx.transmit_pending = true;
+        tx_buffer.dmx.pending_state = dmx::PendingState::kReady;
 
-            if ((sv_port_state[port_index] == dmx::PortState::kTx) && (tx_buffer.state == dmx::TxRxState::kIdle)) {
-                tx_buffer.dmx.transmit_pending = false;
-
-                StartDmxOutput(port_index);
-            }
-        }
+        StartSendStyleDirect(port_index);
     }
+
+    logic_analyzer::Ch2Clear();
 }
 
 // DMX Receive
@@ -2410,7 +2626,7 @@ bool Dmx::RdmTransmitDiscoveryRespondMessage(const uint8_t* data, uint32_t lengt
     if (rdm.state != dmx::RdmTxState::kIdle) {
 #ifndef CONFIG_DMX_DISABLE_STATISTICS
         sv_total_statistics[kPortIndex].rdm.sent.discovery_response_busy = sv_total_statistics[kPortIndex].rdm.sent.discovery_response_busy + 1;
-#endif
+#endif // CONFIG_DMX_DISABLE_STATISTICS
         return false;
     }
 
@@ -2570,6 +2786,12 @@ dmx::RdmReceiveResult Dmx::RdmReceive(uint32_t port_index, dmx::rdm::rx::Action 
         if (!kSegmentComplete && ((kLength != 0) || (errors != 0))) {
             errors |= dmx::rdm::rx::kIncomplete;
         }
+
+#ifndef CONFIG_DMX_DISABLE_STATISTICS
+        if ((kLength != 0) || (errors != 0)) {
+            sv_total_statistics[port_index].rdm.received.discovery_response = sv_total_statistics[port_index].rdm.received.discovery_response + 1;
+        }
+#endif // CONFIG_DMX_DISABLE_STATISTICS
 
         if (kLength > sizeof(rdm.data)) [[unlikely]] {
             return {
@@ -2808,7 +3030,8 @@ void Dmx::SetTransmitPeriodTime(uint32_t period) {
 
     s_dmx_transmit.inter_time = transmit_period_ - package_length_micro_seconds;
 
-    DMX_DEBUG_PRINTF("period=%u, length_max=%u, transmit_period_=%u, package_length_micro_seconds=%u -> s_dmx_transmit.inter_time=%u", period, length_max, transmit_period_, package_length_micro_seconds, s_dmx_transmit.inter_time);
+    DMX_DEBUG_PRINTF("period=%u, length_max=%u, transmit_period_=%u, package_length_micro_seconds=%u -> s_dmx_transmit.inter_time=%u", static_cast<unsigned>(period), static_cast<unsigned>(length_max),
+                     static_cast<unsigned>(transmit_period_), static_cast<unsigned>(package_length_micro_seconds), static_cast<unsigned>(s_dmx_transmit.inter_time));
 }
 
 [[gnu::noinline]]
@@ -2883,7 +3106,7 @@ static void UartDmxConfig(uint32_t usart_periph) {
 }
 
 static void UsartDmaConfig() {
-    DMA_PARAMETER_STRUCT dma_init_struct;
+    DMA_PARAMETER_STRUCT dma_init_struct{};
     rcu_periph_clock_enable(RCU_DMA0);
     rcu_periph_clock_enable(RCU_DMA1);
 #ifdef GD32H7XX
@@ -3300,10 +3523,10 @@ Dmx::Dmx() {
     UsartDmaConfig(); // DMX Transmit
 #if defined(DMX_USE_USART0) || defined(DMX_USE_USART1) || defined(DMX_USE_USART2) || defined(DMX_USE_UART3)
     Timer1Config(); // DMX Transmit -> USART0, USART1, USART2, UART3
-#endif              // defined(DMX_USE_USART0) || defined(DMX_USE_USART1) || defined(DMX_USE_USART2) || defined(DMX_USE_UART3)
+#endif // defined(DMX_USE_USART0) || defined(DMX_USE_USART1) || defined(DMX_USE_USART2) || defined(DMX_USE_UART3)
 #if defined(DMX_USE_UART4) || defined(DMX_USE_USART5) || defined(DMX_USE_UART6) || defined(DMX_USE_UART7)
     Timer4Config(); // DMX Transmit -> UART4, USART5, UART6, UART7
-#endif              // defined(DMX_USE_UART4) || defined(DMX_USE_USART5) || defined(DMX_USE_UART6) || defined(DMX_USE_UART7)
+#endif // defined(DMX_USE_UART4) || defined(DMX_USE_USART5) || defined(DMX_USE_UART6) || defined(DMX_USE_UART7)
 
 #if defined(DMX_USE_USART0) || defined(DMX_USE_USART0_RX)
     UartDmxConfig(USART0);
