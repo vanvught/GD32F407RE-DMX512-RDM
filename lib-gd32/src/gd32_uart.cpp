@@ -24,6 +24,7 @@
  */
 
 #include <cstdint>
+#include <utility>
 #include <cassert>
 
 #include "gd32.h" // IWYU pragma: keep
@@ -101,7 +102,7 @@ void RcuConfig(uint32_t usart_periph) {
 #endif // UART7
         default:
             assert(false && "Invalid usart_periph");
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 
@@ -174,7 +175,7 @@ void GpioConfig(uint32_t usart_periph) {
 #endif // UART7
         default:
             assert(false && "Invalid usart_periph");
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 }
@@ -254,7 +255,7 @@ void GpioConfig(uint32_t usart_periph) {
 #endif // UART7
         default:
             assert(false && "Invalid usart_periph");
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 }

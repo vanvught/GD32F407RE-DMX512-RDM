@@ -28,6 +28,7 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include <utility>
 #include <cassert>
 
 #include "remoteconfig.h"
@@ -387,5 +388,5 @@ void RemoteConfig::HandleTftpGet() {
 void RemoteConfig::HandleReboot() {
     REMOTECONFIG_DEBUG_ENTRY();
     board::Reboot();
-    __builtin_unreachable();
+    std::unreachable();
 }

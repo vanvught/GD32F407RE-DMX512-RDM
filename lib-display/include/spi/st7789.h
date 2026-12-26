@@ -27,6 +27,7 @@
 #define LIB_DISPLAY_INCLUDE_SPI_ST7789_H_
 
 #include <cstdint>
+#include <utility>
 #include <cassert>
 
 #include "spi/config/config_lcd.h"
@@ -160,7 +161,7 @@ class ST7789 : public ST77XX {
                 break;
             default:
                 assert(0);
-                __builtin_unreachable();
+                std::unreachable();
                 break;
         }
 

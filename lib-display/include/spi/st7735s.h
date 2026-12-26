@@ -36,6 +36,7 @@
 #define LIB_DISPLAY_INCLUDE_SPI_ST7735S_H_
 
 #include <cstdint>
+#include <utility>
 #include <cassert>
 
 #include "spi/config/config_lcd.h"
@@ -145,7 +146,7 @@ class ST7735S : public ST77XX {
                 break;
             default:
                 assert(0);
-                __builtin_unreachable();
+                std::unreachable();
                 break;
         }
 

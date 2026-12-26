@@ -668,7 +668,7 @@ void StateMachine::Process() {
         } break;
         default:
             assert(false && "switch");
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 }

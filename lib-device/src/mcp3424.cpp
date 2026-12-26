@@ -26,6 +26,7 @@
 // TODO Implement Gain for GetVoltage
 
 #include <cstdint>
+#include <utility>
 #include <cassert>
 
 #include "mcp3424.h"
@@ -94,7 +95,7 @@ void MCP3424::SetResolution(adc::mcp3424::Resolution resolution) {
             break;
         default:
             [[unlikely]] assert(0);
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 }
@@ -160,12 +161,12 @@ uint32_t MCP3424::GetRaw(uint32_t channel) {
             break;
         default:
             [[unlikely]] assert(0);
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 
     assert(0);
-    __builtin_unreachable();
+    std::unreachable();
     return UINT32_MAX;
 }
 

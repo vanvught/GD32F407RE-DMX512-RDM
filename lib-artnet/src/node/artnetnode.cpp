@@ -526,13 +526,13 @@ void ArtNetNode::SetFailSafe(artnet::FailSafe fail_safe) {
         case artnet::FailSafe::kRecord:
 #ifdef ARTNET_HAVE_FAILSAFE_RECORD
             assert(false && "case artnet::FailSafe::kRecord");
-            __builtin_unreachable();
+            std::unreachable();
 #endif // ARTNET_HAVE_FAILSAFE_RECORD
             break;
 
         default:
             [[unlikely]] assert(false && "Invalid fail_safe");
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 
@@ -569,7 +569,7 @@ void ArtNetNode::SetFailSafe(dmxnode::FailSafe fail_safe) {
             break;
         default:
             assert(0);
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 }
@@ -591,11 +591,11 @@ dmxnode::FailSafe ArtNetNode::GetFailSafe() const {
             break;
         default:
             [[unlikely]] assert(0);
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 
-    __builtin_unreachable();
+    std::unreachable();
     return dmxnode::FailSafe::kOff;
 }
 

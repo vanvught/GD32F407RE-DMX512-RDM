@@ -24,6 +24,7 @@
  */
 
 #include <cstdio>
+#include <utility>
 
 #include "board.h"
 #include "board_statusled.h"
@@ -61,7 +62,7 @@ bool Reboot() {
 
     NVIC_SystemReset();
 
-    __builtin_unreachable();
+    std::unreachable();
     return true;
 }
 } // namespace board

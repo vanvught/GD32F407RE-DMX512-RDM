@@ -29,6 +29,7 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <utility>
 #include <cassert>
 
 #include "configstoredevice.h"
@@ -602,12 +603,12 @@ class ConfigStore : StoreDevice {
             } break;
             default:
                 assert(0);
-                __builtin_unreachable();
+                std::unreachable();
                 break;
         }
 
         assert(0);
-        __builtin_unreachable();
+        std::unreachable();
         return false;
     }
 

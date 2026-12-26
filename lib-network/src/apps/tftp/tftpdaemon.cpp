@@ -30,6 +30,7 @@
 #include <cstdint>
 #include <cstring>
 #include <bit>
+#include <utility>
 #include <cassert>
 
 #include "network_udp.h"
@@ -167,7 +168,7 @@ void TFTPDaemon::Input(const uint8_t* buffer, uint32_t size, uint32_t from_ip, u
             break;
         default:
             assert(0);
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 }
@@ -230,7 +231,7 @@ void TFTPDaemon::HandleRequest() {
             break;
         default:
             assert(0);
-            __builtin_unreachable();
+            std::unreachable();
             break;
     }
 }

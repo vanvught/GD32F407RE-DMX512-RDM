@@ -27,6 +27,7 @@
 #define LIB_DISPLAY_INCLUDE_SPI_ILI9341_H_
 
 #include <cstdint>
+#include <utility>
 #include <cassert>
 
 #include "spi/config/config_lcd.h"
@@ -191,7 +192,7 @@ class ILI9341 : public Paint {
                 break;
             default:
                 assert(0);
-                __builtin_unreachable();
+                std::unreachable();
                 break;
         }
 
