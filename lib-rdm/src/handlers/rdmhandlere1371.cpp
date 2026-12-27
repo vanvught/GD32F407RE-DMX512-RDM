@@ -32,20 +32,20 @@
 #include "rdm_debug.h"
 
 // ANSI E1.37-1
-void RDMHandler::GetIdentifyMode([[maybe_unused]] uint16_t subdevice) {
+void RDMHandler::GetIdentifyMode([[maybe_unused]] uint16_t sub_device) {
     RDM_DEBUG_ENTRY();
 
     auto& rdm_data_out = *reinterpret_cast<struct e120::Message*>(data_out_);
 
     rdm_data_out.param_data_length = 1;
-    rdm_data_out.param_data[0] = static_cast<uint8_t>(rdm::Identify::Get()->GetMode());
+    rdm_data_out.param_data[0] = static_cast<uint8_t>(rdm::Identify::Instance().GetMode());
 
     RespondMessageAck();
 
     RDM_DEBUG_EXIT();
 }
 
-void RDMHandler::SetIdentifyMode(bool is_broadcast, [[maybe_unused]] uint16_t subdevice) {
+void RDMHandler::SetIdentifyMode(bool is_broadcast, [[maybe_unused]] uint16_t sub_device) {
     RDM_DEBUG_ENTRY();
 
     const auto& rdm_data_in = *reinterpret_cast<const struct e120::MessageNoSc*>(data_in_);
@@ -56,13 +56,13 @@ void RDMHandler::SetIdentifyMode(bool is_broadcast, [[maybe_unused]] uint16_t su
         return;
     }
 
-    if ((rdm_data_in.param_data[0] != 0) && (rdm_data_in.param_data[0] != 0xFF)) {
+    if ((rdm_data_in.param_data[0] != 0) && (rdm_data_in.param_data[0] != UINT8_MAX)) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         RDM_DEBUG_EXIT();
         return;
     }
 
-    rdm::Identify::Get()->SetMode(static_cast<rdm::Identify::Mode>(rdm_data_in.param_data[0]));
+    rdm::Identify::Instance().SetMode(static_cast<rdm::identify::Mode>(rdm_data_in.param_data[0]));
 
     if (is_broadcast) {
         RDM_DEBUG_EXIT();

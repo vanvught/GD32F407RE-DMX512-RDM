@@ -31,11 +31,11 @@
 #include <string_view>
 
 #include "rdm_subdevice.h"
-#ifndef NDEBUG
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY
 #include "subdevice/rdmsubdevicedummy.h"
-#endif // NDEBUG
+#endif // CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY
 #include "rdm_personality.h"
-#include "firmware/debug/debug_debug.h"
+#include "rdm_debug.h"
 
 #ifdef NODE_RDMNET_LLRP_ONLY
 #undef CONFIG_RDM_ENABLE_SUBDEVICES
@@ -50,7 +50,7 @@ inline constexpr auto kStore = 96; ///< Configuration store in bytes
 class SubDevices {
    public:
     SubDevices() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         assert(s_this == nullptr);
         s_this = this;
 
@@ -58,15 +58,15 @@ class SubDevices {
         rdm_sub_device_ = new rdm::SubDevice*[rdm::subdevices::kMax];
         assert(rdm_sub_device_ != nullptr);
 
-#ifndef NDEBUG
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY
         Add(new RDMSubDeviceDummy);
-#endif // NDEBUG
+#endif // CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY
 #endif // CONFIG_RDM_ENABLE_SUBDEVICES
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     ~SubDevices() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         for (unsigned i = 0; i < count_; i++) {
             delete rdm_sub_device_[i];
             rdm_sub_device_[i] = nullptr;
@@ -75,11 +75,11 @@ class SubDevices {
         delete[] rdm_sub_device_;
 
         count_ = 0;
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     bool Add([[maybe_unused]] rdm::SubDevice* rdm_sub_device) {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
 #ifdef CONFIG_RDM_ENABLE_SUBDEVICES
         assert(rdm_sub_device_ != nullptr);
 
@@ -88,14 +88,14 @@ class SubDevices {
         }
 
         if (count_ == rdm::subdevices::kMax) {
-            DEBUG_EXIT();
+            RDM_DEBUG_EXIT();
             return false;
         }
 
         assert(rdm_sub_device != nullptr);
         rdm_sub_device_[count_++] = rdm_sub_device;
 #endif // CONFIG_RDM_ENABLE_SUBDEVICES
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
         return true;
     }
 
@@ -187,23 +187,23 @@ class SubDevices {
     }
 
     void Start() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         for (uint32_t i = 0; i < count_; i++) {
             if (rdm_sub_device_[i] != nullptr) {
                 rdm_sub_device_[i]->Start();
             }
         }
-        DEBUG_EXIT();
+        RDM_DEBUG_EXIT();
     }
 
     void Stop() {
-        DEBUG_ENTRY();
+        RDM_DEBUG_ENTRY();
         for (uint32_t i = 0; i < count_; i++) {
             if (rdm_sub_device_[i] != nullptr) {
                 rdm_sub_device_[i]->Stop();
             }
         }
-        DEBUG_ENTRY();
+        RDM_DEBUG_EXIT();
     }
 
     void SetData(const uint8_t* data, uint32_t length) {

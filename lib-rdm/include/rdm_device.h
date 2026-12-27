@@ -75,17 +75,17 @@ class Device {
         printf("RDM Device configuration [Protocol Version %d.%d]\n", info_.protocol_major, info_.protocol_minor);
         rdm::device::Base::Instance().Print();
         const auto kRootLabel = GetLabel();
-        printf(" Root label        : %.*s\n", static_cast<int>(kRootLabel.size()), kRootLabel.data());
-        printf(" Product Category  : %.2X%.2X\n", info_.product_category[0], info_.product_category[1]);
-        printf(" Product Detail    : %.4X\n", kProductDetail);
-#ifdef RDM_RESPONDER
-        puts("RDM Device Responder");
-        printf(" DMX Address   : %d\n", (info_.dmx_start_address[0] << 8) + info_.dmx_start_address[1]);
-        printf(" DMX Footprint : %d\n", (info_.dmx_footprint[0] << 8) + info_.dmx_footprint[1]);
-        printf(" Personality %d of %d\n", info_.current_personality, info_.personality_count);
-        printf(" Sub Devices   : %d\n", (info_.sub_device_count[0] << 8) + info_.sub_device_count[1]);
-        printf(" Sensors       : %d\n", info_.sensor_count);
-#endif // RDM_RESPONDER
+        printf(" Root label : %.*s\n", static_cast<int>(kRootLabel.size()), kRootLabel.data());
+        printf(" Product Category : 0x%.2X%.2X\n", info_.product_category[0], info_.product_category[1]);
+        printf(" Product Detail : 0x%.4X\n", kProductDetail);
+        if constexpr (rdm::device::kResponder) {
+            puts("Responder");
+            printf(" DMX Address : %d\n", (info_.dmx_start_address[0] << 8) + info_.dmx_start_address[1]);
+            printf(" DMX Footprint : %d\n", (info_.dmx_footprint[0] << 8) + info_.dmx_footprint[1]);
+            printf(" Personality %d of %d\n", info_.current_personality, info_.personality_count);
+            printf(" Sub Devices : %d\n", (info_.sub_device_count[0] << 8) + info_.sub_device_count[1]);
+            printf(" Sensors : %d\n", info_.sensor_count);
+        }
     }
 
     void SetFactoryDefaults() {
@@ -103,14 +103,9 @@ class Device {
 
     bool GetFactoryDefaults() { return (checksum_ == rdm::Device::CalculateChecksum()); }
 
-    [[nodiscard]] std::span<const uint8_t> GetManufacturerId() const {
-        return {rdm::Manufacturer::kId, rdm::device::kManufacturerIdLength};
-    }
+    [[nodiscard]] std::span<const uint8_t> GetManufacturerId() const { return {rdm::Manufacturer::kId, rdm::device::kManufacturerIdLength}; }
 
-    [[nodiscard]] std::string_view GetManufacturerName() const {
-        return std::string_view{rdm::Manufacturer::kName}.substr(
-            0, rdm::device::kManufacturerLabelMaxLength);
-    }
+    [[nodiscard]] std::string_view GetManufacturerName() const { return std::string_view{rdm::Manufacturer::kName}.substr(0, rdm::device::kManufacturerLabelMaxLength); }
 
     void SetLabel(std::string_view label) {
         const auto kLength = std::min(label.size(), sizeof(root_label_));
@@ -123,9 +118,7 @@ class Device {
         }
     }
 
-    [[nodiscard]] std::string_view GetLabel() const {
-        return {reinterpret_cast<const char*>(root_label_), root_label_length_};
-    }
+    [[nodiscard]] std::string_view GetLabel() const { return {reinterpret_cast<const char*>(root_label_), root_label_length_}; }
 
     [[nodiscard]] uint16_t GetProductCategory() const { return kProductCategory; }
 
@@ -186,8 +179,8 @@ class Device {
         info_.software_version[1] = static_cast<uint8_t>(kSoftwareVersionId >> 16);
         info_.software_version[2] = static_cast<uint8_t>(kSoftwareVersionId >> 8);
         info_.software_version[3] = static_cast<uint8_t>(kSoftwareVersionId);
-        info_.dmx_start_address[0] = 0xFF;
-        info_.dmx_start_address[1] = 0xFF;
+        info_.dmx_start_address[0] = UINT8_MAX;
+        info_.dmx_start_address[1] = UINT8_MAX;
         info_.current_personality = 1;
 
         rdm::device::store::LoadLabel(root_label_, root_label_length_);
@@ -209,7 +202,7 @@ class Device {
 
         return checksum;
     }
-    
+
     void SetRootLabelDefault() {
         const auto kRootLabel = rdm::device::RootLabel();
         const auto kLength = std::min(kRootLabel.size(), sizeof(root_label_));

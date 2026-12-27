@@ -78,6 +78,8 @@ struct MessageNoSc {
     uint8_t checksum_filler[2];
 } PACKED;
 
+static_assert(kMessageLengthMax + 2 == sizeof(Message)); ///< Including 2-bytes checksum
+
 namespace discovery {
 inline constexpr uint32_t kResponsePreambleSize = 7;
 

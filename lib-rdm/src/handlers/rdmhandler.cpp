@@ -634,9 +634,9 @@ void RDMHandler::GetFactoryDefaults([[maybe_unused]] uint16_t sub_device) {
 
     data_out->param_data_length = 1;
 #ifdef RDM_RESPONDER
-    data_out->param_data[0] = rdm::DeviceResponder::Get()->GetFactoryDefaults() ? 1 : 0;
+    data_out->param_data[0] = static_cast<uint8_t>(rdm::DeviceResponder::Get()->GetFactoryDefaults());
 #else
-    data_out->param_data[0] = rdm::Device::Instance().GetFactoryDefaults();
+    data_out->param_data[0] = static_cast<uint8_t>(rdm::Device::Instance().GetFactoryDefaults());
 #endif // RDM_RESPONDER
     RespondMessageAck();
 }
@@ -733,14 +733,14 @@ void RDMHandler::GetSoftwareVersionLabel([[maybe_unused]] uint16_t sub_device) {
 }
 
 void RDMHandler::SetResetDevice([[maybe_unused]] bool is_broadcast, [[maybe_unused]] uint16_t sub_device) {
-    auto* in = reinterpret_cast<struct e120::MessageNoSc*>(data_in_);
+    auto* input = reinterpret_cast<struct e120::MessageNoSc*>(data_in_);
 
-    if (in->param_data_length != 1) {
+    if (input->param_data_length != 1) {
         RespondMessageNack(E120_NR_FORMAT_ERROR);
         return;
     }
 
-    const auto kMode = static_cast<ResetMode>(in->param_data[0]);
+    const auto kMode = static_cast<ResetMode>(input->param_data[0]);
 
     if ((kMode != ResetMode::kWarm) && (kMode != ResetMode::kCold)) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
@@ -764,30 +764,28 @@ void RDMHandler::GetIdentifyDevice([[maybe_unused]] uint16_t sub_device) {
     auto* out = reinterpret_cast<struct e120::Message*>(data_out_);
 
     out->param_data_length = 1;
-
-    assert(rdm::Identify::Get() != nullptr);
-    out->param_data[0] = rdm::Identify::Get()->IsEnabled() ? 1 : 0;
+    out->param_data[0] = static_cast<uint8_t>(rdm::Identify::Instance().IsEnabled());
 
     RespondMessageAck();
 }
 
 void RDMHandler::SetIdentifyDevice(bool is_broadcast, [[maybe_unused]] uint16_t sub_device) {
-    auto* in = reinterpret_cast<struct e120::MessageNoSc*>(data_in_);
+    auto* input = reinterpret_cast<struct e120::MessageNoSc*>(data_in_);
 
-    if (in->param_data_length != 1) {
+    if (input->param_data_length != 1) {
         RespondMessageNack(E120_NR_FORMAT_ERROR);
         return;
     }
 
-    if ((in->param_data[0] != rdm::device::identify::State::kOff) && (in->param_data[0] != rdm::device::identify::State::kOn)) {
+    if ((input->param_data[0] != rdm::device::identify::State::kOff) && (input->param_data[0] != rdm::device::identify::State::kOn)) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return;
     }
 
-    if (in->param_data[0] == rdm::device::identify::State::kOff) {
-        rdm::Identify::Get()->Off();
+    if (input->param_data[0] == rdm::device::identify::State::kOff) {
+        rdm::Identify::Instance().Off();
     } else {
-        rdm::Identify::Get()->On();
+        rdm::Identify::Instance().On();
     }
 
     if (is_broadcast) {

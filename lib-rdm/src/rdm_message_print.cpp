@@ -71,7 +71,6 @@ void Print(std::span<const uint8_t> rdm_data) {
     }
 
     const auto* rdm_message = reinterpret_cast<const struct e120::Message*>(rdm_data.data());
-
     const auto kMessageLength = rdm_message->message_length;
     const auto kPdl = rdm_message->param_data_length;
 
@@ -82,11 +81,9 @@ void Print(std::span<const uint8_t> rdm_data) {
     }
 
     const auto* src_uid = rdm_message->source_uid;
-
     printf("%.2x%.2x:%.2x%.2x%.2x%.2x -> ", src_uid[0], src_uid[1], src_uid[2], src_uid[3], src_uid[4], src_uid[5]);
 
     const auto* dst_uid = rdm_message->destination_uid;
-
     printf("%.2x%.2x:%.2x%.2x%.2x%.2x ", dst_uid[0], dst_uid[1], dst_uid[2], dst_uid[3], dst_uid[4], dst_uid[5]);
 
     switch (rdm_message->command_class) {
@@ -147,7 +144,6 @@ void PrintNoStartcode(std::span<const uint8_t> rdm_data_no_sc) {
 
     const auto* data = reinterpret_cast<const struct e120::MessageNoSc*>(rdm_data_no_sc.data());
     const auto kMessageLength = data->message_length;
-
     uint8_t message[sizeof(struct e120::Message)];
 
     if ((kMessageLength < e120::kMessageLengthMin) || (kMessageLength - 1U > rdm_data_no_sc.size())) {

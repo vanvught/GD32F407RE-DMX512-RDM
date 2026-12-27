@@ -31,13 +31,18 @@
 #include "board_statusled.h"
 
 namespace rdm {
+namespace identify {
+enum class Mode : uint8_t {
+    kQuiet = 0x00,
+    kLoud = 0xFF,
+};
+
+void On(Mode mode);
+void Off(Mode mode);
+} // namespace identify
+
 class Identify {
    public:
-    enum class Mode : uint8_t {
-        kQuiet = 0x00,
-        kLoud = 0xFF,
-    };
-
     Identify() {
         assert(s_this == nullptr);
         s_this = this;
@@ -49,8 +54,8 @@ class Identify {
         s_is_enabled = true;
         board::statusled::SetModeWithLock(board::statusled::Mode::kFast, true);
 
-        if (s_mode != Mode::kQuiet) {
-            On(s_mode);
+        if (s_mode != identify::Mode::kQuiet) {
+            identify::On(s_mode);
         }
     }
 
@@ -58,40 +63,40 @@ class Identify {
         s_is_enabled = false;
         board::statusled::SetModeWithLock(board::statusled::Mode::kNormal, false);
 
-        if (s_mode != Mode::kQuiet) {
-            Off(s_mode);
+        if (s_mode != identify::Mode::kQuiet) {
+            identify::Off(s_mode);
         }
     }
 
     [[nodiscard]] bool IsEnabled() const { return s_is_enabled; }
 
-    void SetMode(Mode mode) {
-        if ((mode == Mode::kQuiet) || (mode == Mode::kLoud)) {
+    void SetMode(identify::Mode mode) {
+        if ((mode == identify::Mode::kQuiet) || (mode == identify::Mode::kLoud)) {
             s_mode = mode;
 
             if (s_is_enabled) {
-                if (mode != Mode::kQuiet) {
-                    On(mode);
+                if (mode != identify::Mode::kQuiet) {
+                    identify::On(mode);
                 } else {
-                    Off(mode);
+                    identify::Off(mode);
                 }
             } else {
-                Off(mode);
+                identify::Off(mode);
             }
         }
     }
 
-    [[nodiscard]] Mode GetMode() const { return s_mode; }
+    [[nodiscard]] identify::Mode GetMode() const { return s_mode; }
 
-    static Identify* Get() { return s_this; }
+    static Identify& Instance() {
+        assert(s_this != nullptr);
+        return *s_this;
+    }
 
    private:
-    void On(Mode mode);
-    void Off(Mode mode);
-
-    static inline bool s_is_enabled;
-    static inline Mode s_mode;
-    static inline Identify* s_this;
+    static bool s_is_enabled;
+    static identify::Mode s_mode;
+    static Identify* s_this;
 };
 } // namespace rdm
 #endif // LIB_RDM_INCLUDE_RDM_IDENTIFY_H_

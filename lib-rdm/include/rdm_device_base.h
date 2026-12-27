@@ -61,10 +61,10 @@ class Base {
     }
 
     void Print() {
-        puts("RDM Device");
         const auto kManufacturerName = std::string_view{rdm::Manufacturer::kName}.substr(0, rdm::device::kManufacturerLabelMaxLength);
-        printf(" Manufacturer Name : %.*s\n", static_cast<int>(kManufacturerName.size()), kManufacturerName.data());        printf(" Manufacturer ID   : %.2X%.2X\n", uid_[0], uid_[1]);
-        printf(" Serial Number     : %.2X%.2X%.2X%.2X\n", serial_number_[3], serial_number_[2], serial_number_[1], serial_number_[0]);
+        printf(" Manufacturer Name : %.*s\n", static_cast<int>(kManufacturerName.size()), kManufacturerName.data());
+        printf(" Manufacturer ID : 0x%.2X%.2X\n", uid_[0], uid_[1]);
+        printf(" Serial Number : %.2X%.2X%.2X%.2X\n", serial_number_[3], serial_number_[2], serial_number_[1], serial_number_[0]);
     }
 
     [[nodiscard]] const uint8_t* GetUID() const { return uid_; }

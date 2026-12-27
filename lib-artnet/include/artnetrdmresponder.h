@@ -34,14 +34,14 @@
 #include "rdmhandler.h"
 #include "e120.h"
 #include "rdm_message_print.h"
-#include "firmware/debug/debug_debug.h"
+#include "artnet_debug.h"
 
 class ArtNetRdmResponder final : public rdm::DeviceResponder {
    public:
     ArtNetRdmResponder(rdm::Personality** rdm_personalities, uint32_t personality_count) : rdm::DeviceResponder(rdm_personalities, personality_count) {
-        DEBUG_ENTRY();
+        ARTNET_DEBUG_ENTRY();
 
-        DEBUG_EXIT();
+        ARTNET_DEBUG_EXIT();
     }
 
     ~ArtNetRdmResponder() override = default;
@@ -49,7 +49,7 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
     void Print() { rdm::DeviceResponder::Print(); }
 
     void TodCopy(uint32_t port_index, unsigned char* tod) {
-        DEBUG_PRINTF("port_index=%u", port_index);
+        ARTNET_DEBUG_PRINTF("port_index=%u", port_index);
 
         if (port_index == 0) {
             memcpy(tod, rdm::device::Base::Instance().GetUID(), rdm::kUidSize);
@@ -59,15 +59,15 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
     }
 
     std::span<const uint8_t> Handler(uint32_t port_index, std::span<const uint8_t> rdm_data_no_sc) {
-        DEBUG_ENTRY();
+        ARTNET_DEBUG_ENTRY();
 
         if (port_index != 0) {
-            DEBUG_EXIT();
+            ARTNET_DEBUG_EXIT();
             return {};
         }
 
         if (rdm_data_no_sc.size() < rdm::kMessageMinimumSize - 1U) {
-            DEBUG_EXIT();
+            ARTNET_DEBUG_EXIT();
             return {};
         }
 
@@ -76,7 +76,7 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
         const auto kMessageLength = rdm_in->message_length;
 
         if ((kMessageLength < rdm::kMessageMinimumSize) || (kMessageLength - 1U > rdm_data_no_sc.size())) {
-            DEBUG_EXIT();
+            ARTNET_DEBUG_EXIT();
             return {};
         }
 
@@ -85,7 +85,7 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
         RDMHandler::Instance().HandleData(rdm_data_no_sc.data(), reinterpret_cast<uint8_t*>(&s_rdm_command), RDMHandler::Type::kTypeRdm);
 
         if (s_rdm_command.start_code != E120_SC_RDM) {
-            DEBUG_EXIT();
+            ARTNET_DEBUG_EXIT();
             return {};
         }
 
@@ -93,7 +93,7 @@ class ArtNetRdmResponder final : public rdm::DeviceResponder {
 
         rdm::message::Print(kResponse);
 
-        DEBUG_EXIT();
+        ARTNET_DEBUG_EXIT();
 
         return kResponse;
     }

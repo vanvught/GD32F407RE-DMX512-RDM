@@ -1,8 +1,7 @@
 /**
- * @file rdmnetconst.cpp
- *
+ * @file rdm_identify.cpp
  */
-/* Copyright (C) 2022 by Arjan van Vught mailto:info@orangepi-dmx.nl
+/* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,8 +22,15 @@
  * THE SOFTWARE.
  */
 
-#include "rdmnetconst.h"
+#include "rdm_identify.h"
 
-const char RDMNetConst::kMsgConfig[] = "Configuring RDMNet";
-const char RDMNetConst::kMsgStart[] = "Starting RDMNet";
-const char RDMNetConst::kMsgStarted[] = "RDMNet started";
+namespace rdm {
+bool Identify::s_is_enabled;
+identify::Mode Identify::s_mode;
+Identify* Identify::s_this;
+
+namespace identify {
+void __attribute__((weak)) On([[maybe_unused]] Mode mode) {}
+void __attribute__((weak)) Off([[maybe_unused]] Mode mode) {}
+} // namespace identify
+} // namespace rdm

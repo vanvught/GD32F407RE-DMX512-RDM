@@ -15,7 +15,9 @@ ifneq ($(MAKE_FLAGS),)
 	endif
 		
 	ifeq ($(findstring CONFIG_RDM_ENABLE_SUBDEVICES,$(MAKE_FLAGS)), CONFIG_RDM_ENABLE_SUBDEVICES)
-		EXTRA_SRCDIR+=src/subdevice
+		ifeq ($(findstring CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY,$(MAKE_FLAGS)), CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY)
+			EXTRA_SRCDIR+=src/subdevicedummy
+		endif
 	endif
 	
 	ifeq ($(findstring RDM_CONTROLLER,$(MAKE_FLAGS)), RDM_CONTROLLER)
