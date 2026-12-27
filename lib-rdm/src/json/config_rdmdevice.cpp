@@ -32,17 +32,13 @@
 #include "rdm_device.h"
 
 namespace json::config {
-uint32_t GetRdmDevice(char* buffer, uint32_t length) {
-    auto& rdmdevice = rdm::Device::Instance();
+  uint32_t GetRdmDevice(char* buffer, uint32_t length) {
+      const auto kLabel = rdm::Device::Instance().GetLabel();
 
-    struct rdm::device::InfoData info_data;
-    rdmdevice.GetLabel(&info_data);
-    char label[rdm::device::kLabelMaxLength + 1];
-    memcpy(label, info_data.data, info_data.length);
-    label[info_data.length] = '\0';
-
-    return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) { doc[json::RdmDeviceParamsConst::kLabel.name] = label; });
-}
+      return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
+          doc[json::RdmDeviceParamsConst::kLabel.name] = kLabel;
+      });
+  }
 
 void SetRdmDevice(const char* buffer, uint32_t size) {
     ::json::RdmDeviceParams rdmdevice_params;

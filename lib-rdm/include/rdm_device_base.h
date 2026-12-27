@@ -28,14 +28,29 @@
 
 #include <cstdint>
 #include <cstdio>
-#include <algorithm>
-#include <cstring>
+#include <string_view>
 
 #include "rdmconst.h"
 #include "rdm_e120.h"
 #include "serialnumber.h"
 
 namespace rdm::device {
+inline constexpr auto kController =
+#ifdef RDM_CONTROLLER
+    true;
+#else
+    false;
+#endif // RDM_CONTROLLER
+
+inline constexpr auto kResponder =
+#ifdef RDM_RESPONDER
+    true;
+#else
+    false;
+#endif // RDM_RESPONDER
+
+static_assert(!(kController && kResponder), "kController and kResponder cannot both be true");
+
 inline constexpr uint32_t kSnLength = 4;
 
 class Base {
@@ -47,9 +62,8 @@ class Base {
 
     void Print() {
         puts("RDM Device");
-        const auto kLength = static_cast<int>(std::min(static_cast<size_t>(rdm::device::kManufacturerLabelMaxLength), strlen(rdm::Manufacturer::kName)));
-        printf(" Manufacturer Name : %.*s\n", kLength, const_cast<char*>(&rdm::Manufacturer::kName[0]));
-        printf(" Manufacturer ID   : %.2X%.2X\n", uid_[0], uid_[1]);
+        const auto kManufacturerName = std::string_view{rdm::Manufacturer::kName}.substr(0, rdm::device::kManufacturerLabelMaxLength);
+        printf(" Manufacturer Name : %.*s\n", static_cast<int>(kManufacturerName.size()), kManufacturerName.data());        printf(" Manufacturer ID   : %.2X%.2X\n", uid_[0], uid_[1]);
         printf(" Serial Number     : %.2X%.2X%.2X%.2X\n", serial_number_[3], serial_number_[2], serial_number_[1], serial_number_[0]);
     }
 

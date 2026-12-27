@@ -29,11 +29,6 @@
 #include <cstdint>
 
 namespace rdm::device {
-struct InfoData {
-    char* data;
-    uint8_t length;
-};
-
 ///< http://rdm.openlighting.org/pid/display?manufacturer=0&pid=96
 struct Info {
     uint8_t protocol_major;       ///< The response for this field shall always be same regardless of whether this message is directed to the Root Device or a Sub-Device.

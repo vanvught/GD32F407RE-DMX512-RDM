@@ -28,6 +28,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <string_view>
 
 #include "rdmconst.h"
 #include "rdm_device.h"
@@ -120,33 +121,25 @@ class DeviceResponder {
     }
 
     // E120_DEVICE_LABEL			0x0082
-    void SetLabel(uint16_t sub_device, const char* label, uint8_t length) {
-        struct rdm::device::InfoData info;
-
-        if (length > rdm::device::kLabelMaxLength) {
-            length = rdm::device::kLabelMaxLength;
-        }
+    void SetLabel(uint16_t sub_device, std::string_view label) {
+        label = label.substr(0, rdm::device::kLabelMaxLength);
 
         if (sub_device != rdm::kRootDevice) {
-            sub_devices_.SetLabel(sub_device, label, length);
+            sub_devices_.SetLabel(sub_device, label);
 
             RDM_DEBUG_EXIT();
             return;
         }
 
-        info.data = const_cast<char*>(label);
-        info.length = length;
-
-        rdm::Device::Instance().SetLabel(&info);
+        rdm::Device::Instance().SetLabel(label);
     }
 
-    void GetLabel(uint16_t sub_device, struct rdm::device::InfoData* info) {
+    [[nodiscard]] std::string_view GetLabel(uint16_t sub_device) const {
         if (sub_device != rdm::kRootDevice) {
-            sub_devices_.GetLabel(sub_device, info);
-            return;
+            return sub_devices_.GetLabel(sub_device);
         }
 
-        rdm::Device::Instance().GetLabel(info);
+        return rdm::Device::Instance().GetLabel();
     }
 
     // E120_FACTORY_DEFAULTS		0x0090

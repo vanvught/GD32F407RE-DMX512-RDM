@@ -75,7 +75,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
 #ifdef RDM_RESPONDER
 #ifdef ENABLE_RDM_QUEUED_MSG
     {E120_QUEUED_MESSAGE, &RDMHandler::GetQueuedMessage, nullptr, 1, true, false},                    //
-#endif // ENABLE_RDM_QUEUED_MSG
+#endif                                                                                                // ENABLE_RDM_QUEUED_MSG
     {E120_SUPPORTED_PARAMETERS, &RDMHandler::GetSupportedParameters, nullptr, 0, false, true, false}, //
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
     {E120_PARAMETER_DESCRIPTION, &RDMHandler::GetParameterDescription, nullptr, 2, false, true, false},
@@ -99,7 +99,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
     {E120_DISPLAY_LEVEL, &RDMHandler::GetDisplayLevel, &RDMHandler::SetDisplayLevel, 0, true, true, false}, //
 #ifndef DISABLE_RTC
     {E120_REAL_TIME_CLOCK, &RDMHandler::GetRealTimeClock, &RDMHandler::SetRealTimeClock, 0, true, true, false}, //
-#endif // DISABLE_RTC
+#endif                                                                                                          // DISABLE_RTC
     {E120_POWER_STATE, &RDMHandler::GetPowerState, &RDMHandler::SetPowerState, 0, true, true, false},           //
 #ifdef CONFIG_RDM_ENABLE_SELF_TEST
     {E120_PERFORM_SELFTEST, &RDMHandler::GetPerformSelfTest, &RDMHandler::SetPerformSelfTest, 0, true, true, false},
@@ -107,9 +107,9 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
 #endif // CONFIG_RDM_ENABLE_SELF_TEST
 #ifdef ENABLE_RDM_PRESET_PLAYBACK
     {E120_PRESET_PLAYBACK, &RDMHandler::GetPresetPlayback, &RDMHandler::SetPresetPlayback, 0, true, true, false},
-#endif // ENABLE_RDM_PRESET_PLAYBACK
+#endif                                                                                                        // ENABLE_RDM_PRESET_PLAYBACK
     {E137_1_IDENTIFY_MODE, &RDMHandler::GetIdentifyMode, &RDMHandler::SetIdentifyMode, 0, true, true, false}, //
-#endif // RDM_RESPONDER
+#endif                                                                                                        // RDM_RESPONDER
 #ifdef NODE_RDMNET_LLRP_ONLY
     {E137_2_LIST_INTERFACES, &RDMHandler::GetInterfaceList, nullptr, 0, false, false, true},
     {E137_2_INTERFACE_LABEL, &RDMHandler::GetInterfaceName, nullptr, 4, false, false, true},
@@ -124,7 +124,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS[]{
     {E137_2_IPV4_DEFAULT_ROUTE, &RDMHandler::GetDefaultRoute, &RDMHandler::SetDefaultRoute, 0, false, false, true},
     {E137_2_DNS_HOSTNAME, &RDMHandler::GetHostName, &RDMHandler::SetHostName, 0, false, false, true},
     {E137_2_DNS_DOMAIN_NAME, &RDMHandler::GetDomainName, &RDMHandler::SetDomainName, 0, false, false, true}, //
-#endif // NODE_RDMNET_LLRP_ONLY
+#endif                                                                                                       // NODE_RDMNET_LLRP_ONLY
 };
 
 const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS_SUB_DEVICES[]{
@@ -137,7 +137,7 @@ const RDMHandler::PidDefinition RDMHandler::PID_DEFINITIONS_SUB_DEVICES[]{
     {E120_DMX_PERSONALITY, &RDMHandler::GetPersonality, &RDMHandler::SetPersonality, 0, true, true, false},
     {E120_DMX_PERSONALITY_DESCRIPTION, &RDMHandler::GetPersonalityDescription, nullptr, 1, true, true, false},
     {E120_DMX_START_ADDRESS, &RDMHandler::GetDmxStartAddress, &RDMHandler::SetDmxStartAddress, 0, true, true, false}, //
-#endif // RDM_RESPONDER
+#endif                                                                                                                // RDM_RESPONDER
 };
 
 #ifdef CONFIG_RDM_ENABLE_MANUFACTURER_PIDS
@@ -688,23 +688,17 @@ void RDMHandler::GetDeviceModelDescription([[maybe_unused]] uint16_t sub_device)
 }
 
 void RDMHandler::GetManufacturerLabel([[maybe_unused]] uint16_t sub_device) {
-    rdm::device::InfoData label;
-
-    rdm::Device::Instance().GetManufacturerName(&label);
-
-    HandleString(label.data, label.length);
+    HandleString(rdm::Device::Instance().GetManufacturerName());
     RespondMessageAck();
 }
 
 void RDMHandler::GetDeviceLabel([[maybe_unused]] uint16_t sub_device) {
-    rdm::device::InfoData label;
-
 #ifdef RDM_RESPONDER
-    rdm::DeviceResponder::Get()->GetLabel(sub_device, &label);
+    HandleString(rdm::DeviceResponder::Get()->GetLabel(sub_device));
 #else
-    rdm::Device::Instance().GetLabel(&label);
+    HandleString(rdm::Device::Instance().GetLabel());
 #endif // RDM_RESPONDER
-    HandleString(label.data, label.length);
+
     RespondMessageAck();
 }
 
@@ -716,14 +710,12 @@ void RDMHandler::SetDeviceLabel(bool is_broadcast, [[maybe_unused]] uint16_t sub
         return;
     }
 
-#ifdef RDM_RESPONDER
-    rdm::DeviceResponder::Get()->SetLabel(sub_device, reinterpret_cast<char*>(&data_in->param_data[0]), data_in->param_data_length);
-#else
-    struct rdm::device::InfoData info;
-    info.data = reinterpret_cast<char*>(&data_in->param_data[0]);
-    info.length = data_in->param_data_length;
+    const std::string_view kLabel{reinterpret_cast<const char*>(data_in->param_data), data_in->param_data_length};
 
-    rdm::Device::Instance().SetLabel(&info);
+#ifdef RDM_RESPONDER
+    rdm::DeviceResponder::Get()->SetLabel(sub_device, kLabel);
+#else
+    rdm::Device::Instance().SetLabel(kLabel);
 #endif // RDM_RESPONDER
 
     if (is_broadcast) {
@@ -736,10 +728,7 @@ void RDMHandler::SetDeviceLabel(bool is_broadcast, [[maybe_unused]] uint16_t sub
 }
 
 void RDMHandler::GetSoftwareVersionLabel([[maybe_unused]] uint16_t sub_device) {
-    uint32_t length;
-    const auto* const kSoftwareVersion = rdm::device::SoftwareVersionLabel(length);
-
-    HandleString(kSoftwareVersion, length);
+    HandleString(rdm::device::SoftwareVersionLabel());
     RespondMessageAck();
 }
 

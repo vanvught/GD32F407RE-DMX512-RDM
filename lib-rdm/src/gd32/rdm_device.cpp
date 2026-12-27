@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#include <cstdint>
+#include <string_view>
 
 #include "gd32_board.h"
 #include "firmware/firmwareversion.h"
@@ -36,9 +36,8 @@ static constexpr char kRootLabel[] =
     GD32_BOARD_NAME " RDM Device";
 #endif // CONFIG_RDM_DEVICE_ROOT_LABEL
 
-const char* RootLabel(uint8_t& length) {
-    length = sizeof(rdm::device::kRootLabel) - 1;
-    return kRootLabel;
+std::string_view RootLabel() {
+    return {kRootLabel, sizeof(kRootLabel) - 1};
 }
 
 uint16_t DeviceModel() {
@@ -61,9 +60,8 @@ uint32_t SoftwareVersionId() {
     return _TIME_STAMP_;
 }
 
-const char* SoftwareVersionLabel(uint32_t& length) {
+std::string_view SoftwareVersionLabel() {
     const auto& info = FirmwareVersion::Instance().GetVersion();
-    length = static_cast<uint32_t>(info.software_version.size());
-    return info.software_version.data();
+    return {info.software_version.data(), info.software_version.size()};
 }
 } // namespace rdm::device

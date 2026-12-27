@@ -28,9 +28,9 @@
 
 #include <cstdint>
 #include <cassert>
+#include <string_view>
 
 #include "rdm_subdevice.h"
-#include "rdm_device_info.h"
 #ifndef NDEBUG
 #include "subdevice/rdmsubdevicedummy.h"
 #endif // NDEBUG
@@ -138,20 +138,18 @@ class SubDevices {
     }
 
     // E120_DEVICE_LABEL			0x0082
-    void GetLabel(uint16_t sub_device, struct rdm::device::InfoData* info_data) {
+    [[nodiscard]] std::string_view GetLabel(uint16_t sub_device) const {
         assert((sub_device != 0) && (sub_device <= count_));
-        assert(info_data != nullptr);
-
         assert(rdm_sub_device_[sub_device - 1] != nullptr);
-        rdm_sub_device_[sub_device - 1]->GetLabel(info_data);
+
+        return rdm_sub_device_[sub_device - 1]->GetLabel();
     }
 
-    void SetLabel(uint16_t sub_device, const char* label, uint8_t label_length) {
+    void SetLabel(uint16_t sub_device, std::string_view label) {
         assert((sub_device != 0) && (sub_device <= count_));
-        assert(label != nullptr);
-
         assert(rdm_sub_device_[sub_device - 1] != nullptr);
-        rdm_sub_device_[sub_device - 1]->SetLabel(label, label_length);
+
+        rdm_sub_device_[sub_device - 1]->SetLabel(label);
     }
 
     // E120_FACTORY_DEFAULTS		0x0090

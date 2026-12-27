@@ -27,8 +27,11 @@
 #define LIB_RDM_INCLUDE_RDM_SUBDEVICE_H_
 
 #include <cstdint>
+#include <cassert>
+#include <algorithm>
+#include <cstring>
+#include <string_view>
 
-#include "rdm_device_info.h"
 #include "rdm_personality.h"
 #include "rdmconst.h"
 
@@ -50,21 +53,23 @@ enum SubDeviceUpdateEvent {
 
 class SubDevice {
    public:
-    explicit SubDevice(const char* label, uint16_t dmx_start_address = 1, uint8_t personality_current = 1) : dmx_start_address_factory_default_(dmx_start_address), current_personality_factory_default_(personality_current) {
-        for (uint32_t i = 0; (i < rdm::device::kLabelMaxLength) && label[i] != 0; i++) {
-            label_factory_default_[i] = label[i];
-        }
+   explicit SubDevice(std::string_view label, uint16_t dmx_start_address = 1, uint8_t personality_current = 1) : dmx_start_address_factory_default_(dmx_start_address), current_personality_factory_default_(personality_current) {
+       SetLabel(label);
 
-        SetLabel(label);
+       label_factory_default_length_ = sub_devices_info_.label_length;
 
-        sub_devices_info_.dmx_start_address = dmx_start_address;
-        sub_devices_info_.current_personality = personality_current;
+       if (label_factory_default_length_ != 0) {
+           memcpy(label_factory_default_, sub_devices_info_.label, label_factory_default_length_);
+       }
 
-        sub_devices_info_.sensor_count = 0;
-        sub_devices_info_.personality_count = 0;
+       sub_devices_info_.dmx_start_address = dmx_start_address;
+       sub_devices_info_.current_personality = personality_current;
 
-        checksum_ = CalculateChecksum();
-    }
+       sub_devices_info_.sensor_count = 0;
+       sub_devices_info_.personality_count = 0;
+
+       checksum_ = CalculateChecksum();
+   }
 
     virtual ~SubDevice() = default;
 
@@ -79,33 +84,18 @@ class SubDevice {
 
     void SetPersonalityCurrent(uint8_t current) { sub_devices_info_.current_personality = current; }
 
-    void GetLabel(struct rdm::device::InfoData* info_data) {
-        assert(info_data != nullptr);
-
-        info_data->data = sub_devices_info_.label;
-        info_data->length = sub_devices_info_.label_length;
+    [[nodiscard]] std::string_view GetLabel() const {
+        return {sub_devices_info_.label, sub_devices_info_.label_length};
     }
 
-    void SetLabel(const char* label) {
-        assert(label != nullptr);
-        uint32_t i;
+    void SetLabel(std::string_view label) {
+        const auto kLength = std::min(label.size(), sizeof(sub_devices_info_.label));
 
-        for (i = 0; (i < rdm::device::kLabelMaxLength) && (label[i] != 0); i++) {
-            sub_devices_info_.label[i] = label[i];
+        if (kLength != 0) {
+            memmove(sub_devices_info_.label, label.data(), kLength);
         }
 
-        sub_devices_info_.label_length = static_cast<uint8_t>(i);
-    }
-
-    void SetLabel(const char* label, uint8_t label_length) {
-        assert(label != nullptr);
-        uint32_t i;
-
-        for (i = 0; (i < rdm::device::kLabelMaxLength) && (i < label_length); i++) {
-            sub_devices_info_.label[i] = label[i];
-        }
-
-        sub_devices_info_.label_length = static_cast<uint8_t>(i);
+        sub_devices_info_.label_length = static_cast<uint8_t>(kLength);
     }
 
     struct rdm::SubDevicesInfo* GetInfo() { return &sub_devices_info_; }
@@ -136,7 +126,7 @@ class SubDevice {
             return;
         }
 
-        SetLabel(label_factory_default_);
+        SetLabel({label_factory_default_, label_factory_default_length_});
 
         sub_devices_info_.dmx_start_address = dmx_start_address_factory_default_;
         sub_devices_info_.current_personality = current_personality_factory_default_;
@@ -181,6 +171,7 @@ class SubDevice {
     uint8_t current_personality_factory_default_;
     rdm::SubDevicesInfo sub_devices_info_;
     char label_factory_default_[rdm::device::kLabelMaxLength];
+    uint8_t label_factory_default_length_{0};
 };
 } // namespace rdm
 #endif // LIB_RDM_INCLUDE_RDM_SUBDEVICE_H_

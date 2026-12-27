@@ -23,9 +23,10 @@
  * THE SOFTWARE.
  */
 
-#include <cstdint>
-#include <algorithm>
-#include <string_view>
+ #include <cstdint>
+ #include <algorithm>
+ #include <cstring>
+ #include <string_view>
 
 #include "rdm_device.h"
 #include "json/rdmdeviceparams.h"
@@ -41,8 +42,12 @@ RdmDeviceParams::RdmDeviceParams() {
 }
 
 void RdmDeviceParams::SetLabel(std::string_view value) {
-    const auto kLength = std::max(value.size(), static_cast<size_t>(rdm::device::kLabelMaxLength));
-    memcpy(store_rdmdevice.device_root_label, value.data(), kLength);
+    const auto kLength = std::min(value.size(), sizeof(store_rdmdevice.device_root_label));
+
+    if (kLength != 0) {
+        memcpy(store_rdmdevice.device_root_label, value.data(), kLength);
+    }
+
     store_rdmdevice.device_root_label_length = static_cast<uint8_t>(kLength);
 }
 
@@ -55,11 +60,10 @@ void RdmDeviceParams::Store(std::string_view buffer) {
 
 void RdmDeviceParams::Set() {
     RDM_DEVICE_PARAMS_DEBUG_ENTRY();
-    auto& rdmdevice = rdm::Device::Instance();
 
-    struct rdm::device::InfoData info_data = {.data = reinterpret_cast<char*>(store_rdmdevice.device_root_label), .length = store_rdmdevice.device_root_label_length};
+    const auto kLength = std::min(static_cast<size_t>(store_rdmdevice.device_root_label_length), sizeof(store_rdmdevice.device_root_label));
 
-    rdmdevice.SetLabel(&info_data);
+    rdm::Device::Instance().SetLabel({reinterpret_cast<const char*>(store_rdmdevice.device_root_label), kLength});
 
     Dump();
 

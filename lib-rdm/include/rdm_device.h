@@ -30,6 +30,8 @@
 #include <cstdio>
 #include <algorithm>
 #include <cstring>
+#include <string_view>
+#include <span>
 
 #include "rdm_device_info.h"
 #include "rdm_device_base.h"
@@ -44,8 +46,8 @@ namespace device {
 uint16_t DeviceModel();
 uint32_t BootSoftwareVersionId();
 uint32_t SoftwareVersionId();
-const char* SoftwareVersionLabel(uint32_t& length);
-const char* RootLabel(uint8_t& length);
+[[nodiscard]] std::string_view SoftwareVersionLabel();
+[[nodiscard]] std::string_view RootLabel();
 void SetFactoryDefaults();
 } // namespace device
 
@@ -72,7 +74,8 @@ class Device {
     void Print() {
         printf("RDM Device configuration [Protocol Version %d.%d]\n", info_.protocol_major, info_.protocol_minor);
         rdm::device::Base::Instance().Print();
-        printf(" Root label        : %.*s\n", root_label_length_, root_label_);
+        const auto kRootLabel = GetLabel();
+        printf(" Root label        : %.*s\n", static_cast<int>(kRootLabel.size()), kRootLabel.data());
         printf(" Product Category  : %.2X%.2X\n", info_.product_category[0], info_.product_category[1]);
         printf(" Product Detail    : %.4X\n", kProductDetail);
 #ifdef RDM_RESPONDER
@@ -91,8 +94,7 @@ class Device {
         memset(root_label_, 0, sizeof(root_label_));
         rdm::device::store::SaveLabel(root_label_, root_label_length_);
 
-        const auto* const kRootLabel = rdm::device::RootLabel(root_label_length_);
-        memcpy(root_label_, kRootLabel, root_label_length_);
+        SetRootLabelDefault();
 
         checksum_ = CalculateChecksum();
 
@@ -101,30 +103,28 @@ class Device {
 
     bool GetFactoryDefaults() { return (checksum_ == rdm::Device::CalculateChecksum()); }
 
-    void GetManufacturerId(struct rdm::device::InfoData* info_data) {
-        info_data->data = reinterpret_cast<char*>(const_cast<uint8_t*>(rdm::Manufacturer::kId));
-        info_data->length = rdm::device::kManufacturerIdLength;
+    [[nodiscard]] std::span<const uint8_t> GetManufacturerId() const {
+        return {rdm::Manufacturer::kId, rdm::device::kManufacturerIdLength};
     }
 
-    void GetManufacturerName(struct rdm::device::InfoData* info_data) {
-        info_data->data = const_cast<char*>(&rdm::Manufacturer::kName[0]);
-        info_data->length = static_cast<uint8_t>(std::min(static_cast<size_t>(rdm::device::kManufacturerLabelMaxLength), strlen(rdm::Manufacturer::kName)));
+    [[nodiscard]] std::string_view GetManufacturerName() const {
+        return std::string_view{rdm::Manufacturer::kName}.substr(
+            0, rdm::device::kManufacturerLabelMaxLength);
     }
 
-    void SetLabel(const struct rdm::device::InfoData* info_data) {
-        const auto kLength = std::min(static_cast<uint8_t>(rdm::device::kLabelMaxLength), info_data->length);
+    void SetLabel(std::string_view label) {
+        const auto kLength = std::min(label.size(), sizeof(root_label_));
 
-        if ((kLength > 1) && info_data->data[0] > ' ') {
-            memcpy(root_label_, info_data->data, kLength);
-            root_label_length_ = kLength;
+        if ((kLength > 1) && (label.front() > ' ')) {
+            memmove(root_label_, label.data(), kLength);
+            root_label_length_ = static_cast<uint8_t>(kLength);
 
             rdm::device::store::SaveLabel(root_label_, root_label_length_);
         }
     }
 
-    void GetLabel(struct rdm::device::InfoData* info_data) {
-        info_data->data = reinterpret_cast<char*>(root_label_);
-        info_data->length = root_label_length_;
+    [[nodiscard]] std::string_view GetLabel() const {
+        return {reinterpret_cast<const char*>(root_label_), root_label_length_};
     }
 
     [[nodiscard]] uint16_t GetProductCategory() const { return kProductCategory; }
@@ -193,9 +193,7 @@ class Device {
         rdm::device::store::LoadLabel(root_label_, root_label_length_);
 
         if (root_label_[0] == '\0') {
-            const auto* const kRootLabel = rdm::device::RootLabel(root_label_length_);
-            memcpy(root_label_, kRootLabel, root_label_length_);
-
+            SetRootLabelDefault();
             checksum_ = CalculateChecksum();
         }
 
@@ -210,6 +208,17 @@ class Device {
         }
 
         return checksum;
+    }
+    
+    void SetRootLabelDefault() {
+        const auto kRootLabel = rdm::device::RootLabel();
+        const auto kLength = std::min(kRootLabel.size(), sizeof(root_label_));
+
+        if (kLength != 0) {
+            memcpy(root_label_, kRootLabel.data(), kLength);
+        }
+
+        root_label_length_ = static_cast<uint8_t>(kLength);
     }
 
     rdm::Identify identify_;
