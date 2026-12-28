@@ -29,14 +29,20 @@
 #include <cstdint>
 #include <cstring>
 #include <string_view>
+#include <cassert>
 
 #include "rdmconst.h"
 #include "rdm_device.h"
 #include "rdm_personality.h"
 #include "rdm_sensors.h"
-#include "rdm_subdevices.h"
 #include "rdm_debug.h"
 #include "dmxnode_outputtype.h"
+#include "rdm_subdevices.h"
+
+#define SUBDEVICES_NOT_ENABLED()                                    \
+    do {                                                           \
+        assert(false && "Subdevice addressed while not defined."); \
+    } while (false)
 
 namespace rdm {
 class DeviceResponder {
@@ -73,7 +79,12 @@ class DeviceResponder {
         RDM_DEBUG_ENTRY();
 
         auto& rdm_device = rdm::Device::Instance();
-        const auto kSubDevices = sub_devices_.GetCount();
+        const auto kSubDevices =
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
+            sub_devices_.GetCount();
+#else
+            0;
+#endif
         const auto kCurrentPersonality = rdm_device.GetCurrentPersonality();
 
         assert(kCurrentPersonality != 0);
@@ -102,6 +113,7 @@ class DeviceResponder {
     // E120_DEVICE_INFO				0x0060
     struct rdm::device::Info* GetDeviceInfo(uint16_t sub_device = rdm::kRootDevice) {
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             const auto* sub_device_info = sub_devices_.GetInfo(sub_device);
 
             if (sub_device_info != nullptr) {
@@ -113,6 +125,7 @@ class DeviceResponder {
                 sub_device_info_.dmx_start_address[1] = static_cast<uint8_t>(sub_device_info->dmx_start_address);
                 sub_device_info_.sensor_count = sub_device_info->sensor_count;
             }
+#endif
 
             return &sub_device_info_;
         }
@@ -125,8 +138,11 @@ class DeviceResponder {
         label = label.substr(0, rdm::device::kLabelMaxLength);
 
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             sub_devices_.SetLabel(sub_device, label);
-
+#else
+            SUBDEVICES_NOT_ENABLED();
+#endif
             RDM_DEBUG_EXIT();
             return;
         }
@@ -136,7 +152,12 @@ class DeviceResponder {
 
     [[nodiscard]] std::string_view GetLabel(uint16_t sub_device) const {
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             return sub_devices_.GetLabel(sub_device);
+#else
+            SUBDEVICES_NOT_ENABLED();
+            return {};
+#endif
         }
 
         return rdm::Device::Instance().GetLabel();
@@ -156,7 +177,9 @@ class DeviceResponder {
 
         memcpy(&sub_device_info_, rdm_device.GetDeviceInfo(), sizeof(struct rdm::device::Info));
 
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
         sub_devices_.SetFactoryDefaults();
+#endif
 
         checksum_ = CalculateChecksum();
         is_factory_defaults_ = true;
@@ -184,12 +207,14 @@ class DeviceResponder {
                 return false;
             }
 
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             if (!sub_devices_.GetFactoryDefaults()) {
                 is_factory_defaults_ = false;
 
                 RDM_DEBUG_EXIT();
                 return false;
             }
+#endif
         }
 
         RDM_DEBUG_EXIT();
@@ -212,7 +237,11 @@ class DeviceResponder {
         }
 
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             sub_devices_.SetDmxStartAddress(sub_device, dmx_start_address);
+#else
+            SUBDEVICES_NOT_ENABLED();
+#endif
             return;
         }
 
@@ -236,7 +265,12 @@ class DeviceResponder {
 
     uint16_t GetDmxStartAddress(uint16_t sub_device = rdm::kRootDevice) {
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             return sub_devices_.GetDmxStartAddress(sub_device);
+#else
+            SUBDEVICES_NOT_ENABLED();
+            return UINT16_MAX;
+#endif
         }
 
         return rdm::Device::Instance().GetDmxStartAddress();
@@ -258,7 +292,12 @@ class DeviceResponder {
 
     uint16_t GetDmxFootPrint(uint16_t sub_device = rdm::kRootDevice) {
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             return sub_devices_.GetDmxFootPrint(sub_device);
+#else
+            SUBDEVICES_NOT_ENABLED();
+            return 0;
+#endif
         }
 
         return rdm::Device::Instance().GetDmxFootprint();
@@ -269,7 +308,12 @@ class DeviceResponder {
         assert(personality >= 1);
 
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             return sub_devices_.GetPersonality(sub_device, personality);
+#else
+            SUBDEVICES_NOT_ENABLED();
+            return nullptr;
+#endif
         }
 
         assert(personality <= rdm::Device::Instance().GetPersonalityCount());
@@ -279,7 +323,12 @@ class DeviceResponder {
 
     uint8_t GetPersonalityCount(uint16_t sub_device = rdm::kRootDevice) {
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             return sub_devices_.GetPersonalityCount(sub_device);
+#else
+            SUBDEVICES_NOT_ENABLED();
+            return 0;
+#endif
         }
 
         return rdm::Device::Instance().GetPersonalityCount();
@@ -289,7 +338,11 @@ class DeviceResponder {
         assert(personality >= 1);
 
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             sub_devices_.SetPersonalityCurrent(sub_device, personality);
+#else
+            SUBDEVICES_NOT_ENABLED();
+#endif
             return;
         }
 
@@ -314,7 +367,12 @@ class DeviceResponder {
 
     uint8_t GetPersonalityCurrent(uint16_t sub_device = rdm::kRootDevice) {
         if (sub_device != rdm::kRootDevice) {
+#ifdef CONFIG_RDM_ENABLE_SUBDEVICES
             return sub_devices_.GetPersonalityCurrent(sub_device);
+#else
+            SUBDEVICES_NOT_ENABLED();
+            return 1;
+#endif
         }
 
         return rdm::Device::Instance().GetCurrentPersonality();

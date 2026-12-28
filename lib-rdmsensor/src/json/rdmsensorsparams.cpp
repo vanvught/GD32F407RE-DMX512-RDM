@@ -57,8 +57,10 @@
 #endif // CONFIG_RDM_SENSORS_DISABLE_THERMISTOR
 
 namespace json {
+namespace {
+
 template <typename F>
-inline void ParseAddressArray(std::string_view value, F&& callback) {
+void ParseAddressArray(std::string_view value, F&& callback) {
     auto p = value.data();
     const auto* const kEnd = p + value.size();
 
@@ -90,7 +92,10 @@ inline void ParseAddressArray(std::string_view value, F&& callback) {
 
         if (kHi != 0xFF && kLo != 0xFF) {
             const auto kByte = static_cast<uint8_t>((kHi << 4) | kLo);
-            callback(kByte);
+
+            if (!callback(kByte)) {
+                return;
+            }
         }
 
         // Skip to next ',' or ']'
@@ -105,105 +110,54 @@ inline void ParseAddressArray(std::string_view value, F&& callback) {
         ++p;
     }
 }
+using SensorType = rdm::sensors::sensor::Types;
+
+void SetAddresses(common::store::RdmSensors& store, SensorType type, std::string_view value) {
+    auto devices = store.devices;
+
+    ParseAddressArray(value, [&](uint8_t address) {
+        if (devices >= common::store::rdm::sensors::kMaxDevices) {
+            return false;
+        }
+
+        store.entry[devices].type = static_cast<decltype(store.entry[devices].type)>(std::to_underlying(type));
+
+        store.entry[devices].address = address;
+
+        ++devices;
+        return true;
+    });
+
+    store.devices = devices;
+}
+} // namespace
 
 RdmSensorsParams::RdmSensorsParams() {
     ConfigStore::Instance().Copy(&store_rdmsensors, &ConfigurationStore::rdm_sensors);
 }
 
 void RdmSensorsParams::SetBH1750(std::string_view value) {
-    auto devices = store_rdmsensors.devices;
-    if (devices == common::store::rdm::sensors::kMaxDevices) {
-        return;
-    }
-
-    ParseAddressArray(value, [&devices](uint8_t address) {
-        RDM_SENSOR_DEBUG_PRINTF("%u:%x", static_cast<unsigned>(devices), address);
-        store_rdmsensors.entry[devices].type = 0;
-        store_rdmsensors.entry[devices].address = address;
-        devices++;
-    });
-
-    store_rdmsensors.devices = devices;
+    SetAddresses(store_rdmsensors, SensorType::kBH1750, value);
 }
 
 void RdmSensorsParams::SetHTU21D(std::string_view value) {
-    auto devices = store_rdmsensors.devices;
-    if (devices == common::store::rdm::sensors::kMaxDevices) {
-        return;
-    }
-
-    ParseAddressArray(value, [&devices](uint8_t address) {
-        RDM_SENSOR_DEBUG_PRINTF("%u:%x", static_cast<unsigned>(devices), address);
-        store_rdmsensors.entry[devices].type = 1;
-        store_rdmsensors.entry[devices].address = address;
-        devices++;
-    });
-
-    store_rdmsensors.devices = devices;
+    SetAddresses(store_rdmsensors, SensorType::kHTU21D, value);
 }
 
 void RdmSensorsParams::SetINA219(std::string_view value) {
-    auto devices = store_rdmsensors.devices;
-    if (devices == common::store::rdm::sensors::kMaxDevices) {
-        return;
-    }
-
-    ParseAddressArray(value, [&devices](uint8_t address) {
-        RDM_SENSOR_DEBUG_PRINTF("%u:%x", static_cast<unsigned>(devices), address);
-        store_rdmsensors.entry[devices].type = 2;
-        store_rdmsensors.entry[devices].address = address;
-        devices++;
-    });
-
-    store_rdmsensors.devices = devices;
+    SetAddresses(store_rdmsensors, SensorType::kINA219, value);
 }
 
 void RdmSensorsParams::SetMCP9808(std::string_view value) {
-    auto devices = store_rdmsensors.devices;
-    if (devices == common::store::rdm::sensors::kMaxDevices) {
-        return;
-    }
-
-    ParseAddressArray(value, [&devices](uint8_t address) {
-        RDM_SENSOR_DEBUG_PRINTF("%u:%x", static_cast<unsigned>(devices), address);
-        store_rdmsensors.entry[devices].type = 3;
-        store_rdmsensors.entry[devices].address = address;
-        devices++;
-    });
-
-    store_rdmsensors.devices = devices;
+    SetAddresses(store_rdmsensors, SensorType::kMCP9808, value);
 }
 
 void RdmSensorsParams::SetSI7021(std::string_view value) {
-    auto devices = store_rdmsensors.devices;
-    if (devices == common::store::rdm::sensors::kMaxDevices) {
-        return;
-    }
-
-    ParseAddressArray(value, [&devices](uint8_t address) {
-        RDM_SENSOR_DEBUG_PRINTF("%u:%x", static_cast<unsigned>(devices), address);
-        store_rdmsensors.entry[devices].type = 4;
-        store_rdmsensors.entry[devices].address = address;
-        devices++;
-    });
-
-    store_rdmsensors.devices = devices;
+    SetAddresses(store_rdmsensors, SensorType::kSI7021, value);
 }
 
 void RdmSensorsParams::SetMCP3424(std::string_view value) {
-    auto devices = store_rdmsensors.devices;
-    if (devices == common::store::rdm::sensors::kMaxDevices) {
-        return;
-    }
-
-    ParseAddressArray(value, [&devices](uint8_t address) {
-        RDM_SENSOR_DEBUG_PRINTF("%u:%x", static_cast<unsigned>(devices), address);
-        store_rdmsensors.entry[devices].type = 5;
-        store_rdmsensors.entry[devices].address = address;
-        devices++;
-    });
-
-    store_rdmsensors.devices = devices;
+    SetAddresses(store_rdmsensors, SensorType::kMCP3424, value);
 }
 
 void RdmSensorsParams::Store(std::string_view buffer) {
@@ -217,11 +171,12 @@ void RdmSensorsParams::Store(std::string_view buffer) {
 #endif // DEBUG_RDM_SENSOR
 }
 
-static bool Add(rdm::Sensor* rdm_sensor) {
+[[nodiscard]] bool Add(rdm::Sensor* rdm_sensor) {
     RDM_SENSOR_DEBUG_ENTRY();
 
-    if (rdm_sensor->Initialize()) {
-        rdm::Sensors::Get()->Add(rdm_sensor);
+    auto* sensors = rdm::Sensors::Get();
+
+    if (rdm_sensor != nullptr && sensors != nullptr && rdm_sensor->Initialize() && sensors->Add(rdm_sensor)) {
         RDM_SENSOR_DEBUG_EXIT();
         return true;
     }
@@ -240,43 +195,55 @@ void RdmSensorsParams::Set() {
         switch (static_cast<rdm::sensors::sensor::Types>(store_rdmsensors.entry[i].type)) {
 #ifndef CONFIG_RDM_SENSORS_DISABLE_BH1750
             case rdm::sensors::sensor::Types::kBH1750:
-                Add(new rdm::SensorBH1750(sensor_number, kAddress));
+                static_cast<void>(Add(new rdm::SensorBH1750(sensor_number, kAddress)));
                 break;
 #endif // CONFIG_RDM_SENSORS_DISABLE_BH1750
 #ifndef CONFIG_RDM_SENSORS_DISABLE_HTU21D
             case rdm::sensors::sensor::Types::kHTU21D:
+                if (!rdm::Sensors::Get()->HasCapacity(2)) {
+                    continue;
+                }
                 if (!Add(new rdm::SensorHTU21DHumidity(sensor_number++, kAddress))) {
                     continue;
                 }
-                Add(new rdm::SensorHTU21DTemperature(sensor_number, kAddress));
+                static_cast<void>(Add(new rdm::SensorHTU21DTemperature(sensor_number, kAddress)));
                 break;
 #endif // CONFIG_RDM_SENSORS_DISABLE_HTU21D
 #ifndef CONFIG_RDM_SENSORS_DISABLE_INA219
             case rdm::sensors::sensor::Types::kINA219:
+                if (!rdm::Sensors::Get()->HasCapacity(2)) {
+                    continue;
+                }
                 if (!Add(new rdm::SensorINA219Current(sensor_number++, kAddress))) {
                     continue;
                 }
                 if (!Add(new rdm::SensorINA219Power(sensor_number++, kAddress))) {
                     continue;
                 }
-                Add(new rdm::SensorINA219Voltage(sensor_number, kAddress));
+                static_cast<void>(Add(new rdm::SensorINA219Voltage(sensor_number, kAddress)));
                 break;
 #endif // CONFIG_RDM_SENSORS_DISABLE_INA219
 #ifndef CONFIG_RDM_SENSORS_DISABLE_MCP9808
             case rdm::sensors::sensor::Types::kMCP9808:
-                Add(new rdm::SensorMCP9808(sensor_number, kAddress));
+                static_cast<void>(Add(new rdm::SensorMCP9808(sensor_number, kAddress)));
                 break;
 #endif // CONFIG_RDM_SENSORS_DISABLE_MCP9808
 #ifndef CONFIG_RDM_SENSORS_DISABLE_SI7021
             case rdm::sensors::sensor::Types::kSI7021:
+                if (!rdm::Sensors::Get()->HasCapacity(2)) {
+                    continue;
+                }
                 if (!Add(new rdm::SensorSI7021Humidity(sensor_number++, kAddress))) {
                     continue;
                 }
-                Add(new rdm::SensorSI7021Temperature(sensor_number, kAddress));
+                static_cast<void>(Add(new rdm::SensorSI7021Temperature(sensor_number, kAddress)));
                 break;
 #endif // CONFIG_RDM_SENSORS_DISABLE_SI7021
 #ifndef CONFIG_RDM_SENSORS_DISABLE_THERMISTOR
             case rdm::sensors::sensor::Types::kMCP3424:
+                if (!rdm::Sensors::Get()->HasCapacity(4)) {
+                    continue;
+                }
                 if (!Add(new rdm::SensorThermistor(sensor_number, kAddress, 0, store_rdmsensors.calibrate[sensor_number]))) {
                     continue;
                 }
@@ -289,7 +256,7 @@ void RdmSensorsParams::Set() {
                     continue;
                 }
                 sensor_number++;
-                Add(new rdm::SensorThermistor(sensor_number, kAddress, 3, store_rdmsensors.calibrate[sensor_number]));
+                static_cast<void>(Add(new rdm::SensorThermistor(sensor_number, kAddress, 3, store_rdmsensors.calibrate[sensor_number])));
                 break;
 #endif // CONFIG_RDM_SENSORS_DISABLE_THERMISTOR
             default:

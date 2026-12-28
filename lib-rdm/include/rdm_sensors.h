@@ -32,7 +32,7 @@
 #include "configurationstore.h"
 #include "rdm_sensor.h"
 #include "rdm_debug.h"
-  
+
 #ifndef __APPLE__
 #define CONFIG_RDM_ENABLE_CPU_SENSOR
 #endif // __APPLE__
@@ -62,7 +62,11 @@ class Sensors {
         assert(rdm_sensor_ != nullptr);
 
 #ifdef CONFIG_RDM_ENABLE_CPU_SENSOR
-        Add(new CpuTemperature(count_));
+        auto* cpu_temperature = new CpuTemperature(count_);
+
+        if (!Add(cpu_temperature)) {
+            delete cpu_temperature;
+        }
 #endif // CONFIG_RDM_ENABLE_CPU_SENSOR
 #ifdef CONFIG_RDM_ENABLE_SENSORS
         json::RdmSensorsParams params;
@@ -86,15 +90,10 @@ class Sensors {
         RDM_DEBUG_EXIT();
     }
 
-    bool Add(rdm::Sensor* rdm_sensor) {
+    [[nodiscard]] bool Add(rdm::Sensor* rdm_sensor) {
         RDM_DEBUG_ENTRY();
 
-        if (rdm_sensor_ == nullptr) {
-            RDM_DEBUG_EXIT();
-            return false;
-        }
-
-        if (count_ == common::store::rdm::sensors::kMaxSensors) {
+        if (rdm_sensor == nullptr || rdm_sensor_ == nullptr || count_ >= common::store::rdm::sensors::kMaxSensors) {
             RDM_DEBUG_EXIT();
             return false;
         }
@@ -108,6 +107,11 @@ class Sensors {
     }
 
     [[nodiscard]] uint8_t GetCount() const { return count_; }
+
+    [[nodiscard]] bool HasCapacity(uint32_t required = 1) const {
+        constexpr auto kMaxSensors = common::store::rdm::sensors::kMaxSensors;
+        return rdm_sensor_ != nullptr && required <= kMaxSensors && count_ <= kMaxSensors - required;
+    }
 
     const struct rdm::sensor::Defintion* GetDefintion(uint8_t sensor) {
         assert(sensor < count_);
