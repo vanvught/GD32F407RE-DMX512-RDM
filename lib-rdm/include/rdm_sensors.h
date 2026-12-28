@@ -77,6 +77,12 @@ class Sensors {
         RDM_DEBUG_EXIT();
     }
 
+    Sensors(const Sensors&) = delete;
+    Sensors& operator=(const Sensors&) = delete;
+
+    Sensors(Sensors&&) = delete;
+    Sensors& operator=(Sensors&&) = delete;
+
     ~Sensors() {
         RDM_DEBUG_ENTRY();
         for (uint32_t i = 0; i < count_; i++) {
@@ -119,20 +125,28 @@ class Sensors {
         return rdm_sensor_[sensor]->GetDefintion();
     }
 
-    const struct rdm::sensor::Values* GetValues(uint8_t sensor) {
-        assert(sensor < count_);
-        assert(rdm_sensor_[sensor] != nullptr);
-        return rdm_sensor_[sensor]->GetValues();
+    [[nodiscard]] const rdm::sensor::Values* GetValues(uint8_t sensor) {
+        auto* entry = GetSensor(sensor);
+        return entry != nullptr ? entry->GetValues() : nullptr;
     }
 
-    void SetValues(uint8_t sensor) {
+    bool SetValues(uint8_t sensor) {
         if (sensor == UINT8_MAX) {
-            for (uint32_t i = 0; i < count_; i++) {
+            for (uint32_t i = 0; i < count_; ++i) {
                 rdm_sensor_[i]->SetValues();
             }
-        } else {
-            rdm_sensor_[sensor]->SetValues();
+
+            return true;
         }
+
+        auto* entry = GetSensor(sensor);
+
+        if (entry == nullptr) {
+            return false;
+        }
+
+        entry->SetValues();
+        return true;
     }
 
     void SetRecord(uint8_t sensor) {
@@ -140,12 +154,26 @@ class Sensors {
             for (uint32_t i = 0; i < count_; i++) {
                 rdm_sensor_[i]->Record();
             }
-        } else {
-            rdm_sensor_[sensor]->Record();
+
+            return;
         }
+
+        auto* entry = GetSensor(sensor);
+
+        if (entry == nullptr) {
+            return;
+        }
+
+        entry->Record();
     }
 
-    rdm::Sensor* GetSensor(uint8_t sensor) { return rdm_sensor_[sensor]; }
+    [[nodiscard]] rdm::Sensor* GetSensor(uint8_t sensor) {
+        if (sensor >= count_ || rdm_sensor_ == nullptr) {
+            return nullptr;
+        }
+
+        return rdm_sensor_[sensor];
+    }
 
     static Sensors* Get() { return s_this; }
 
