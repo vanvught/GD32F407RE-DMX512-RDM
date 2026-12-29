@@ -30,9 +30,8 @@
 #include <cstring>
 #include <strings.h>
 #include <utility>
-#include <concepts>
-#include <limits>
 
+#include "rdm_sensor.h"
 #include "common/utils/utils_string.h"
 #include "json/rdmsensorsparams.h"
 
@@ -76,30 +75,7 @@ static_assert(ToString(Types::kMCP9808) == "mcp9808");
 static_assert(ToString(Types::kSI7021) == "si7021");
 static_assert(ToString(Types::kMCP3424) == "mcp3424");
 
-template <std::floating_point T>
-[[nodiscard]] constexpr int16_t Saturate(T value) {
-    constexpr auto kMin = std::numeric_limits<int16_t>::min();
-    constexpr auto kMax = std::numeric_limits<int16_t>::max();
-
-    if (value != value) {
-        return 0; // Explicit NaN policy
-    }
-
-    if (value <= static_cast<T>(kMin)) {
-        return kMin;
-    }
-
-    if (value >= static_cast<T>(kMax)) {
-        return kMax;
-    }
-
-    return static_cast<int16_t>(value);
-}
-
-static_assert(Saturate(25.9f) == 25);
-static_assert(Saturate(-25.9f) == -25);
-static_assert(Saturate(40000.0f) == 32767);
-static_assert(Saturate(-40000.0f) == -32768);
+using ::rdm::sensor::Saturate;
 } // namespace rdm::sensors::sensor
 
 #endif // LIB_RDMSENSOR_INCLUDE_RDM_SENSORS_SENSOR_H_

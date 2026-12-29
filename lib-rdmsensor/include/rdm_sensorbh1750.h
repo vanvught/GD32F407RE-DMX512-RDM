@@ -52,7 +52,7 @@ class SensorBH1750 final : public rdm::Sensor, ::sensor::BH1750 {
 
     int16_t GetValue() override {
         const auto kValue = ::sensor::BH1750::Get();
-        return static_cast<int16_t>(std::min<uint32_t>(kValue, std::numeric_limits<int16_t>::max()));
+        return rdm::sensor::Saturate(kValue);
     }
 };
 } // namespace rdm

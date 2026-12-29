@@ -48,7 +48,7 @@ class SensorSI7021Temperature final : public rdm::Sensor, ::sensor::SI7021 {
 
     bool Initialize() override { return ::sensor::SI7021::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(::sensor::SI7021::GetTemperature()); }
+    int16_t GetValue() override { return rdm::sensor::Saturate(::sensor::SI7021::GetTemperature()); }
 };
 } // namespace rdm
 

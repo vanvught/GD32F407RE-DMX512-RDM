@@ -48,7 +48,7 @@ class SensorHTU21DHumidity final : public rdm::Sensor, ::sensor::HTU21D {
 
     bool Initialize() override { return ::sensor::HTU21D::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(::sensor::HTU21D::GetHumidity()); }
+    int16_t GetValue() override { return rdm::sensor::Saturate(::sensor::HTU21D::GetHumidity()); }
 };
 } // namespace rdm
 

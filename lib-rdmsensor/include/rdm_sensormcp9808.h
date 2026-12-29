@@ -48,7 +48,7 @@ class SensorMCP9808 final : public rdm::Sensor, ::sensor::MCP9808 {
 
     bool Initialize() override { return ::sensor::MCP9808::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(::sensor::MCP9808::Get()); }
+    int16_t GetValue() override { return rdm::sensor::Saturate(::sensor::MCP9808::Get()); }
 };
 } // namespace rdm
 

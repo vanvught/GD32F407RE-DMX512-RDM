@@ -48,7 +48,7 @@ class SensorINA219Current final : public rdm::Sensor, ::sensor::INA219 {
 
     bool Initialize() override { return ::sensor::INA219::Initialize(); }
 
-    int16_t GetValue() override { return static_cast<int16_t>(::sensor::INA219::GetShuntCurrent() * 1000); }
+    int16_t GetValue() override { return rdm::sensor::Saturate(::sensor::INA219::GetShuntCurrent() * 1000); }
 };
 } // namespace rdm
 
