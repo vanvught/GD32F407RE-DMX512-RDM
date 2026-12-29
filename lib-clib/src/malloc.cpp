@@ -51,10 +51,10 @@ struct BlockHeader {
 
 struct BlockBucket {
     unsigned int size;
-#ifdef DEBUG_HEAP
+#ifdef CONFIG_DEBUG_HEAP
     unsigned int count;
     unsigned int max_count;
-#endif // DEBUG_HEAP
+#endif // CONFIG_DEBUG_HEAP
     struct BlockHeader* free_list;
 };
 
@@ -101,11 +101,11 @@ void* malloc(size_t size) { // NOLINT
     for (bucket = s_block_bucket; bucket->size > 0; bucket++) {
         if (size <= bucket->size) {
             size = bucket->size;
-#ifdef DEBUG_HEAP
+#ifdef CONFIG_DEBUG_HEAP
             if (++bucket->count > bucket->max_count) {
                 bucket->max_count = bucket->count;
             }
-#endif // DEBUG_HEAP
+#endif // CONFIG_DEBUG_HEAP
             break;
         }
     }
@@ -128,9 +128,9 @@ void* malloc(size_t size) { // NOLINT
 
         if (next > block_limit) {
             ERROR("Out of memory\n");
-#ifdef DEBUG_HEAP
+#ifdef CONFIG_DEBUG_HEAP
             DebugHeap();
-#endif // DEBUG_HEAP
+#endif // CONFIG_DEBUG_HEAP
             return nullptr;
         }
 
@@ -141,10 +141,10 @@ void* malloc(size_t size) { // NOLINT
     }
 
     header->next = nullptr;
-#ifdef DEBUG_HEAP
+#ifdef CONFIG_DEBUG_HEAP
     watchdog::Feed();
     printf("malloc(%u): pBlockHeader=%p, size=%u, data=%p\n", size, reinterpret_cast<void*>(header), header->size, reinterpret_cast<void*>(&header->data));
-#endif // DEBUG_HEAP
+#endif // CONFIG_DEBUG_HEAP
 
     assert((reinterpret_cast<uintptr_t>(&header->data) & 3U) == 0);
     return reinterpret_cast<void*>(&header->data);
@@ -157,10 +157,10 @@ void free(void* ptr) { // NOLINT
 
     auto* header = reinterpret_cast<struct BlockHeader*>(reinterpret_cast<uintptr_t>(ptr) - offsetof(BlockHeader, data));
 
-#ifdef DEBUG_HEAP
+#ifdef CONFIG_DEBUG_HEAP
     watchdog::Feed();
     printf("free: header= %p, p=%p, size=%u\n", reinterpret_cast<void*>(header), ptr, header->size);
-#endif // DEBUG_HEAP
+#endif // CONFIG_DEBUG_HEAP
 
     assert(header->magic == kBlockMagic);
     if (header->magic != kBlockMagic) {
@@ -173,11 +173,11 @@ void free(void* ptr) { // NOLINT
         if (header->size == bucket->size) {
             header->next = bucket->free_list;
             bucket->free_list = header;
-#ifdef DEBUG_HEAP
+#ifdef CONFIG_DEBUG_HEAP
             if (bucket->count > 0) {
                 bucket->count--;
             }
-#endif // DEBUG_HEAP
+#endif // CONFIG_DEBUG_HEAP
             break;
         }
     }
@@ -265,7 +265,7 @@ void* realloc(void* ptr, size_t newsize) { // NOLINT
 }
 
 void DebugHeap() {
-#ifdef DEBUG_HEAP
+#ifdef CONFIG_DEBUG_HEAP
     watchdog::Feed();
     printf("next_block = %p\n", next_block);
 
@@ -298,7 +298,7 @@ void DebugHeap() {
             }
         }
     }
-#endif // DEBUG_HEAP
+#endif // CONFIG_DEBUG_HEAP
 }
 
 #include <reent.h>
