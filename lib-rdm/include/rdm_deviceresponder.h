@@ -84,7 +84,7 @@ class DeviceResponder {
             sub_devices_.GetCount();
 #else
             0;
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         const auto kCurrentPersonality = rdm_device.GetCurrentPersonality();
 
         assert(kCurrentPersonality != 0);
@@ -125,7 +125,7 @@ class DeviceResponder {
                 sub_device_info_.dmx_start_address[1] = static_cast<uint8_t>(sub_device_info->dmx_start_address);
                 sub_device_info_.sensor_count = sub_device_info->sensor_count;
             }
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
 
             return &sub_device_info_;
         }
@@ -142,7 +142,7 @@ class DeviceResponder {
             sub_devices_.SetLabel(sub_device, label);
 #else
             SUBDEVICES_NOT_ENABLED();
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
             RDM_DEBUG_EXIT();
             return;
         }
@@ -157,7 +157,7 @@ class DeviceResponder {
 #else
             SUBDEVICES_NOT_ENABLED();
             return {};
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         }
 
         return rdm::Device::Instance().GetLabel();
@@ -179,7 +179,7 @@ class DeviceResponder {
 
 #ifdef CONFIG_RDM_ENABLE_SUBDEVICES
         sub_devices_.SetFactoryDefaults();
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
 
         checksum_ = CalculateChecksum();
         is_factory_defaults_ = true;
@@ -214,7 +214,7 @@ class DeviceResponder {
                 RDM_DEBUG_EXIT();
                 return false;
             }
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         }
 
         RDM_DEBUG_EXIT();
@@ -241,7 +241,7 @@ class DeviceResponder {
             sub_devices_.SetDmxStartAddress(sub_device, dmx_start_address);
 #else
             SUBDEVICES_NOT_ENABLED();
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
             return;
         }
 
@@ -270,7 +270,7 @@ class DeviceResponder {
 #else
             SUBDEVICES_NOT_ENABLED();
             return UINT16_MAX;
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         }
 
         return rdm::Device::Instance().GetDmxStartAddress();
@@ -297,7 +297,7 @@ class DeviceResponder {
 #else
             SUBDEVICES_NOT_ENABLED();
             return 0;
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         }
 
         return rdm::Device::Instance().GetDmxFootprint();
@@ -313,7 +313,7 @@ class DeviceResponder {
 #else
             SUBDEVICES_NOT_ENABLED();
             return nullptr;
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         }
 
         assert(personality <= rdm::Device::Instance().GetPersonalityCount());
@@ -328,7 +328,7 @@ class DeviceResponder {
 #else
             SUBDEVICES_NOT_ENABLED();
             return 0;
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         }
 
         return rdm::Device::Instance().GetPersonalityCount();
@@ -342,7 +342,7 @@ class DeviceResponder {
             sub_devices_.SetPersonalityCurrent(sub_device, personality);
 #else
             SUBDEVICES_NOT_ENABLED();
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
             return;
         }
 
@@ -372,7 +372,7 @@ class DeviceResponder {
 #else
             SUBDEVICES_NOT_ENABLED();
             return 1;
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICES
         }
 
         return rdm::Device::Instance().GetCurrentPersonality();

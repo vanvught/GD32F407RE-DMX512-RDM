@@ -71,8 +71,8 @@ struct ManufacturerParamData {
     uint8_t* param_data;
 };
 
-bool HandleManufactureerPidGet(uint16_t pid, const ManufacturerParamData* param_data_in, ManufacturerParamData* out, uint16_t& reason);
-bool HandleManufactureerPidSet(bool is_broadcast, uint16_t pid, const ParameterDescription& parameter_description, const ManufacturerParamData* param_data_in, struct ManufacturerParamData* param_data_out, uint16_t& reason);
+bool HandleManufacturerPidGet(uint16_t pid, const ManufacturerParamData* param_data_in, ManufacturerParamData* out, uint16_t& reason);
+bool HandleManufacturerPidSet(bool is_broadcast, uint16_t pid, const ParameterDescription& parameter_description, const ManufacturerParamData* param_data_in, struct ManufacturerParamData* param_data_out, uint16_t& reason);
 
 inline constexpr uint32_t kDeviceDescriptionMaxLength = 32;
 

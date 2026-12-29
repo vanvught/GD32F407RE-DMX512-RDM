@@ -33,7 +33,7 @@
 
 #ifndef CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY
 #error "CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY must be defined"
-#endif
+#endif // CONFIG_RDM_ENABLE_SUBDEVICE_DUMMY
 
 namespace {
 constexpr uint32_t kDmxFootprint = 4;
