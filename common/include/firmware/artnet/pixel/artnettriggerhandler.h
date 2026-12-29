@@ -58,17 +58,17 @@ class ArtNetTriggerHandler : ArtNetTrigger {
 
             const auto kShow = static_cast<pixelpatterns::Pattern>(trigger->sub_key);
 
-            if (kShow == PixelTestPattern::Get()->GetPattern()) {
+            if (kShow == PixelTestPattern::Instance().GetPattern()) {
                 return;
             }
 
-            const auto kIsSet = PixelTestPattern::Get()->SetPattern(kShow);
+            const auto kIsSet = PixelTestPattern::Instance().SetPattern(kShow);
 
             if (!kIsSet) {
                 return;
             }
 
-            if (static_cast<pixelpatterns::Pattern>(kShow) != pixelpatterns::Pattern::kNone) {
+            if (kShow != pixelpatterns::Pattern::kNone) {
                 ArtNetNode::Get()->SetOutput(nullptr);
                 Display::Get()->ClearLine(6);
                 Display::Get()->Printf(6, "%s:%u", PixelPatterns::GetName(kShow), static_cast<uint32_t>(kShow));
@@ -82,7 +82,7 @@ class ArtNetTriggerHandler : ArtNetTrigger {
 
         if (trigger->key == ArtTriggerKey::kArtTriggerUndefined) {
             if (trigger->sub_key == 0) {
-                const auto kIsSet = PixelTestPattern::Get()->SetPattern(pixelpatterns::Pattern::kNone);
+                const auto kIsSet = PixelTestPattern::Instance().SetPattern(pixelpatterns::Pattern::kNone);
 
                 if (!kIsSet) {
                     return;
@@ -90,7 +90,7 @@ class ArtNetTriggerHandler : ArtNetTrigger {
 
                 ArtNetNode::Get()->SetOutput(nullptr);
 
-                auto& configuration = PixelDmxConfiguration::Get();
+                auto& configuration = PixelDmxConfiguration::Instance();
                 const auto* trigger_data = &trigger->data[0];
                 const uint32_t kColour = trigger_data[0] | (static_cast<uint32_t>(trigger_data[1]) << 8) | (static_cast<uint32_t>(trigger_data[2]) << 16) | (static_cast<uint32_t>(trigger_data[3]) << 24);
 
@@ -103,7 +103,6 @@ class ArtNetTriggerHandler : ArtNetTrigger {
         }
     }
 
-   private:
     DmxNodeOutputType* dmxnode_output_type_;
 
     static inline ArtNetTriggerHandler* s_this;

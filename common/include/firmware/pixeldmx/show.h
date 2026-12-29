@@ -37,7 +37,7 @@ namespace common::firmware::pixeldmx {
 inline void Show(uint32_t line, pixelpatterns::Pattern pattern) {
 	DEBUG_PRINTF("line=%u, pattern=%u", static_cast<unsigned>(line), static_cast<unsigned>(pattern));
 	
-    auto& configuration = PixelDmxConfiguration::Get();
+    auto& configuration = PixelDmxConfiguration::Instance();
     auto* display = Display::Get();
     assert(display != nullptr);
 
