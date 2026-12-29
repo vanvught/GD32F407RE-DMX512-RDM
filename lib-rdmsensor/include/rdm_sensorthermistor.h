@@ -34,13 +34,14 @@
 #include "mcp3424.h"
 #include "thermistor.h"
 #include "rdm_sensor_debug.h"
+#include "timing.h"
 
 namespace rdm {
 class SensorThermistor final : public rdm::Sensor, MCP3424 {
    public:
     explicit SensorThermistor(uint8_t sensor, uint8_t address = 0, uint8_t channel = 0, int32_t calibration = 0) : rdm::Sensor(sensor), MCP3424(address), calibration_(calibration), channel_(channel) {
         RDM_SENSOR_DEBUG_ENTRY();
-        RDM_SENSOR_DEBUG_PRINTF("nSensor=%u, address=0x%.2x, channel=%u, calibration=%d", static_cast<unsigned>(sensor), address, static_cast<unsigned>(channel), static_cast<int>(calibration));
+        RDM_SENSOR_DEBUG_PRINTF("nSensor=%u, address=0x%.2x, channel=%u, calibration=%d", static_cast<unsigned>(sensor), static_cast<unsigned>(address), static_cast<unsigned>(channel), static_cast<int>(calibration));
 
         SetType(E120_SENS_TEMPERATURE);
         SetUnit(E120_UNITS_CENTIGRADE);
@@ -76,7 +77,7 @@ class SensorThermistor final : public rdm::Sensor, MCP3424 {
         for (int32_t i = 1; i < 128; i++) {
             calibration_ = i * offset;
             const auto kMeasures = static_cast<int32_t>(GetValue(resistor) * 10);
-            RDM_SENSOR_DEBUG_PRINTF("kCalibrate=%d, kMeasures=%d, m_nCalibration=%d, resistor=%u", static_cast<int>(kCalibrate), static_cast<int>(kMeasures), static_cast<int>(calibration_), static_cast<unsigned>(resistor));
+            RDM_SENSOR_DEBUG_PRINTF("kCalibrate=%d, kMeasures=%d, calibration_=%d, resistor=%u", static_cast<int>(kCalibrate), static_cast<int>(kMeasures), static_cast<int>(calibration_), static_cast<unsigned>(resistor));
             if (kCalibrate == kMeasures) {
                 rdm::sensors::store::SaveCalibration(rdm::Sensor::GetSensor(), calibration_);
                 return true;
@@ -94,27 +95,55 @@ class SensorThermistor final : public rdm::Sensor, MCP3424 {
     [[nodiscard]] int32_t GetCalibration() const { return calibration_; }
 
     float GetValue(uint32_t& resistor) {
-        double sum = 0;
-        for (uint32_t i = 0; i < 4; i++) {
-            const auto kV = MCP3424::GetVoltage(channel_);
-            sum += kV;
-        }
-        const auto kVoltage = sum / 4;
+        const auto kVoltage = MCP3424::GetVoltage(channel_);
         const auto kResistor = Resistor(kVoltage);
         const auto kTemperature = ::sensor::thermistor::Temperature(kResistor);
-        RDM_SENSOR_DEBUG_PRINTF("v=%1.3f, r=%u, t=%3.1f", kVoltage, static_cast<unsigned>(kResistor), kTemperature);
+
         resistor = kResistor;
         return kTemperature;
     }
 
-    int16_t GetValue() override {
-        uint32_t resistor;
-        return static_cast<int16_t>(GetValue(resistor));
+    int16_t GetValue() override { return rdm::sensor::Saturate(raw_); }
+
+    bool Run() override {
+        using Status = adc::mcp3424::ConversionStatus;
+
+        if (!conversion_pending_) {
+            MCP3424::SetConversion(adc::mcp3424::Conversion::kOneShot);
+
+            if (!MCP3424::StartConversion(channel_)) {
+                return true;
+            }
+
+            conversion_started_ = timing::Micros();
+            conversion_pending_ = true;
+
+            return false;
+        }
+
+        if ((timing::Micros() - conversion_started_) < 5000U) {
+            return false;
+        }
+
+        const auto kStatus = MCP3424::ReadConversion(raw_);
+
+        if (kStatus == Status::kBusy) {
+            if ((timing::Micros() - conversion_started_) < 20000U) {
+                return false;
+            }
+        }
+
+        conversion_pending_ = false;
+
+        return true;
     }
 
    private:
     int32_t calibration_;
     uint8_t channel_;
+    bool conversion_pending_{false};
+    uint32_t conversion_started_{0};
+    uint32_t raw_{0};
 
     /*
      * The R values are based on:

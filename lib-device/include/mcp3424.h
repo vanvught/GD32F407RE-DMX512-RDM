@@ -40,14 +40,20 @@ enum class Gain {
 
 enum class Resolution {
     kSample12Bits, ///< Default
-    kSample14Bits,
-    kSample16Bits,
-    kSample18Bits
+    kSample14Bits, //
+    kSample16Bits, //
+    kSample18Bits, //
 };
 
 enum class Conversion {
     kOneShot,
-    kContinuous ///< Default
+    kContinuous, ///< Default
+};
+
+enum class ConversionStatus : uint8_t {
+    kReady, //
+    kBusy,  //
+    kError, //
 };
 } // namespace adc::mcp3424
 
@@ -55,7 +61,7 @@ class MCP3424 : I2c {
    public:
     explicit MCP3424(uint8_t address = 0);
 
-    bool IsConnected() { return is_connected_; }
+    bool IsConnected() const { return is_connected_; }
 
     void SetGain(adc::mcp3424::Gain gain);
     adc::mcp3424::Gain GetGain() const;
@@ -66,13 +72,16 @@ class MCP3424 : I2c {
     void SetConversion(adc::mcp3424::Conversion conversion);
     adc::mcp3424::Conversion GetConversion() const;
 
+    [[nodiscard]] bool StartConversion(uint32_t channel);
+    [[nodiscard]] adc::mcp3424::ConversionStatus ReadConversion(uint32_t& raw);
+
     uint32_t GetRaw(uint32_t channel);
     double GetVoltage(uint32_t channel);
 
    private:
     bool is_connected_{false};
-    uint8_t config_;
-    double lsb_;
+    uint8_t config_{0};
+    double lsb_{0};
 };
 
 #endif // LIB_DEVICE_INCLUDE_MCP3424_H_

@@ -114,6 +114,20 @@ class Sensors {
 
     [[nodiscard]] uint8_t GetCount() const { return count_; }
 
+    void Run() {
+        if (count_ == 0) {
+            return;
+        }
+
+        if (rdm_sensor_[run_index_]->Run()) {
+            ++run_index_;
+
+            if (run_index_ >= count_) {
+                run_index_ = 0;
+            }
+        }
+    }
+
     [[nodiscard]] bool HasCapacity(uint32_t required = 1) const {
         constexpr auto kMaxSensors = common::store::rdm::sensors::kMaxSensors;
         return rdm_sensor_ != nullptr && required <= kMaxSensors && count_ <= kMaxSensors - required;
@@ -180,6 +194,7 @@ class Sensors {
    private:
     rdm::Sensor** rdm_sensor_{nullptr};
     uint8_t count_{0};
+    uint8_t run_index_{0};
 
     inline static Sensors* s_this;
 };

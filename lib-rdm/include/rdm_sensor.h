@@ -29,6 +29,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <algorithm>
+#include <concepts>
+#include <limits>
 #include <cassert>
 
 #include "rdm_e120.h"
@@ -67,17 +69,73 @@ inline constexpr int16_t kTemperatureAbsZero = -273;
 inline constexpr uint8_t kRecordedSupported = (1U << 0);
 inline constexpr uint8_t kLowHighDetect = (1U << 1);
 
-template <class T>
-constexpr int16_t SafeRangeMax(const T& a) {
-    static_assert(sizeof(int16_t) <= sizeof(T), "T");
-    return (a > static_cast<T>(INT16_MAX)) ? INT16_MAX : static_cast<int16_t>(a);
+template <std::integral T>
+[[nodiscard]] constexpr int16_t Saturate(T value) {
+    if constexpr (std::numeric_limits<T>::digits > std::numeric_limits<int16_t>::digits) {
+        if (value > static_cast<T>(kRangeMax)) {
+            return kRangeMax;
+        }
+
+        if constexpr (std::signed_integral<T>) {
+            if (value < static_cast<T>(kRangeMin)) {
+                return kRangeMin;
+            }
+        }
+    }
+
+    return static_cast<int16_t>(value);
+}
+
+template <std::floating_point T>
+[[nodiscard]] constexpr int16_t Saturate(T value) {
+    if (value != value) {
+        return 0;
+    }
+
+    if (value > static_cast<T>(kRangeMax)) {
+        return kRangeMax;
+    }
+
+    if (value < static_cast<T>(kRangeMin)) {
+        return kRangeMin;
+    }
+
+    return static_cast<int16_t>(value);
 }
 
 template <class T>
-constexpr int16_t SafeRangeMin(const T& a) {
-    static_assert(sizeof(int16_t) <= sizeof(T), "T");
-    return (a < static_cast<T>(INT16_MIN)) ? INT16_MIN : static_cast<int16_t>(a);
+[[nodiscard]] constexpr int16_t SafeRangeMax(const T& value) {
+    return Saturate(value);
 }
+
+template <class T>
+[[nodiscard]] constexpr int16_t SafeRangeMin(const T& value) {
+    return Saturate(value);
+}
+
+static_assert(Saturate(uint8_t{255}) == 255);
+static_assert(Saturate(uint16_t{32768}) == kRangeMax);
+static_assert(Saturate(uint32_t{0}) == 0);
+static_assert(Saturate(UINT32_MAX) == kRangeMax);
+
+static_assert(Saturate(int32_t{-32769}) == kRangeMin);
+static_assert(Saturate(int32_t{-32768}) == kRangeMin);
+static_assert(Saturate(int32_t{32767}) == kRangeMax);
+static_assert(Saturate(int32_t{32768}) == kRangeMax);
+
+static_assert(Saturate(INT64_MIN) == kRangeMin);
+static_assert(Saturate(UINT64_MAX) == kRangeMax);
+
+static_assert(Saturate(25.9F) == 25);
+static_assert(Saturate(-25.9F) == -25);
+static_assert(Saturate(40000.0F) == kRangeMax);
+static_assert(Saturate(-40000.0F) == kRangeMin);
+
+static_assert(Saturate(std::numeric_limits<float>::quiet_NaN()) == 0);
+static_assert(Saturate(std::numeric_limits<float>::infinity()) == kRangeMax);
+static_assert(Saturate(-std::numeric_limits<float>::infinity()) == kRangeMin);
+
+static_assert(SafeRangeMin(uint32_t{0}) == 0);
 } // namespace sensor
 
 class Sensor {
@@ -186,6 +244,7 @@ class Sensor {
     }
 
     virtual bool Initialize() = 0;
+    virtual bool Run() { return true; }
     virtual int16_t GetValue() = 0;
 
    private:

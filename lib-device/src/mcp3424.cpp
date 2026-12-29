@@ -56,7 +56,7 @@ static constexpr uint8_t CHANNEL(uint32_t channel) {
 MCP3424::MCP3424(uint8_t address) : I2c(address == 0 ? adc::mcp3424::kI2CAddress : address) {
     DEBUG_ENTRY();
     DEBUG_PRINTF("address=%x", address);
-    is_connected_ = IsConnected();
+    is_connected_ = I2c::IsConnected();
 
     if (is_connected_) {
         SetGain(adc::mcp3424::Gain::kPgaX1);
@@ -112,6 +112,76 @@ adc::mcp3424::Conversion MCP3424::GetConversion() const {
     return static_cast<adc::mcp3424::Conversion>((config_ >> 4) & 0x01);
 }
 
+bool MCP3424::StartConversion(uint32_t channel) {
+    if (!is_connected_ || channel >= 4) {
+        return false;
+    }
+
+    config_ &= static_cast<uint8_t>(~(0x03U << 5U));
+    config_ |= adc::mcp3424::CHANNEL(channel);
+
+    const char kBuffer[] = {static_cast<char>(config_ | 0x80U)};
+
+    Setup();
+
+    return i2c::Write(kBuffer, sizeof(kBuffer)) == i2c::ReturnCode::kOk;
+}
+
+adc::mcp3424::ConversionStatus MCP3424::ReadConversion(uint32_t& raw) {
+    using Status = adc::mcp3424::ConversionStatus;
+    using adc::mcp3424::Resolution;
+
+    if (!is_connected_) {
+        return Status::kError;
+    }
+
+    const auto kResolution = static_cast<Resolution>((config_ >> 2U) & 0x03U);
+    const uint32_t kBytes = kResolution == Resolution::kSample18Bits ? 4U : 3U;
+
+    char buffer[4]{};
+
+    if (Read(buffer, kBytes, true) != i2c::ReturnCode::kOk) {
+        return Status::kError;
+    }
+
+    const auto kConfig = static_cast<uint8_t>(buffer[kBytes - 1U]);
+
+    if ((kConfig & 0x80U) != 0) {
+        return Status::kBusy;
+    }
+
+    if ((kConfig & 0x7FU) != (config_ & 0x7FU)) {
+        return Status::kError;
+    }
+
+    const auto kByte0 = static_cast<uint32_t>(static_cast<uint8_t>(buffer[0]));
+    const auto kByte1 = static_cast<uint32_t>(static_cast<uint8_t>(buffer[1]));
+    const auto kByte2 = static_cast<uint32_t>(static_cast<uint8_t>(buffer[2]));
+
+    switch (kResolution) {
+        case Resolution::kSample12Bits:
+            raw = ((kByte0 & 0x0FU) << 8U) | kByte1;
+            break;
+
+        case Resolution::kSample14Bits:
+            raw = ((kByte0 & 0x3FU) << 8U) | kByte1;
+            break;
+
+        case Resolution::kSample16Bits:
+            raw = (kByte0 << 8U) | kByte1;
+            break;
+
+        case Resolution::kSample18Bits:
+            raw = ((kByte0 & 0x03U) << 16U) | (kByte1 << 8U) | kByte2;
+            break;
+
+        default:
+            return Status::kError;
+    }
+
+    return Status::kReady;
+}
+
 uint32_t MCP3424::GetRaw(uint32_t channel) {
     config_ &= static_cast<uint8_t>(~((0x03) << 5));
     config_ |= adc::mcp3424::CHANNEL(channel);
@@ -124,8 +194,8 @@ uint32_t MCP3424::GetRaw(uint32_t channel) {
 
     char buffer[4] = {0, 0, 0, 0};
     int32_t timeout = 8000;
-	
-	Setup();
+
+    Setup();
 
     while (true) {
         Write(config_, false);
