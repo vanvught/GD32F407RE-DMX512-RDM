@@ -24,6 +24,7 @@
 */
 
 #include <cstdint>
+#include <algorithm>
 
 #include "json/rdmsensorsparams.h"
 #include "json/json_parser.h"
@@ -60,75 +61,96 @@ namespace json {
 namespace {
 
 template <typename F>
-void ParseAddressArray(std::string_view value, F&& callback) {
-    auto p = value.data();
-    const auto* const kEnd = p + value.size();
+bool ParseAddressArray(std::string_view value, F&& callback) {
+    const auto skip_whitespace = [&value]() {
+        while (!value.empty()) {
+            const auto kChar = value.front();
 
-    // Skip to '['
-    while (p < kEnd && *p != '[') {
-        ++p;
+            if (kChar != ' ' && kChar != '\t' && kChar != '\r' && kChar != '\n') {
+                break;
+            }
+
+            value.remove_prefix(1);
+        }
+    };
+
+    skip_whitespace();
+
+    if (value.empty() || value.front() != '[') {
+        return false;
     }
 
-    if (p == kEnd) {
-        return;
+    value.remove_prefix(1);
+    skip_whitespace();
+
+    if (!value.empty() && value.front() == ']') {
+        value.remove_prefix(1);
+        skip_whitespace();
+        return value.empty();
     }
-    ++p;
 
-    while (p < kEnd) {
-        // Skip non-hex leading characters
-        while (p < kEnd && !common::hex::IsChar(*p)) {
-            if (*p == ']') {
-                return;
-            }
-            ++p;
+    while (true) {
+        if (value.size() < 2) {
+            return false;
         }
 
-        if (kEnd - p < 2) {
-            break;
+        const auto kHi = common::hex::FromChar(value[0]);
+        const auto kLo = common::hex::FromChar(value[1]);
+
+        if (kHi == UINT8_MAX || kLo == UINT8_MAX) {
+            return false;
         }
 
-        const auto kHi = common::hex::FromChar(*p++);
-        const auto kLo = common::hex::FromChar(*p++);
+        const auto kAddress = static_cast<uint8_t>((kHi << 4) | kLo);
 
-        if (kHi != 0xFF && kLo != 0xFF) {
-            const auto kByte = static_cast<uint8_t>((kHi << 4) | kLo);
+        value.remove_prefix(2);
+        skip_whitespace();
 
-            if (!callback(kByte)) {
-                return;
-            }
+        if (value.empty()) {
+            return false;
         }
 
-        // Skip to next ',' or ']'
-        while (p < kEnd && *p != ',' && *p != ']') {
-            ++p;
+        const auto kSeparator = value.front();
+
+        if (kSeparator != ',' && kSeparator != ']') {
+            return false;
         }
 
-        if (p == kEnd || *p == ']') {
-            break;
+        if (!callback(kAddress)) {
+            return false;
         }
 
-        ++p;
+        value.remove_prefix(1);
+        skip_whitespace();
+
+        if (kSeparator == ']') {
+            return value.empty();
+        }
     }
 }
+
 using SensorType = rdm::sensors::sensor::Types;
 
-void SetAddresses(common::store::RdmSensors& store, SensorType type, std::string_view value) {
+[[nodiscard]] bool SetAddresses(common::store::RdmSensors& store, SensorType type, std::string_view value) {
     auto devices = store.devices;
 
-    ParseAddressArray(value, [&](uint8_t address) {
+    const auto kSuccess = ParseAddressArray(value, [&](uint8_t address) {
         if (devices >= common::store::rdm::sensors::kMaxDevices) {
             return false;
         }
 
         store.entry[devices].type = static_cast<decltype(store.entry[devices].type)>(std::to_underlying(type));
-
         store.entry[devices].address = address;
 
-        ++devices;
+        devices++;
         return true;
     });
 
-    store.devices = devices;
+    if (kSuccess) {
+        store.devices = devices;
+    }
+
+    return kSuccess;
 }
 } // namespace
 
@@ -137,38 +159,46 @@ RdmSensorsParams::RdmSensorsParams() {
 }
 
 void RdmSensorsParams::SetBH1750(std::string_view value) {
-    SetAddresses(store_rdmsensors, SensorType::kBH1750, value);
+    s_valid = s_valid && SetAddresses(store_rdmsensors, SensorType::kBH1750, value);
 }
 
 void RdmSensorsParams::SetHTU21D(std::string_view value) {
-    SetAddresses(store_rdmsensors, SensorType::kHTU21D, value);
+    s_valid = s_valid && SetAddresses(store_rdmsensors, SensorType::kHTU21D, value);
 }
 
 void RdmSensorsParams::SetINA219(std::string_view value) {
-    SetAddresses(store_rdmsensors, SensorType::kINA219, value);
+    s_valid = s_valid && SetAddresses(store_rdmsensors, SensorType::kINA219, value);
 }
 
 void RdmSensorsParams::SetMCP9808(std::string_view value) {
-    SetAddresses(store_rdmsensors, SensorType::kMCP9808, value);
+    s_valid = s_valid && SetAddresses(store_rdmsensors, SensorType::kMCP9808, value);
 }
 
 void RdmSensorsParams::SetSI7021(std::string_view value) {
-    SetAddresses(store_rdmsensors, SensorType::kSI7021, value);
+    s_valid = s_valid && SetAddresses(store_rdmsensors, SensorType::kSI7021, value);
 }
 
 void RdmSensorsParams::SetMCP3424(std::string_view value) {
-    SetAddresses(store_rdmsensors, SensorType::kMCP3424, value);
+    s_valid = s_valid && SetAddresses(store_rdmsensors, SensorType::kMCP3424, value);
 }
 
 void RdmSensorsParams::Store(std::string_view buffer) {
+    s_valid = true;
     store_rdmsensors.devices = 0;
+
     ParseJsonWithTable(buffer, kRdmSensorsKeys);
+
+    if (!s_valid) {
+        RDM_SENSOR_DEBUG_PUTS("Invalid sensor configuration");
+
+        ConfigStore::Instance().Copy(&store_rdmsensors, &ConfigurationStore::rdm_sensors);
+
+        return;
+    }
 
     ConfigStore::Instance().Store(&store_rdmsensors, &ConfigurationStore::rdm_sensors);
 
-#ifdef DEBUG_RDM_SENSOR
     Dump();
-#endif // DEBUG_RDM_SENSOR
 }
 
 [[nodiscard]] bool Add(rdm::Sensor* rdm_sensor) {
@@ -188,7 +218,10 @@ void RdmSensorsParams::Store(std::string_view buffer) {
 }
 
 void RdmSensorsParams::Set() {
-    for (uint32_t i = 0; i < store_rdmsensors.devices; i++) {
+    constexpr auto kMaxDevices = common::store::rdm::sensors::kMaxDevices;
+    const auto kDeviceCount = std::min(static_cast<uint32_t>(store_rdmsensors.devices), static_cast<uint32_t>(kMaxDevices));
+
+    for (uint32_t i = 0; i < kDeviceCount; ++i) {
         auto sensor_number = rdm::Sensors::Get()->GetCount();
         const auto kAddress = store_rdmsensors.entry[i].address;
 
@@ -211,7 +244,7 @@ void RdmSensorsParams::Set() {
 #endif // CONFIG_RDM_SENSORS_DISABLE_HTU21D
 #ifndef CONFIG_RDM_SENSORS_DISABLE_INA219
             case rdm::sensors::sensor::Types::kINA219:
-                if (!rdm::Sensors::Get()->HasCapacity(2)) {
+                if (!rdm::Sensors::Get()->HasCapacity(3)) {
                     continue;
                 }
                 if (!Add(new rdm::SensorINA219Current(sensor_number++, kAddress))) {
@@ -269,15 +302,18 @@ void RdmSensorsParams::Set() {
 
 void RdmSensorsParams::Dump() {
     if constexpr (rdm::sensor::kDebugEnabled) {
-        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::RdmSensorsParamsConst::kFileName);
+        constexpr auto kMaxDevices = common::store::rdm::sensors::kMaxDevices;
+        const auto kDeviceCount = std::min(static_cast<uint32_t>(store_rdmsensors.devices), static_cast<uint32_t>(kMaxDevices));
 
-        for (uint32_t i = 0; i < store_rdmsensors.devices; i++) {
+        printf("%s::%s '%s':\n", __FILE__, __FUNCTION__, json::RdmSensorsParamsConst::kFileName);
+
+        for (uint32_t i = 0; i < kDeviceCount; ++i) {
             const auto kType = rdm::sensors::sensor::ToString(static_cast<rdm::sensors::sensor::Types>(store_rdmsensors.entry[i].type));
-            printf(" %.*s 0x%.2x\n", kType.size(), kType.data(), store_rdmsensors.entry[i].address);
+            printf(" %.*s 0x%.2x\n", static_cast<int>(kType.size()), kType.data(), static_cast<unsigned>(store_rdmsensors.entry[i].address));
         }
 
-        for (uint32_t i = 0; i < common::store::rdm::sensors::kMaxSensors; i++) {
-            printf("%2u %u\n", static_cast<unsigned>(i), static_cast<unsigned>(store_rdmsensors.calibrate[i]));
+        for (uint32_t i = 0; i < common::store::rdm::sensors::kMaxSensors; ++i) {
+            printf("%2u %d\n", static_cast<unsigned>(i), static_cast<int>(store_rdmsensors.calibrate[i]));
         }
     }
 }

@@ -64,7 +64,7 @@ class RdmSensorsParams : public JsonParamsBase<RdmSensorsParams> {
     static void SetMCP3424(std::string_view value);
 
     static constexpr Key kRdmSensorsKeys[] = {
-        MakeKey(SetBH1750, RdmSensorsParamsConst::kBH1750),     //
+        MakeKey(SetBH1750, RdmSensorsParamsConst::kBH1750),   //
         MakeKey(SetHTU21D, RdmSensorsParamsConst::kHTU21D),   //
         MakeKey(SetINA219, RdmSensorsParamsConst::kINA219),   //
         MakeKey(SetMCP9808, RdmSensorsParamsConst::kMCP9808), //
@@ -73,6 +73,7 @@ class RdmSensorsParams : public JsonParamsBase<RdmSensorsParams> {
     };
 
     inline static common::store::RdmSensors store_rdmsensors;
+    inline static bool s_valid{true};
 
     friend class JsonParamsBase<RdmSensorsParams>;
 };
